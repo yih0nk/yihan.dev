@@ -32,6 +32,14 @@ export interface Role {
 
 export const ROLES: Role[] = [
   {
+    org: "FORTIS Lab, USC",
+    title: "Research Project Lead",
+    location: "Los Angeles, CA",
+    from: [2026, 11],
+    to: null,
+    line: "Leading research on scientific discovery by AI agents: shown only unlabeled points of light, an agent has to work out the planetary system behind them and predict its future sky.",
+  },
+  {
     org: "July AI",
     title: "Software Engineering Intern",
     location: "San Francisco, CA",
