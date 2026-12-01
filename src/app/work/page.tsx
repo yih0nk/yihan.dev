@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import ProjectsIndex from "@/components/projects/ProjectsIndex";
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: "Work",
   description:
     "Systems Yihan built to answer a question he could not look up: agents, reinforcement learning, and the infrastructure underneath them.",
-  alternates: { canonical: "/projects" },
+  alternates: { canonical: "/work" },
 };
 
 /**

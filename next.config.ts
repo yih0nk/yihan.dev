@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
         destination: "/blog",
         permanent: true,
       },
+      { source: "/projects", destination: "/work", permanent: true },
+      { source: "/projects/:slug", destination: "/work/:slug", permanent: true },
       { source: "/hobbies", destination: "/play", permanent: true },
       { source: "/about", destination: "/", permanent: true },
       { source: "/contact", destination: "/", permanent: true },

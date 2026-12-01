@@ -52,7 +52,7 @@ import { REEL_SETTLED } from "@/components/home/reelEvent";
  */
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/projects", label: "Projects" },
+  { href: "/work", label: "Work" },
   { href: "/play", label: "Play" },
   { href: "/blog", label: "Blog" },
 ];

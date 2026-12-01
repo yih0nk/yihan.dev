@@ -6,7 +6,7 @@ import { SITE_NAME } from "@/lib/site";
 import { COLORS_LIGHT } from "@/styles/tokens";
 
 /**
- * The share card for one project, at /projects/<slug>/opengraph-image.
+ * The share card for one project, at /work/<slug>/opengraph-image.
  *
  * Set like the blog's cards (src/app/blog/[slug]/opengraph-image.tsx): the
  * mono rule on top, the name in Instrument Serif, the tagline under it, and
@@ -73,7 +73,7 @@ export default async function Image({
             color: COLORS_LIGHT.muted,
           }}
         >
-          <div style={{ display: "flex" }}>yihan.dev/projects</div>
+          <div style={{ display: "flex" }}>yihan.dev/work</div>
           <div style={{ display: "flex" }}>{n ? `${pad(n)} / ${pad(projects.length)}` : ""}</div>
         </div>
 

@@ -91,7 +91,7 @@ function body(): string {
 ## Pages
 
 - [Home](${BASE}/): who he is, what he is working on, and his experience
-- [Projects](${BASE}/projects): engineering work, written up as case studies
+- [Work](${BASE}/work): research and engineering projects, written up as case studies
 - [Play](${BASE}/play): music, art, photography, badminton
 - [Blog](${BASE}/blog): writing on tech, life, music and film
 - [Résumé](${BASE}/resume): password-gated; do not index the contents

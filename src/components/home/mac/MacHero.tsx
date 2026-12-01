@@ -352,7 +352,7 @@ const CONTACT_ROWS: [string, string, string][] = [
 /** What is on the floppy: the rest of the site. Opening one goes there. */
 const DISK_FILES: { label: string; path: string }[] = [
   { label: 'resume', path: '/resume' },
-  { label: 'projects', path: '/projects' },
+  { label: 'work', path: '/work' },
   { label: 'blog', path: '/blog' },
   { label: 'play', path: '/play' },
 ]

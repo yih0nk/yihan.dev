@@ -16,12 +16,12 @@ import { projects } from "@/lib/projects";
  * the whole site changed on every deploy.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/projects", "/play", "/blog"].map(
+  const staticRoutes = ["", "/work", "/play", "/blog"].map(
     (path) => ({ url: `${SITE_URL}${path}` }),
   );
 
   const projectRoutes = projects.map((p) => ({
-    url: `${SITE_URL}/projects/${p.slug}`,
+    url: `${SITE_URL}/work/${p.slug}`,
   }));
 
   // getAllPosts already drops drafts; welcome.mdx lives outside the category

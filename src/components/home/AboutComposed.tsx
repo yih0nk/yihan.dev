@@ -239,7 +239,7 @@ export default function AboutComposed({
                 Lately I&rsquo;ve been pulled toward robotics and hardware, and you can look at my recent
                 work{' '}
                 <Link
-                  href="/projects"
+                  href="/work"
                   className="border-b [border-color:var(--color-accent)] transition-colors duration-200 hover:[color:var(--color-accent)]"
                 >
                   here

@@ -99,7 +99,7 @@ function TiltCard({ project, n, entry }: { project: Project; n: number; entry: I
   return (
     <Link
       ref={ref}
-      href={`/projects/${project.slug}`}
+      href={`/work/${project.slug}`}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       className="group relative block aspect-[4/3] overflow-hidden rounded-[10px]"
@@ -212,12 +212,12 @@ export default function ProjectsIndex() {
           className="flex items-baseline justify-between gap-6 border-b pb-3 text-[12px] uppercase tracking-[0.18em]"
           style={{ fontFamily: FONTS.mono, color: COLORS.muted, borderColor: COLORS.hairline }}
         >
-          <span>projects</span>
+          <span>work</span>
           <span>{String(projects.length).padStart(2, '0')} entries</span>
         </div>
 
         <h1 className="mt-10 text-5xl leading-[0.95] tracking-[-0.02em] md:mt-14 md:text-7xl" style={{ fontFamily: FONTS.display }}>
-          projects
+          work
         </h1>
 
         <p className="mt-5 text-base leading-relaxed md:mt-6 md:text-lg" style={{ fontFamily: FONTS.body, color: COLORS.muted }}>

@@ -37,7 +37,7 @@ export function generateAgentDoc(): string {
         "",
         `Tech: ${p.tags.join(", ")}`,
         links ? `Links:\n${links}` : null,
-        `Page: ${SITE_URL}/projects/${p.slug}`,
+        `Page: ${SITE_URL}/work/${p.slug}`,
       ]
         .filter((line) => line !== null)
         .join("\n");
@@ -74,7 +74,7 @@ I'm Yihan, a computer engineering and CS student at USC. Right now I lead a
 research project at USC's FORTIS Lab on whether AI agents can do scientific
 discovery. Before that I built personalized AI agents at July AI. Lately I've
 been pulled toward robotics and hardware, and you can look at my recent work
-at ${SITE_URL}/projects.
+at ${SITE_URL}/work.
 
 Outside of that, I dabble in a bit of everything. I've played piano for
 fifteen years and counting (I performed at Carnegie Hall!), and tenor sax for
@@ -118,7 +118,7 @@ ${skillSection}
 
 ---
 
-## Projects
+## Work
 
 ${projectSection}
 
@@ -159,7 +159,7 @@ play recreationally.
 ## Site Map
 
 - / — home: the about, experience, what is playing, projects, and the recruiter summary
-- /projects — full project list
+- /work — research and projects
 - /play — music, art, photography, badminton
 - /blog — writing
 - /resume — password-gated

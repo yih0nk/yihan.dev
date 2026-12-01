@@ -231,7 +231,7 @@ function YearGraph() {
 }
 
 export default function HomeWork() {
-  // each keeps its /projects number, so a card reads the same on both pages
+  // each keeps its /work number, so a card reads the same on both pages
   const flagship = FLAGSHIP.flatMap((slug) => {
     const i = projects.findIndex((p) => p.slug === slug)
     return i < 0 ? [] : [{ project: projects[i], n: i + 1 }]
@@ -261,7 +261,7 @@ export default function HomeWork() {
             ))}
           </div>
           <Link
-            href="/projects"
+            href="/work"
             className="mt-8 inline-block text-[12px] tracking-[0.1em] underline-offset-[3px] hover:underline"
             style={{ fontFamily: MONO, color: ACCENT }}
           >

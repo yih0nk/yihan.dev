@@ -40,7 +40,7 @@ import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
  */
 function projectLd(project: Project) {
   const repo = project.links?.find((l) => l.href.startsWith("https://github.com/"))?.href;
-  const url = `${SITE_URL}/projects/${project.slug}`;
+  const url = `${SITE_URL}/work/${project.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": repo ? "SoftwareSourceCode" : "CreativeWork",
@@ -90,7 +90,7 @@ export async function generateMetadata({
   return {
     title: project.title,
     description: project.tagline,
-    alternates: { canonical: `/projects/${slug}` },
+    alternates: { canonical: `/work/${slug}` },
   };
 }
 
@@ -118,8 +118,8 @@ export default async function ProjectDetailPage({
           borderColor: COLORS.hairline,
         }}
       >
-        <Link href="/projects" className="hover:underline underline-offset-4">
-          ← projects
+        <Link href="/work" className="hover:underline underline-offset-4">
+          ← work
         </Link>
         <span>
           {pad(n)} / {pad(projects.length)}
