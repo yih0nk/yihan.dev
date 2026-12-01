@@ -71,14 +71,6 @@ export const ROLES: Role[] = [
     to: [2025, 8],
     line: "Built a tax case-management platform that accountants use to track 14,000+ cases for 2,000+ clients.",
   },
-  {
-    org: "Mississauga Chess Club",
-    title: "System Developer",
-    location: "Mississauga, Canada",
-    from: [2025, 2],
-    to: [2025, 6],
-    line: "Built a tournament and membership system and mobile app for 1,000+ members, and cut tournament setup time by 97%.",
-  },
 ];
 
 export const EDUCATION: Role = {
