@@ -47,10 +47,6 @@ const INDEX: Record<string, IndexEntry> = {
     line: 'Type a robot behavior in plain English, get a trained policy.',
     keys: ['JAX', 'MuJoCo', 'PPO'],
   },
-  hivemind: {
-    line: 'A Prometheus alert becomes a root-caused pull request.',
-    keys: ['Go', 'Kubernetes', 'LLM Agents'],
-  },
   'robotaxi-simulation': {
     line: 'Two ride-hailing fleets learn pricing on a real Manhattan network.',
     keys: ['PyTorch', 'IPPO', 'SUMO'],
@@ -59,7 +55,11 @@ const INDEX: Record<string, IndexEntry> = {
     line: 'A balancing robot built from scratch, with policies trained in simulation.',
     keys: ['Isaac Lab', 'Jetson', 'I2C'],
   },
-  // shelved (see shelvedProjects in projects.ts); kept so it can come straight back
+  // shelved (see shelvedProjects in projects.ts); kept so they can come straight back
+  hivemind: {
+    line: 'A Prometheus alert becomes a root-caused pull request.',
+    keys: ['Go', 'Kubernetes', 'LLM Agents'],
+  },
   'job-hunt-agent': {
     line: 'Watches job sources, scores each role, tailors it, and stops at the submit button.',
     keys: ['Python', 'Claude Code', 'Multi-Agent'],

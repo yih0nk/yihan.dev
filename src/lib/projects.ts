@@ -88,29 +88,6 @@ export const projects: Project[] = [
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/rewardsmith" }],
   },
   {
-    slug: "hivemind",
-    title: "Hivemind",
-    tagline:
-      "A Kubernetes operator that turns a Prometheus alert into a GitHub PR with an LLM-generated root-cause report.",
-    description: [
-      "A Prometheus alert fires and Alertmanager POSTs it to the operator's webhook receiver, which creates an IncidentTriage custom resource in the alert's namespace. The reconciler drives that CR through a phase machine, fanning out three evidence agents concurrently with an errgroup: one fetches pod logs, one queries Prometheus for resource trends, and one matches the alert against a ConfigMap of runbooks.",
-      "A synthesizer agent then combines their outputs into a root-cause summary and recommended fix, and the operator opens a GitHub PR with the full report, before anyone has opened a terminal. All LLM calls go through any OpenAI-compatible backend: a local Ollama by default, or a hosted provider like Groq.",
-      "Built in Go with kubebuilder v4, and open-sourced under MIT. Stack: Go, Kubernetes, Prometheus, and Helm.",
-    ],
-    tags: [
-      "Go",
-      "Kubernetes",
-      "kubebuilder",
-      "Prometheus",
-      "Helm",
-      "LLM Agents",
-      "Operator Pattern",
-      "Ollama / Groq",
-    ],
-    image: "/images/projects/hivemind.jpg",
-    links: [{ label: "GitHub", href: "https://github.com/yih0nk/hivemind" }],
-  },
-  {
     slug: "robotaxi-simulation",
     title: "Multi Agent RL Simulation",
     tagline:
@@ -167,6 +144,29 @@ export const projects: Project[] = [
  * Move an entry back into `projects` to restore it.
  */
 const shelvedProjects: Project[] = [
+  {
+    slug: "hivemind",
+    title: "Hivemind",
+    tagline:
+      "A Kubernetes operator that turns a Prometheus alert into a GitHub PR with an LLM-generated root-cause report.",
+    description: [
+      "A Prometheus alert fires and Alertmanager POSTs it to the operator's webhook receiver, which creates an IncidentTriage custom resource in the alert's namespace. The reconciler drives that CR through a phase machine, fanning out three evidence agents concurrently with an errgroup: one fetches pod logs, one queries Prometheus for resource trends, and one matches the alert against a ConfigMap of runbooks.",
+      "A synthesizer agent then combines their outputs into a root-cause summary and recommended fix, and the operator opens a GitHub PR with the full report, before anyone has opened a terminal. All LLM calls go through any OpenAI-compatible backend: a local Ollama by default, or a hosted provider like Groq.",
+      "Built in Go with kubebuilder v4, and open-sourced under MIT. Stack: Go, Kubernetes, Prometheus, and Helm.",
+    ],
+    tags: [
+      "Go",
+      "Kubernetes",
+      "kubebuilder",
+      "Prometheus",
+      "Helm",
+      "LLM Agents",
+      "Operator Pattern",
+      "Ollama / Groq",
+    ],
+    image: "/images/projects/hivemind.jpg",
+    links: [{ label: "GitHub", href: "https://github.com/yih0nk/hivemind" }],
+  },
   {
     slug: "job-hunt-agent",
     title: "Job Hunt Agent",
