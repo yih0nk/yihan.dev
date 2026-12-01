@@ -35,6 +35,10 @@ interface IndexEntry {
 }
 
 const INDEX: Record<string, IndexEntry> = {
+  universe: {
+    line: 'AI agents get a sky of unlabeled lights and have to find the planets.',
+    keys: ['Python', 'Agents', 'Evals'],
+  },
   'fast-mafft': {
     line: 'A sequence aligner, made 10.1–43.9× faster without changing a byte of output.',
     keys: ['C', 'SIMD', 'HPC'],
