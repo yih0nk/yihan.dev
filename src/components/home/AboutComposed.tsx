@@ -232,8 +232,10 @@ export default function AboutComposed({
                 <NavTerm href="https://www.usc.edu">
                   USC
                 </NavTerm>
-                . Most recently I was building personalized AI agents at{' '}
-                <NavTerm href="https://www.gojuly.ai">July AI</NavTerm>, with some research on the side.
+                . Right now I lead a research project at USC&rsquo;s{' '}
+                <NavTerm href="https://viterbi-web.usc.edu/~yzhao010/lab.html">FORTIS Lab</NavTerm> on whether AI
+                agents can do scientific discovery. Before that I built personalized AI agents at{' '}
+                <NavTerm href="https://www.gojuly.ai">July AI</NavTerm>.{' '}
                 Lately I&rsquo;ve been pulled toward robotics and hardware, and you can look at my recent
                 work{' '}
                 <Link

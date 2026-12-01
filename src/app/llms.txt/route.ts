@@ -76,9 +76,10 @@ function fullText(): string {
 function body(): string {
   return `# Yihan Hong
 
-> Computer engineering and CS student at USC. Most recently a software
-> engineering intern at July AI, building personalized AI agents, with
-> research on LLMs for clinical trial eligibility. Lately pulled toward
+> Computer engineering and CS student at USC. Leads a research project at
+> USC's FORTIS Lab on scientific discovery by AI agents. Before that, a
+> software engineering intern at July AI, building personalized AI agents,
+> with research on LLMs for clinical trial eligibility. Lately pulled toward
 > robotics and software that reaches into the physical world. Looking for
 > Spring 2027 software engineering and AI internships. Also plays piano,
 > paints, takes photographs and plays badminton.

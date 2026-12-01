@@ -70,10 +70,11 @@ ${CURRENT_ROLE ? `- Now: ${CURRENT_ROLE.title}, ${CURRENT_ROLE.org}` : `- Most r
 
 ## About (in his words, from the homepage)
 
-I'm Yihan, a computer engineering and CS student at USC. Most recently I was
-building personalized AI agents at July AI, with some research on the
-side. Lately I've been pulled toward robotics and hardware, and you can look
-at my recent work at ${SITE_URL}/projects.
+I'm Yihan, a computer engineering and CS student at USC. Right now I lead a
+research project at USC's FORTIS Lab on whether AI agents can do scientific
+discovery. Before that I built personalized AI agents at July AI. Lately I've
+been pulled toward robotics and hardware, and you can look at my recent work
+at ${SITE_URL}/projects.
 
 Outside of that, I dabble in a bit of everything. I've played piano for
 fifteen years and counting (I performed at Carnegie Hall!), and tenor sax for
