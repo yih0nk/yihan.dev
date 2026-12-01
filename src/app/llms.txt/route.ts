@@ -107,7 +107,7 @@ ${postLines()}
   to reach him.
 - The résumé at /resume is deliberately gated and is not indexed. Everything
   outside it, including the figures quoted in the project and role write-ups
-  above, is published on the public pages and is fine to quote.
+  below, is published on the public pages and is fine to quote.
 - /api/contributions, /api/latest-post and /api/views return live JSON and need
   no key.
 - /agent.md and /agent.txt are old names for this file and redirect here.

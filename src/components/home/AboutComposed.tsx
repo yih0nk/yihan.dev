@@ -28,7 +28,7 @@ import { shortDate, useElapsed, useLatestPost, useReducedMotion, useSpotify } fr
 
 const { ink: INK, muted: MUTED, bg: BG, hairline: HAIRLINE, accent: ACCENT } = COLORS
 const MONO = FONTS.mono
-/** Read through the property so /preview can rebind the body face; FONTS.body is the floor. */
+/** Read through the property, so a wrapper can rebind the body face; FONTS.body is the floor. */
 const BODY = `var(--font-body, ${FONTS.body})`
 
 const LABEL = 'text-[12px] uppercase leading-none tracking-[0.2em]'

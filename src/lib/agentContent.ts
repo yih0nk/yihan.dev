@@ -158,7 +158,7 @@ play recreationally.
 
 ## Site Map
 
-- / — home: the about, experience, what is playing, projects, and the recruiter summary
+- / — home: the about, experience, what is playing, and projects
 - /work — research and projects
 - /play — music, art, photography, badminton
 - /blog — writing
