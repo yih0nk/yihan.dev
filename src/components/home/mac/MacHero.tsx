@@ -241,10 +241,11 @@ const LOOK = {
     key: 1.3,
     rim: 2.2,
     soft: 7,
-    // the phosphor sits just over the bloom threshold: a whisper of glow, not a halo
-    gain: 0.76,
-    spill: 0.1,
-    bloom: 0.08,
+    // turned well down: on a near-black page a full-white tube glares, so the
+    // paper reads as a soft grey and stays under the bloom threshold
+    gain: 0.46,
+    spill: 0.06,
+    bloom: 0.04,
     exposure: 1,
     aoFloor: 0.9,
   },
