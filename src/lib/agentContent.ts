@@ -64,7 +64,6 @@ ${CURRENT_ROLE ? `- Now: ${CURRENT_ROLE.title}, ${CURRENT_ROLE.org}` : `- Most r
 - Studying: ${STUDYING}
 - Strongest in: ${STRENGTHS.join(", ")}
 - Reach him: ${EMAIL} · ${LINKEDIN_URL} · ${GITHUB_URL}
-- Full résumé: on request, by email
 
 ---
 
@@ -162,7 +161,6 @@ play recreationally.
 - /work — research and projects
 - /play — music, art, photography, badminton
 - /blog — writing
-- /resume — password-gated
 
 ---
 

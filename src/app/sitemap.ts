@@ -8,9 +8,6 @@ import { projects } from "@/lib/projects";
  * Built from the same modules the pages are, so new projects and posts appear
  * without anyone remembering to add them.
  *
- * /resume is absent on purpose: it is noindex and Disallowed, and listing a
- * page you ask crawlers not to fetch makes them trust neither signal.
- *
  * No changeFrequency or priority — Google ignores both. `lastModified` only
  * where a real date exists; stamping every URL with the build time would say
  * the whole site changed on every deploy.

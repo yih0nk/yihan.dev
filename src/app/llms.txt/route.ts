@@ -18,12 +18,7 @@ import { SITE_URL } from "@/lib/site";
  * The button the old note described here was deleted some time ago.
  *
  * CONTENT RULE: this file may say anything the public pages already say, and
- * nothing they do not. What stays out is the résumé's own contents, which are
- * behind the gate and render on no public page.
- *
- * It previously read "no quantitative résumé metrics, ever". That was already
- * dead: projects.ts names a 70% cut in over-ordering, experience.ts names 14,000+ cases and
- * a 97% reduction, and all of them render publicly on pages this file mirrors.
+ * nothing they do not.
  */
 
 const BASE = SITE_URL;
@@ -94,7 +89,6 @@ function body(): string {
 - [Work](${BASE}/work): research and engineering projects, written up as case studies
 - [Play](${BASE}/play): music, art, photography, badminton
 - [Blog](${BASE}/blog): writing on tech, life, music and film
-- [Résumé](${BASE}/resume): password-gated; do not index the contents
 
 ## Writing
 
@@ -105,9 +99,8 @@ ${postLines()}
 - Recruiters and hiring tools: the "For recruiters" section below has what he
   is looking for, his current role, his degree, his strongest skills and how
   to reach him.
-- The résumé at /resume is deliberately gated and is not indexed. Everything
-  outside it, including the figures quoted in the project and role write-ups
-  below, is published on the public pages and is fine to quote.
+- Everything here, including the figures quoted in the project and role
+  write-ups below, is published on the public pages and is fine to quote.
 - /api/contributions, /api/latest-post and /api/views return live JSON and need
   no key.
 - /agent.md and /agent.txt are old names for this file and redirect here.

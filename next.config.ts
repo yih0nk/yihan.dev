@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
       { source: "/hobbies", destination: "/play", permanent: true },
       { source: "/about", destination: "/", permanent: true },
       { source: "/contact", destination: "/", permanent: true },
+      // the gated résumé page is gone; old links land on the homepage
+      { source: "/resume", destination: "/", permanent: false },
     ];
   },
 };

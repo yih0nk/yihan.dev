@@ -308,14 +308,6 @@ export default function AboutComposed({
                 </div>
               ))}
             </div>
-
-            <Link
-              href="/resume"
-              className="mt-4 inline-block text-[11px] tracking-[0.1em] [color:var(--color-accent)] underline-offset-[3px] hover:underline"
-              style={{ fontFamily: MONO }}
-            >
-              full résumé →
-            </Link>
           </div>
 
           {/* live column: now playing + commits, then the photographs. Flows

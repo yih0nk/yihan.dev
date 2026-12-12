@@ -6,8 +6,7 @@ import { EDUCATION, ROLES, formatMonth, type Role } from "@/lib/experience";
  * read it, so the two can never say different things. It is for machines
  * only: on the homepage it repeated the about word for word, so it came off.
  *
- * The résumé itself stays gated; this is the public version of its first
- * glance. Every fact here is already on a public page.
+ * Every fact here is already on a public page.
  */
 
 /** What he is looking for, and when. No locations, on purpose. */

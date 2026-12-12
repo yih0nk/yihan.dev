@@ -27,7 +27,6 @@ import { COLORS, FONTS } from "@/styles/tokens";
  * One definition, three consumers: this, the JSON-LD `sameAs`, and llms.txt.
  */
 const SOCIAL_LINKS = [
-  { href: "/resume", label: "resume" },
   { href: GITHUB_URL, label: "github" },
   { href: X_URL, label: "x" },
   { href: LINKEDIN_URL, label: "linkedin" },

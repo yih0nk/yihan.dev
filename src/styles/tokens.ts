@@ -109,8 +109,8 @@ export const LAYOUT = {
    * margins on a flex item cancel the default `align-self: stretch` — the item
    * shrinks to fit its content instead of filling the line, and `mx-auto` then
    * centres that shrunken box. Pages whose content is naturally wide never
-   * showed it because they hit the 1100px cap anyway; /resume, whose widest
-   * element is a 54ch paragraph, rendered 656px wide and sat visibly off the
+   * showed it because they hit the 1100px cap anyway; a page whose widest
+   * element is a short paragraph renders narrower and sits visibly off the
    * axis the nav and footer align to.
    */
   container: 'w-full max-w-[1100px] mx-auto px-6',
