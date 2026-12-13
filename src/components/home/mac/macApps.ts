@@ -63,6 +63,8 @@ export interface App {
   closed?(): void
   /** The text field being typed into, if any: a phone's keyboard is brought up for it. */
   textField?(): { value: string; max: number } | null
+  /** Whether the last press landed in a text field; reading it clears it. */
+  takeFieldTap?(): boolean
   /** The phone's keyboard replaced the field's text. */
   setText?(value: string): void
 }
@@ -809,7 +811,15 @@ export class GuestBook implements App {
       .forEach((line, i) => R.text(line, c.x + 10, c.y + G.sign.y + 4 + i * 11))
     button(R, at(G.sign), this.sending ? '…' : 'sign', this.held === G.sign, true)
   }
+  /** Set when a press lands in a field: only then does a phone get its keyboard. */
+  private fieldTap = false
+  takeFieldTap() {
+    const t = this.fieldTap
+    this.fieldTap = false
+    return t
+  }
   down(x: number, y: number) {
+    this.fieldTap = inRect(G.name, x, y) || inRect(G.email, x, y) || inRect(G.note, x, y)
     if (inRect(G.name, x, y)) this.field = 'name'
     else if (inRect(G.email, x, y)) this.field = 'email'
     else if (inRect(G.note, x, y)) this.field = 'note'

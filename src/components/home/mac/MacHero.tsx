@@ -2344,9 +2344,14 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     }
     proxy.addEventListener('input', onProxyInput)
     proxy.addEventListener('keydown', onProxyKey)
-    /** After a tap on the screen: a text field in front gets the phone's keyboard. */
+    /**
+     * After a tap on the screen: a tap that landed in a text field gets the
+     * phone's keyboard. Only that: offering it for any tap while the guest book
+     * was in front threw the keyboard over the screen on the tap that leans in.
+     */
     const offerKeyboard = () => {
-      const f = frontApp()?.textField?.()
+      const app = frontApp()
+      const f = app?.takeFieldTap?.() ? app.textField?.() : null
       if (f) {
         proxy.value = f.value
         proxy.maxLength = f.max
@@ -2399,6 +2404,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       if (e.pointerType === 'mouse') canvas.style.cursor = !h ? 'default' : h.kind === 'screen' ? 'none' : h.kind === 'case' || (h.kind === 'slot' && floppy.state === 'in') ? 'grab' : 'pointer'
     }
+    /** A touch on the screen while standing back: it leans in only if it turns out to be a tap. */
+    let tapToLean: { pid: number; x: number; y: number } | null = null
     const onDown = (e: PointerEvent) => {
       unlockAudio()
       const h = pick(e.clientX, e.clientY)
@@ -2418,6 +2425,14 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
           boot()
           return
         }
+        // Touch, standing back: this may be the start of a scroll, so nothing
+        // happens until the finger lifts without having moved (onUp).
+        if (e.pointerType !== 'mouse' && view.goal === 0) {
+          tapToLean = { pid: e.pointerId, x: e.clientX, y: e.clientY }
+          return
+        }
+        // a stale field press (the idle demo's) must not bring up the keyboard
+        frontApp()?.takeFieldTap?.()
         let p = toScreen()
         if (!p) return
         // the camera may still be leaning in from the first click: a quick second one is the same spot
@@ -2450,6 +2465,13 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
     }
     const onUp = (e: PointerEvent) => {
+      if (tapToLean && e.pointerId === tapToLean.pid) {
+        const moved = Math.hypot(e.clientX - tapToLean.x, e.clientY - tapToLean.y)
+        tapToLean = null
+        // a cancelled pointer is the browser taking over to scroll the page
+        if (e.type === 'pointerup' && moved < 10) lean(1)
+        return
+      }
       if (e.pointerId === swivel.pid && swivel.dragging) {
         swivel.dragging = false
         swivel.target = 0
@@ -2477,6 +2499,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const onTouchStart = (e: TouchEvent) => {
       const t = e.touches[0]
       if (!t || e.touches.length > 1) return
+      // standing back, every touch is free to scroll the page
+      if (view.goal === 0) return
       const h = pick(t.clientX, t.clientY)
       if (h?.kind !== 'screen' || !screenLive()) return
       const p = toScreen()
