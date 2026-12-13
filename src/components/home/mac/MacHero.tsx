@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -382,6 +383,9 @@ export default function MacHero({ onLean }: { onLean?: (leaned: boolean) => void
   const [leaned, setLeaned] = useState(false)
   const [printout, setPrintout] = useState<{ url: string; x: number; y: number; w: number; at: number } | null>(null)
   const standBackRef = useRef<() => void>(() => {})
+  const router = useRouter()
+  const routerRef = useRef(router)
+  routerRef.current = router
 
   useEffect(() => {
     applyThemeRef.current()
@@ -1184,6 +1188,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         drawLink(w, `${fitPx(short(l.href), c.w - 84)} ↗`, l.href, c.x + 64, y)
         y += 14
       }
+      // every project has a write-up on the site, even one with nothing else to link
+      drawLink(w, 'read more →', `/work/${p.slug}`, c.x + 13, y + 4)
     }
 
     const drawContact = (w: Win, c: Rect) => {
@@ -1390,9 +1396,29 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         fbDirty = true
       }, 650)
     }
+    /**
+     * Where a link on the screen goes. A page of this site is an in-app
+     * navigation, through the same cross-fade as any other link (a click on a
+     * throwaway anchor, which RouteTransitions catches), and the router
+     * directly where that is not running; it used to be a full page load that
+     * replayed the loader and rebooted the machine on the way back. Mail opens
+     * in place, since a new tab for mailto: is left behind empty. Anything
+     * else is another site, in a new tab.
+     */
+    const follow = (url: string) => {
+      if (url.startsWith('/')) {
+        const a = document.createElement('a')
+        a.href = url
+        document.body.appendChild(a)
+        const unhandled = a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+        a.remove()
+        if (unhandled) routerRef.current.push(url)
+      } else if (url.startsWith('mailto:')) window.location.href = url
+      else window.open(url, '_blank', 'noopener,noreferrer')
+    }
     const openFile = (f: (typeof DISK_FILES)[number], from: Rect) => {
       if (!reduced) zooms.push({ from, to: { x: 0, y: MENU_H, w: SW, h: SH - MENU_H }, at: wall, win: null })
-      window.setTimeout(() => !disposed && window.location.assign(f.path), reduced ? 0 : 300)
+      window.setTimeout(() => !disposed && follow(f.path), reduced ? 0 : 300)
     }
 
     // ── power: boot, restart, shut down ─────────────────────────────────
@@ -1977,7 +2003,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         const c = contentOf(drag.win)
         apps[drag.win.kind]?.up?.(x - c.x, y - c.y)
       } else if (drag?.k === 'link' && pressedLink) {
-        if (linkInside) window.open(pressedLink.url, '_blank', 'noopener,noreferrer')
+        if (linkInside) follow(pressedLink.url)
         pressedLink = null
         linkInside = false
       }
