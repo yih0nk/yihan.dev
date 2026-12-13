@@ -3,7 +3,7 @@
 import { Cutive_Mono, Young_Serif } from 'next/font/google'
 import { useEffect, useState } from 'react'
 
-import { holdScroll } from '@/components/layout/SmoothScroll'
+import { holdScroll, siteShown } from '@/components/layout/SmoothScroll'
 import { COLORS } from '@/styles/tokens'
 
 /**
@@ -24,9 +24,6 @@ const DOG = [
   { src: '/images/loader-dog-dark.png', ink: 'light-dark(transparent, var(--color-ink))' },
 ]
 
-/** Set once this tab has loaded the homepage: coming back to it by a link goes straight in. */
-let loaded = false
-
 /** How long it holds: the machine is nearly always up by then, and it never waits past it. */
 const HOLD = 3000
 const FADE = 500
@@ -39,11 +36,11 @@ const FADE = 500
  * Nothing in it reacts to the pointer.
  *
  * It is in the server's HTML, so it covers the page from the first paint.
- * Arriving at the homepage by a link inside the site skips it (the cross-fade
- * does that job). Without JavaScript it never shows.
+ * Arriving at the homepage from any other page of the site skips it (the
+ * cross-fade does that job; see siteShown). Without JavaScript it never shows.
  */
 export default function Loader() {
-  const [phase, setPhase] = useState<'up' | 'fading' | 'gone'>(() => (loaded ? 'gone' : 'up'))
+  const [phase, setPhase] = useState<'up' | 'fading' | 'gone'>(() => (siteShown() ? 'gone' : 'up'))
   const [timeUp, setTimeUp] = useState(false)
   const gone = phase === 'gone'
 
@@ -52,7 +49,6 @@ export default function Loader() {
   // and the whole screen flashes. The ways in are blocked instead.
   useEffect(() => {
     if (gone) return
-    loaded = true
     holdScroll(true)
     const block = (e: Event) => e.preventDefault()
     const keys = (e: KeyboardEvent) => {

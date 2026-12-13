@@ -9,20 +9,32 @@ const settle = (t: number) => 1 - Math.pow(1 - t, 4);
 /** In-page links ease out of the start as well as into the end. */
 const glide = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
-/** The live instance, if any, and whether something has asked the page to hold still. */
+/** The live instance, if any, and how many things have asked the page to hold still. */
 let current: Lenis | null = null;
-let held = false;
+let holds = 0;
 
 /**
- * Hold the page still (the homepage loader does, while it is up). Lenis moves
- * the page with scrollTo, which `overflow: hidden` does not stop, so it has to
- * be told.
+ * Hold the page still (the homepage loader while it is up, the Mac while it is
+ * leaned in). Lenis moves the page with scrollTo, which `overflow: hidden` does
+ * not stop, so it has to be told.
+ *
+ * Counted, not a switch: the loader letting go while the Mac is leaned in used
+ * to start the page scrolling under the leaned-in machine. Every hold must be
+ * paired with exactly one release.
  */
 export function holdScroll(on: boolean) {
-  held = on;
-  if (on) current?.stop();
+  holds = Math.max(0, holds + (on ? 1 : -1));
+  if (holds > 0) current?.stop();
   else current?.start();
 }
+
+/**
+ * Whether this tab has already shown a page of the site. The homepage loader
+ * is for a cold arrival only: someone who came in on /blog and then clicked
+ * through to the homepage gets the cross-fade, not a three-second splash.
+ */
+let shown = false;
+export const siteShown = () => shown;
 
 /**
  * The wheel, smoothed (Lenis). A notch of the wheel becomes a short glide
@@ -39,6 +51,7 @@ export default function SmoothScroll() {
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    shown = true;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       if (mq.matches) {
@@ -53,7 +66,7 @@ export default function SmoothScroll() {
           anchors: { duration: 1.1, easing: glide },
         });
         current = lenis.current;
-        if (held) current.stop();
+        if (holds > 0) current.stop();
       }
     };
     sync();
