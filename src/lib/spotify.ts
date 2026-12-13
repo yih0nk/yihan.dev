@@ -31,6 +31,9 @@ const RECENT_URL = "https://api.spotify.com/v1/me/player/recently-played?limit=1
 const TOP_ARTISTS_URL =
   "https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=5";
 
+/** How long a "now playing" answer may be reused, and how long to wait for one. */
+const fresh = () => ({ next: { revalidate: 10 }, signal: AbortSignal.timeout(3000) });
+
 export interface NowPlaying {
   title: string;
   artist: string;
@@ -61,10 +64,10 @@ export function isConfigured(): boolean {
 /**
  * Exchange the refresh token for an access token.
  *
- * Deliberately not cached in module scope: serverless invocations do not share
- * memory reliably, and a stale token cached across a cold start would produce
- * an intermittent 401 that is miserable to reproduce. The route caches its own
- * RESPONSE instead, which is the thing worth caching.
+ * Not cached in module scope: serverless invocations do not share memory
+ * reliably. It is kept in Next's data cache for ten minutes instead (a token
+ * lives an hour), so a busy homepage asks Spotify for one every ten minutes
+ * rather than one per render.
  */
 async function accessToken(): Promise<string | null> {
   const creds = credentials();
@@ -81,7 +84,8 @@ async function accessToken(): Promise<string | null> {
       grant_type: "refresh_token",
       refresh_token: creds.refresh,
     }),
-    cache: "no-store",
+    next: { revalidate: 600 },
+    signal: AbortSignal.timeout(3000),
   });
 
   if (!res.ok) return null;
@@ -145,7 +149,9 @@ export async function getNowPlaying(): Promise<NowPlaying | null> {
 
   const headers = { Authorization: `Bearer ${token}` };
 
-  const live = await fetch(NOW_PLAYING_URL, { headers, cache: "no-store" });
+  // Cached for ten seconds, not uncached: an uncached fetch turns the whole
+  // homepage into a fresh server render (and a Spotify call) on every visit.
+  const live = await fetch(NOW_PLAYING_URL, { headers, ...fresh() });
   if (live.status === 200) {
     const json = (await live.json()) as {
       item?: unknown;
@@ -160,7 +166,7 @@ export async function getNowPlaying(): Promise<NowPlaying | null> {
     if (track) return track;
   }
 
-  const recent = await fetch(RECENT_URL, { headers, cache: "no-store" });
+  const recent = await fetch(RECENT_URL, { headers, ...fresh() });
   if (!recent.ok) return null;
   const json = (await recent.json()) as { items?: unknown };
   const items = Array.isArray(json.items) ? json.items : [];
@@ -224,7 +230,8 @@ export async function getTopArtists(): Promise<TopArtist[] | null> {
 
   const res = await fetch(TOP_ARTISTS_URL, {
     headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(3000),
   });
   // A 403 here almost always means the refresh token predates the
   // `user-top-read` scope — see the note in /api/spotify/login.
