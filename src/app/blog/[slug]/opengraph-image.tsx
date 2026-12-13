@@ -32,6 +32,9 @@ export const alt = "Blog post";
  * it because that one also throws on slug collisions, and a build should fail
  * on the page, once, not twice from two different files.
  */
+/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const welcome = getWelcomePost();
   return [

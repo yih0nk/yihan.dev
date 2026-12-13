@@ -45,6 +45,9 @@ import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
  * minute; a post that silently does not exist costs however long it takes
  * someone to notice, which for a blog is indefinitely.
  */
+/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const collisions = duplicateSlugs();
   if (collisions.length > 0) {

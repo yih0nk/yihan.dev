@@ -62,6 +62,9 @@ function projectLd(project: Project) {
   };
 }
 
+/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }

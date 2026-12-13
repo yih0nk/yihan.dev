@@ -19,6 +19,9 @@ export const contentType = "image/png";
 export const alt = "Project";
 
 /** Static at build time, one card per project (see the blog card for why). */
+/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }

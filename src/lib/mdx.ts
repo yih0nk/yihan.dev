@@ -107,7 +107,11 @@ export function getPostsByCategory(category: PostCategory): PostMeta[] {
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+/** Slugs are file names: lowercase words and dashes, never a path. */
+const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+
 export function getPost(category: PostCategory, slug: string): Post | null {
+  if (!SLUG.test(slug)) return null;
   const filePath = path.join(BLOG_DIR, category, `${slug}.mdx`);
   if (!fs.existsSync(filePath)) return null;
   const raw = fs.readFileSync(filePath, "utf-8");
