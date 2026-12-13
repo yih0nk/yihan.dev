@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { store, stored } from "@/lib/sessionFlag";
 
 function formatViews(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
@@ -11,13 +12,16 @@ export default function SiteViewCounter() {
   const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
-    const alreadyCounted = sessionStorage.getItem("site_visited");
+    // Storage can throw (cookies blocked) and the route can fail; neither may
+    // take the page down, since this sits in the nav on every page.
+    const alreadyCounted = stored("site_visited");
     const method = alreadyCounted ? "GET" : "POST";
     fetch("/api/views", { method })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
+        if (typeof d?.views !== "number") return;
         setViews(d.views);
-        if (!alreadyCounted) sessionStorage.setItem("site_visited", "1");
+        if (!alreadyCounted) store("site_visited");
       })
       .catch(() => {});
   }, []);

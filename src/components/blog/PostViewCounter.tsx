@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { store, stored } from "@/lib/sessionFlag";
 
 export default function PostViewCounter({ slug }: { slug: string }) {
   const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
     const key = `post_visited:${slug}`;
-    const alreadyCounted = sessionStorage.getItem(key);
+    const alreadyCounted = stored(key);
     const method = alreadyCounted ? "GET" : "POST";
     fetch(`/api/views/blog/${slug}`, { method })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
+        if (typeof d?.views !== "number") return;
         setViews(d.views);
-        if (!alreadyCounted) sessionStorage.setItem(key, "1");
+        if (!alreadyCounted) store(key);
       })
       .catch(() => {});
   }, [slug]);
