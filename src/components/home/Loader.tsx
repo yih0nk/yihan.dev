@@ -3,7 +3,7 @@
 import { Cutive_Mono, Young_Serif } from 'next/font/google'
 import { useEffect, useState } from 'react'
 
-import { holdScroll, siteShown } from '@/components/layout/SmoothScroll'
+import { siteShown } from '@/components/layout/FirstPage'
 import { COLORS } from '@/styles/tokens'
 
 /**
@@ -49,7 +49,6 @@ export default function Loader() {
   // and the whole screen flashes. The ways in are blocked instead.
   useEffect(() => {
     if (gone) return
-    holdScroll(true)
     const block = (e: Event) => e.preventDefault()
     const keys = (e: KeyboardEvent) => {
       if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) e.preventDefault()
@@ -58,7 +57,6 @@ export default function Loader() {
     window.addEventListener('touchmove', block, { passive: false })
     window.addEventListener('keydown', keys)
     return () => {
-      holdScroll(false)
       window.removeEventListener('wheel', block)
       window.removeEventListener('touchmove', block)
       window.removeEventListener('keydown', keys)
