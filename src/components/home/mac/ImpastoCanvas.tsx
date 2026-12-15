@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 
+import { pageScrolling } from '@/lib/pageScroll'
 import { useThemeColors } from '@/lib/useThemeColors'
 import { COLORS_DARK } from '@/styles/tokens'
 import { FULLSCREEN_VS, loadFace, makeProgram, uploadCanvas } from './shared'
@@ -538,6 +539,8 @@ export default function ImpastoCanvas({
       if (disposed) return
       raf = requestAnimationFrame(frame)
       if (!W || !visible) return
+      // the lamp waits out a scroll (see pageScrolling); the paint catches up after
+      if (pageScrolling(now)) return
       if (dirty) {
         uploadCanvas(gl, texH, cH)
         uploadCanvas(gl, texC, cC)

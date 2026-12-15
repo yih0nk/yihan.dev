@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 import { projects } from '@/lib/projects'
 import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, X_URL } from '@/lib/site'
+import { pageScrolling } from '@/lib/pageScroll'
 import { useThemeColors } from '@/lib/useThemeColors'
 import { COLORS } from '@/styles/tokens'
 import { REEL_SETTLED } from '@/components/home/reelEvent'
@@ -2823,6 +2824,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       const dt = Math.min(0.5, raw / 1000)
       last = now
       if (!inView) return
+      // while the page scrolls past, nothing is drawn: the dirty flags keep, and
+      // the frame after the scroll settles catches up
+      const hold = pageScrolling(now)
       // wall time (not the clamped sim clock): a slow first frame must not hold the boot back
       const wdt = Math.min(4000, raw)
       wall += wdt
@@ -2896,7 +2900,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         demoArmed = false
         demo = { steps: SCRIPT, i: 0, t: 0, from: [cur.x, cur.y], to: [cur.x, cur.y], dur: 1 }
       }
-      if (fbDirty || curDirty) present()
+      if (!hold && (fbDirty || curDirty)) present()
 
       if (power === 'on') crt.uPower.value = reduced ? 1 : Math.min(1, (wall - bootAt) / 420)
       else crt.uPower.value = offAt < 0 ? 0 : Math.max(0, 1 - (wall - offAt) / 260)
@@ -2941,7 +2945,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       // neither does scrolling past it
       const c = camera.position
       const frameSig = `${c.x.toFixed(5)},${c.y.toFixed(5)},${c.z.toFixed(5)},${view.lean.toFixed(4)},${shadowSig},${crt.uPower.value.toFixed(3)}`
-      if (presented || renderAgain || frameSig !== lastFrameSig) {
+      if (!hold && (presented || renderAgain || frameSig !== lastFrameSig)) {
         lastFrameSig = frameSig
         renderAgain = false
         presented = false
