@@ -112,7 +112,9 @@ export default function Nav() {
         inert={hidden || undefined}
         className={cn(
           "fixed top-0 right-0 left-0 z-50 transition-[opacity,transform,background-color] duration-300",
-          scrolled ? "backdrop-blur-sm" : "bg-transparent",
+          // no backdrop blur: behind a 95% bar it is all but invisible, and it is
+          // recomputed on every frame of a scroll
+          !scrolled && "bg-transparent",
           hidden && "pointer-events-none -translate-y-2 opacity-0",
         )}
         style={
