@@ -334,22 +334,40 @@ export default function TalentedDog() {
     }
     wrapRef.current?.style.setProperty('--head', `${Math.max(0, firstRow * LINE_H - 6)}px`)
 
+    // What each cell shows now. A cell is only written when it changes: writing
+    // all of them every tick, changed or not, made the browser re-lay out and
+    // repaint the whole dog fourteen times a second, scrolling included.
+    const shownCh: string[] = []
+    const shownInk: string[] = []
+    const shownBold: boolean[] = []
+    const set = (i: number, ch: string, ink: string | null, bold: boolean) => {
+      const el = cells[i]
+      if (shownCh[i] !== ch) {
+        shownCh[i] = ch
+        el.textContent = ch
+      }
+      if (ink !== null && shownInk[i] !== ink) {
+        shownInk[i] = ink
+        el.style.color = ink
+      }
+      if (shownBold[i] !== bold) {
+        shownBold[i] = bold
+        el.style.fontWeight = bold ? '700' : ''
+      }
+    }
+    const PROP_INK = 'color-mix(in srgb, var(--color-ink) 92%, transparent)'
     const paint = (now: number) => {
       const t = still ? Infinity : now - start
       const wave = (now / 1000) * 2.6
       for (let i = 0; i < cells.length; i++) {
         const flipped = t >= flipAt[i]
         const cover = (flipped ? to : from)[i]
-        const el = cells[i]
         if (cover > 0.1) {
-          el.textContent = propGlyph(cover)
-          el.style.color = 'color-mix(in srgb, var(--color-ink) 92%, transparent)'
-          el.style.fontWeight = '700'
+          set(i, propGlyph(cover), PROP_INK, true)
           continue
         }
-        el.style.fontWeight = ''
         if ((flipped ? toRing : fromRing)[i]) {
-          el.textContent = ' '
+          set(i, ' ', null, false)
           continue
         }
         let d = dogTone(i)
@@ -359,8 +377,7 @@ export default function TalentedDog() {
           const w = Math.sin(0.55 * (r + c * 0.6) - wave)
           if (w > 0.7) d = Math.min(TOP, d + 2)
         }
-        el.textContent = RAMP[d]
-        el.style.color = dogInk(d, dark)
+        set(i, RAMP[d], dogInk(d, dark), false)
       }
     }
 
