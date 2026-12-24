@@ -26,3 +26,6 @@ export function pageScrolling(now = performance.now()): boolean {
   }
   return now - last < SETTLE_MS
 }
+
+/** When the page last moved. */
+export const lastScrollAt = () => last

@@ -1,8 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Component, useEffect, useState, type ReactNode } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
+import { lastScrollAt, pageScrolling } from '@/lib/pageScroll'
 import type { InitialNowPlaying } from '@/lib/spotify'
 import { COLORS, FONTS } from '@/styles/tokens'
 import AboutComposed from './AboutComposed'
@@ -30,6 +31,39 @@ class HeroGuard extends Component<{ children: ReactNode; onFail: () => void }, {
 }
 
 /**
+ * One screen tall, but steady: a browser toolbar that shrinks as the page
+ * scrolls changes the height of the screen, and the hero must not resize (and
+ * repaint everything in it) for that. A real resize of the window still counts.
+ */
+function useSteadyHeight(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none'
+    document.body.appendChild(probe)
+    pageScrolling() // starts listening for scrolls
+    let width = 0
+    let height = 0
+    const fit = () => {
+      const h = probe.clientHeight
+      const resting = window.scrollY < 4 && performance.now() - lastScrollAt() > 500
+      if (window.innerWidth === width && Math.abs(h - height) < 120 && !resting) return
+      width = window.innerWidth
+      height = h
+      el.style.height = `${h}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => {
+      window.removeEventListener('resize', fit)
+      probe.remove()
+      el.style.height = ''
+    }
+  }, [ref])
+}
+
+/**
  * The first screen. The heading and the painted name are part of the page, so
  * they are up the moment it hydrates; the machine arrives after, in its own
  * chunk, and fades in. If this browser cannot run it (no WebGL2, or it
@@ -37,6 +71,8 @@ class HeroGuard extends Component<{ children: ReactNode; onFail: () => void }, {
  * comes back either way.
  */
 function Hero() {
+  const ref = useRef<HTMLElement>(null)
+  useSteadyHeight(ref)
   const [gl, setGl] = useState(true)
   const [leaned, setLeaned] = useState(false)
   useEffect(() => setGl(canRunWebGL2()), [])
@@ -45,7 +81,7 @@ function Hero() {
     if (!gl) window.dispatchEvent(new CustomEvent(REEL_SETTLED))
   }, [gl])
   return (
-    <section className="relative h-[100svh] w-full overflow-hidden select-none" style={{ background: COLORS.bg }}>
+    <section ref={ref} className="relative h-[100svh] w-full overflow-hidden select-none" style={{ background: COLORS.bg }}>
       <h1 className="sr-only">Yihan Hong. {TAGLINE}</h1>
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: leaned ? 0 : 1 }}>
         <NameLayer mode={gl ? 'paint' : 'type'} />
