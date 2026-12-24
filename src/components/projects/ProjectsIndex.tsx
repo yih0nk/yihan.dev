@@ -47,6 +47,10 @@ const INDEX: Record<string, IndexEntry> = {
     line: 'A small model that takes the private details out of a document before you share it.',
     keys: ['Post-Training', 'LoRA', 'Qwen3'],
   },
+  'claude-code-wrapped': {
+    line: 'Your year in Claude Code, as an animated story and three cards to post.',
+    keys: ['Node.js', 'npm', 'Plugin'],
+  },
   trove: {
     line: 'Cafe operations: live POS sync, autonomous reordering, forecast demand.',
     keys: ['Next.js', 'XGBoost', 'Supabase'],

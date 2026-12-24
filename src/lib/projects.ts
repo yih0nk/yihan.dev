@@ -103,6 +103,24 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "claude-code-wrapped",
+    title: "Claude Code Wrapped",
+    tagline:
+      "Your year in Claude Code, as an animated story and three cards you can post. One command, and nothing leaves your machine.",
+    description: [
+      "Run npx wrapped-cc and it reads the history Claude Code already keeps on your computer, then opens a page in your browser: how much you used it, when you work, your top tools, how many subagents you sent out, and what the bill would have been at API prices.",
+      "At the end you get one of ten archetypes, from AGENT MAXXER to CASUAL ENJOYER, and three cards to save as images: a receipt, a terminal, and a player card.",
+      "It makes no network requests and has no dependencies. The page and cards only hold totals, never your prompts or files, and the tests check that by planting fake secrets in a made-up history and failing if any show up.",
+      "It is an unofficial fan project, not affiliated with Anthropic. The numbers in the picture are made up too.",
+    ],
+    tags: ["JavaScript", "Node.js", "npm", "CLI", "Claude Code Plugin"],
+    image: "/images/projects/wrapped-cover.jpg",
+    links: [
+      { label: "GitHub", href: "https://github.com/yih0nk/claude-code-wrapped" },
+      { label: "npm", href: "https://www.npmjs.com/package/wrapped-cc" },
+    ],
+  },
+  {
     slug: "trove",
     title: "Trove",
     tagline:
