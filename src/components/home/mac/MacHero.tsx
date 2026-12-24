@@ -2576,7 +2576,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     canvas.addEventListener('pointerup', onUp)
     canvas.addEventListener('pointercancel', onUp)
     canvas.addEventListener('pointerleave', onLeave)
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false })
+    // touchstart is only listened for while leaned in (see lean). A blocking
+    // listener makes the browser wait for the main thread before every touch
+    // scroll that starts on the machine, which made the page stick near the top
+    // on phones even though, standing back, the handler never blocks anything.
 
     // ── camera framing: fit into the box the name never uses ────────────
     const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
@@ -2597,6 +2600,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (view.goal === g) return
       view.goal = g
       setLeaned(g === 1)
+      if (g === 1) canvas.addEventListener('touchstart', onTouchStart, { passive: false })
+      else canvas.removeEventListener('touchstart', onTouchStart)
     }
     standBackRef.current = () => {
       setFocus(false)
