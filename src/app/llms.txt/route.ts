@@ -74,9 +74,8 @@ function body(): string {
 > Computer engineering and CS student at USC. Leads a research project at
 > USC's FORTIS Lab on scientific discovery by AI agents. Before that, a
 > software engineering intern at July AI, building personalized AI agents,
-> with research on LLMs for clinical trial eligibility. Lately pulled toward
-> robotics and software that reaches into the physical world. Looking for
-> Spring 2027 software engineering and AI internships. Also plays piano,
+> with research on LLMs for clinical trial eligibility. Currently
+> most interested in post-training and applied AI. Looking for Spring 2027 software engineering and AI internships. Also plays piano,
 > paints, takes photographs and plays badminton.
 >
 > This file is both the index and the full plain-text rendering of

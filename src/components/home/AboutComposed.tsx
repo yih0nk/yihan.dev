@@ -240,8 +240,9 @@ export default function AboutComposed({
                 <NavTerm href="https://viterbi-web.usc.edu/~yzhao010/lab.html">FORTIS Lab</NavTerm> on whether AI
                 agents can do scientific discovery. Before that I built personalized AI agents at{' '}
                 <NavTerm href="https://www.gojuly.ai">July AI</NavTerm>.{' '}
-                Lately I&rsquo;ve been pulled toward robotics and hardware, and you can look at my recent
-                work{' '}
+                Most recently, a friend and I trained a small model that takes the private details out of a document
+                so you can share it safely. These days I&rsquo;m mostly into post-training and applied AI. You can
+                look at my recent work{' '}
                 <Link
                   href="/work"
                   className="border-b [border-color:var(--color-accent)] transition-colors duration-200 hover:[color:var(--color-accent)]"
@@ -251,11 +252,10 @@ export default function AboutComposed({
                 .
               </p>
               <p>
-                Outside of that, I dabble in a bit of everything. I&rsquo;ve played piano for fifteen years and
-                counting (I performed at Carnegie Hall!), and tenor sax for three, although I&rsquo;m still
-                kind of bad at it. I paint and sketch, occasionally take banger photos with my camera, and I
-                played competitive badminton in Ontario, where I won doubles gold.
-                Unfortunately, like many other engineers, I also play an infamous game called League of Legends in my free time&hellip;
+                Outside of that, I&rsquo;ve played piano for fifteen years (I performed at Carnegie Hall!) and tenor
+                sax for three, although I&rsquo;m still kind of bad at it. I paint, sketch, occasionally take banger
+                photos, and won doubles gold in badminton back in Ontario. I also play an infamous game called
+                League of Legends&hellip;
               </p>
               <p>So I&rsquo;m an engineer, and a few other things. Most of them started as the thing I did instead of studying.</p>
               <p>

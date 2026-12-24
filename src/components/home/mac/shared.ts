@@ -18,7 +18,7 @@ export const TAGLINE = 'engineer, and a few other things.'
 export const ABOUT_GREETING = 'hey! you found me :)'
 export const ABOUT_NOTE = [
   "i'm yihan, a cs + computer engineering student at usc.",
-  "i like building tech that actually makes a difference. lately, i've been exploring software that reaches into the physical world: robots, sensors, things that move.",
+  "i like building tech that actually makes a difference. these days i'm mostly into post-training and applied ai.",
   "outside of code, i have a real soft spot for art. i perform music (fun fact: i've played piano at carnegie hall three times!), draw and oil paint, and take some photos. i also hit the gym, inconsistently.",
   'i love learning, fall into rabbit holes way too easily, and could probably talk about league of legends for hours (lol).',
   'poke around, leave a note in the guest book, or just say hi!',

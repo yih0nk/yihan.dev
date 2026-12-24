@@ -71,16 +71,15 @@ ${CURRENT_ROLE ? `- Now: ${CURRENT_ROLE.title}, ${CURRENT_ROLE.org}` : `- Most r
 
 I'm Yihan, a computer engineering and CS student at USC. Right now I lead a
 research project at USC's FORTIS Lab on whether AI agents can do scientific
-discovery. Before that I built personalized AI agents at July AI. Lately I've
-been pulled toward robotics and hardware, and you can look at my recent work
-at ${SITE_URL}/work.
+discovery. Before that I built personalized AI agents at July AI. Most
+recently, a friend and I trained a small model that takes the private details
+out of a document so you can share it safely. These days I'm mostly into
+post-training and applied AI. You can look at my recent work at ${SITE_URL}/work.
 
-Outside of that, I dabble in a bit of everything. I've played piano for
-fifteen years and counting (I performed at Carnegie Hall!), and tenor sax for
-three, although I'm still kind of bad at it. I paint and sketch, occasionally
-take banger photos with my camera, and I played competitive badminton in
-Ontario, where I won doubles gold. Unfortunately, like many other engineers, I
-also play an infamous game called League of Legends in my free time…
+Outside of that, I've played piano for fifteen years (I performed at Carnegie
+Hall!) and tenor sax for three, although I'm still kind of bad at it. I paint,
+sketch, occasionally take banger photos, and won doubles gold in badminton back
+in Ontario. I also play an infamous game called League of Legends…
 
 So I'm an engineer, and a few other things. Most of them started as the thing
 I did instead of studying.
