@@ -1,4 +1,5 @@
-import { getTopArtists, isConfigured } from "@/lib/spotify";
+import { getWeeklyArtists } from "@/lib/plays";
+import { isConfigured } from "@/lib/spotify";
 
 /**
  * Top artists, last four weeks.
@@ -21,7 +22,7 @@ export async function GET() {
   }
 
   try {
-    const artists = await getTopArtists();
+    const artists = await getWeeklyArtists();
     return Response.json(
       { configured: true, artists },
       {

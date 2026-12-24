@@ -69,7 +69,7 @@ export function isConfigured(): boolean {
  * lives an hour), so a busy homepage asks Spotify for one every ten minutes
  * rather than one per render.
  */
-async function accessToken(): Promise<string | null> {
+async function accessToken(live = false): Promise<string | null> {
   const creds = credentials();
   if (!creds) return null;
 
@@ -84,7 +84,7 @@ async function accessToken(): Promise<string | null> {
       grant_type: "refresh_token",
       refresh_token: creds.refresh,
     }),
-    next: { revalidate: 600 },
+    ...(live ? { cache: "no-store" as const } : { next: { revalidate: 600 } }),
     signal: AbortSignal.timeout(3000),
   });
 
@@ -203,12 +203,33 @@ export async function getInitialNowPlaying(): Promise<InitialNowPlaying | null> 
 export interface TopArtist {
   name: string;
   url: string;
-  /**
-   * Smallest portrait Spotify offers, or null. They come in 640/320/160 and the
-   * block draws them at 28px, so the 160 is already four times more than the
-   * layout needs before the optimizer resizes it again.
-   */
-  image: string | null;
+}
+
+/** One play: the track's lead artist and when it was heard. */
+export interface Play extends TopArtist {
+  at: number;
+}
+
+/** The last 50 plays, the most Spotify hands out. Throws when it cannot answer, so a miss is logged. */
+export async function getRecentPlays(): Promise<Play[]> {
+  const token = await accessToken(true);
+  if (!token) throw new Error("no spotify token");
+  const res = await fetch("https://api.spotify.com/v1/me/player/recently-played?limit=50", {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`recently played: ${res.status}`);
+  const json = (await res.json()) as {
+    items?: { played_at?: string; track?: { artists?: { name?: string; external_urls?: { spotify?: string } }[] } }[];
+  };
+  return (json.items ?? []).flatMap((i) => {
+    const a = i.track?.artists?.[0];
+    const at = Date.parse(i.played_at ?? "");
+    return a?.name && a.external_urls?.spotify && Number.isFinite(at)
+      ? [{ name: a.name, url: a.external_urls.spotify, at }]
+      : [];
+  });
 }
 
 /**
@@ -225,7 +246,7 @@ export interface TopArtist {
  * network error, or a response whose shape is not what the docs promise.
  */
 export async function getTopArtists(): Promise<TopArtist[] | null> {
-  const token = await accessToken();
+  const token = await accessToken(true);
   if (!token) return null;
 
   const res = await fetch(TOP_ARTISTS_URL, {
@@ -250,24 +271,9 @@ export async function getTopArtists(): Promise<TopArtist[] | null> {
           ? (a.external_urls as { spotify?: unknown })
           : {};
 
-      // Images arrive largest-first. Take the smallest that exists rather than
-      // indexing blindly — an artist with no portrait returns an empty array,
-      // and one with only a 640 should still get a picture.
-      const images = Array.isArray(a.images) ? a.images : [];
-      const smallest = images
-        .filter(
-          (i): i is { url: string; width: number } =>
-            typeof i === "object" &&
-            i !== null &&
-            typeof (i as { url?: unknown }).url === "string" &&
-            typeof (i as { width?: unknown }).width === "number",
-        )
-        .sort((x, y) => x.width - y.width)[0];
-
       return {
         name: a.name,
         url: typeof urls.spotify === "string" ? urls.spotify : "https://open.spotify.com",
-        image: smallest?.url ?? null,
       };
     })
     .filter((a): a is TopArtist => a !== null);
