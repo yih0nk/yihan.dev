@@ -107,8 +107,12 @@ function span(r: Role): string {
 
 const cityOf = (loc: string) => loc.split(',')[0].trim()
 
-/** Snapshots for the "lately" strip — fanned left to right. */
-const LATELY = ['/images/lately/01.jpg', '/images/lately/02.jpg', '/images/lately/03.jpg']
+/** Snapshots for the "lately" strip, fanned left to right. */
+const LATELY = [
+  { src: '/images/lately/market.jpg', alt: 'Yihan in a stone market hung with lanterns' },
+  { src: '/images/lately/selfie.jpg', alt: 'A selfie outside at sunset' },
+  { src: '/images/lately/matcha.jpg', alt: 'Yihan smiling in glasses, holding an iced matcha' },
+]
 
 // ── clock ─────────────────────────────────────────────────────────────────────
 function clock(ms: number): string {
@@ -381,7 +385,7 @@ export default function AboutComposed({
               </div>
             </div>
 
-            {/* lately — placeholder polaroids, wide across the column */}
+            {/* lately: polaroids, wide across the column */}
             <div>
               <span className={`${LABEL} mb-4 block`} style={{ fontFamily: MONO, color: MUTED }}>
                 lately
@@ -402,7 +406,7 @@ export default function AboutComposed({
                     .lately-fan:hover > figure:nth-of-type(3) { transform: rotate(-2deg) translateY(2px); }
                   }
                 `}</style>
-                {LATELY.map((src) => (
+                {LATELY.map(({ src, alt }) => (
                   <figure
                     key={src}
                     className="m-0 w-[32%] rounded-[2px] p-[10px] pb-[34px]"
@@ -412,7 +416,7 @@ export default function AboutComposed({
                     }}
                   >
                     <div className="relative h-0 w-full pb-[92%]">
-                      <Image src={src} alt="" fill sizes="180px" className="rounded-[1px] object-cover" />
+                      <Image src={src} alt={alt} fill sizes="180px" className="rounded-[1px] object-cover" />
                     </div>
                   </figure>
                 ))}
