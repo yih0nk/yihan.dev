@@ -25,14 +25,14 @@ const DOG = [
   { src: '/images/loader-dog-dark.png', ink: 'light-dark(transparent, var(--color-ink))' },
 ]
 
-/** How long it holds: the machine is nearly always up by then, and it never waits past it. */
-const HOLD = 3000
+/** How long it holds. The machine fades in on its own if it is not up by then. */
+const HOLD = 1200
 const FADE = 500
 
 /**
  * The homepage on a full load: a window in the Classic's own language (striped
  * title bar, close box, hard shadow) holding the dog as a one-bit picture, the
- * name and a progress bar, held over the page for three seconds while the
+ * name and a progress bar, held over the page for a beat while the
  * machine loads underneath, then faded off so the whole page arrives at once.
  * Nothing in it reacts to the pointer.
  *
@@ -49,7 +49,7 @@ export default function Loader() {
   // the scrollbar coming back narrows the page, the machine's canvas resizes,
   // and the whole screen flashes. The ways in are blocked instead.
   useEffect(() => {
-    if (gone) return
+    if (phase !== 'up') return
     const block = (e: Event) => e.preventDefault()
     const keys = (e: KeyboardEvent) => {
       if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) e.preventDefault()
@@ -62,7 +62,7 @@ export default function Loader() {
       window.removeEventListener('touchmove', block)
       window.removeEventListener('keydown', keys)
     }
-  }, [gone])
+  }, [phase])
 
   useEffect(() => {
     if (gone) return
