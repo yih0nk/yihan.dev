@@ -90,6 +90,11 @@ interface Shuttle {
   angle: number
 }
 
+/** Where the shuttle waits between rallies, cork down. */
+const REST: Shuttle = { x: W / 2, y: H * 0.5, vx: 0, vy: 0, angle: Math.PI }
+/** The hint's size, in CSS pixels. */
+const HINT_PX = 14
+
 const BEST_KEY = 'play:rally:best'
 
 /**
@@ -162,8 +167,16 @@ export default function Rally() {
     ctx.lineTo(c.width, H * s - ctx.lineWidth)
     ctx.stroke()
 
-    const sh = shuttleRef.current
-    if (!sh) return
+    const sh = shuttleRef.current ?? REST
+
+    // Waiting for a serve: the shuttle hangs mid-court and says what to do.
+    if (!liveRef.current) {
+      ctx.fillStyle = theme.accent
+      ctx.font = `${Math.round(HINT_PX * (c.width / c.clientWidth))}px ${getComputedStyle(c).fontFamily}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'top'
+      ctx.fillText('click me', sh.x * s, (sh.y + SHUTTLE_R * 1.9) * s)
+    }
 
     ctx.save()
     ctx.translate(sh.x * s, sh.y * s)
@@ -184,7 +197,7 @@ export default function Rally() {
     ctx.arc(0, 0, SHUTTLE_R * 0.62 * s, 0, Math.PI * 2)
     ctx.fill()
     ctx.restore()
-  }, [scale, theme.hairline, theme.ink])
+  }, [scale, theme.hairline, theme.ink, theme.accent])
 
   const step = useCallback((h: number) => {
     const sh = shuttleRef.current
@@ -213,6 +226,8 @@ export default function Rally() {
   const end = useCallback(() => {
     liveRef.current = false
     cancelAnimationFrame(rafRef.current)
+    shuttleRef.current = null
+    draw()
     setState('over')
     setScore((s) => {
       setBest((b) => {
@@ -226,7 +241,7 @@ export default function Rally() {
       })
       return s
     })
-  }, [])
+  }, [draw])
 
   const loop = useCallback(
     (last: number) => {
@@ -260,15 +275,9 @@ export default function Rally() {
   )
 
   const serve = useCallback(() => {
-    shuttleRef.current = {
-      // Serve from a random point across the middle third rather than dead
-      // centre, so the first move is already a move.
-      x: W * (0.2 + Math.random() * 0.6),
-      y: H * (0.1 + Math.random() * 0.2),
-      vx: (Math.random() - 0.5) * 90,
-      vy: 0,
-      angle: Math.PI,
-    }
+    // Struck from where it waits, off to a random side softer than a hit so it stays on the court.
+    const side = Math.random() < 0.5 ? -1 : 1
+    shuttleRef.current = { ...REST, vx: side * (30 + Math.random() * 45), vy: -HIT_V * 0.72 }
     setScore(0)
     setState('live')
     liveRef.current = true
@@ -378,7 +387,7 @@ export default function Rally() {
         ref={canvasRef}
         onPointerDown={onPointer}
         className="block w-full touch-none select-none"
-        style={{ aspectRatio: `${W} / ${H}`, cursor: racketCursor(theme.ink) }}
+        style={{ aspectRatio: `${W} / ${H}`, fontFamily: FONTS.mono, cursor: racketCursor(theme.ink) }}
         aria-label="Keep the shuttle up"
         role="img"
       />
@@ -392,9 +401,9 @@ export default function Rally() {
             transition: `color ${UI}`,
           }}
         >
-          {state === 'idle' && 'click the shuttle to serve'}
+          {state === 'idle' && 'keep it off the floor'}
           {state === 'live' && `rally ${score}`}
-          {state === 'over' && `dropped at ${score} · click to serve`}
+          {state === 'over' && `dropped at ${score}`}
         </span>
         {best > 0 && (
           <span
