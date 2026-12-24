@@ -7,7 +7,7 @@ import { SITE_NAME } from "@/lib/site";
 import { COLORS_LIGHT } from "@/styles/tokens";
 
 /**
- * The share card for one post, at /blog/<slug>/opengraph-image.
+ * The share card for one post, at /writing/<slug>/opengraph-image.
  *
  * Posts get their own because the title is the thing worth showing — a link to
  * a specific post rendering the generic site card tells a reader nothing they
@@ -22,7 +22,7 @@ import { COLORS_LIGHT } from "@/styles/tokens";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Blog post";
+export const alt = "A piece of writing";
 
 /**
  * Without this the route builds as ƒ (dynamic) and every scrape re-renders the
@@ -104,7 +104,7 @@ export default async function Image({
             color: COLORS_LIGHT.muted,
           }}
         >
-          <div style={{ display: "flex" }}>yihan.dev/blog</div>
+          <div style={{ display: "flex" }}>yihan.dev/writing</div>
           <div style={{ display: "flex" }}>{post?.category ?? ""}</div>
         </div>
 

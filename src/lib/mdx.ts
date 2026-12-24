@@ -31,7 +31,7 @@ export interface PostMeta {
  * at its own URL before it appears anywhere.
  *
  * The flag is checked in ONE place, here, so anything that lists posts inherits
- * it: /blog, the category pages, /llms.txt, /agent.md, and the homepage's
+ * it: /writing, the category pages, /llms.txt, /agent.md, and the homepage's
  * "last wrote". A draft is still reachable by its direct URL, which is what
  * makes it useful for previewing something before it ships.
  */

@@ -42,7 +42,7 @@ function isoDay(raw: string): string {
 function postLines(): string {
   // getPostsByCategory already drops anything marked `draft: true`.
   //
-  // Post URLs are flat now — /blog/<slug>, no category segment. Emitting the
+  // Post URLs are flat now — /writing/<slug>, no category segment. Emitting the
   // old nested path here would hand agents a URL that only resolves through a
   // redirect, which is a worse answer than the real one, and the kind of rot
   // that goes unnoticed because nobody reads this file by hand. The category is
@@ -50,7 +50,7 @@ function postLines(): string {
   const rows = CATEGORIES.flatMap((category) =>
     getPostsByCategory(category).map((post) => ({
       day: isoDay(post.date),
-      line: `- [${post.title}](${BASE}/blog/${post.slug}): ${category}`,
+      line: `- [${post.title}](${BASE}/writing/${post.slug}): ${category}`,
     })),
   );
   // Newest first. Sorting the rendered strings would order them by title.
@@ -88,7 +88,7 @@ function body(): string {
 - [Home](${BASE}/): who he is, what he is working on, and his experience
 - [Work](${BASE}/work): research and engineering projects, written up as case studies
 - [Play](${BASE}/play): music, art, photography, badminton
-- [Blog](${BASE}/blog): writing on tech, life, music and film
+- [Writing](${BASE}/writing): writing on tech, life, music and film
 
 ## Writing
 

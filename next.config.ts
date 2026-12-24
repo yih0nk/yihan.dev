@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
    * The site-wide card is a static file in public/ now and needs none of this.
    */
   outputFileTracingIncludes: {
-    "/blog/[slug]/opengraph-image": ["./src/lib/og/fonts/**"],
+    "/writing/[slug]/opengraph-image": ["./src/lib/og/fonts/**"],
   },
   async redirects() {
     return [
@@ -53,14 +53,17 @@ const nextConfig: NextConfig = {
       // old one's standing instead of competing with it.
       {
         source: "/blog/:category(life|music|film|tech)/:slug",
-        destination: "/blog/:slug",
+        destination: "/writing/:slug",
         permanent: true,
       },
       {
         source: "/blog/:category(life|music|film|tech)",
-        destination: "/blog",
+        destination: "/writing",
         permanent: true,
       },
+      // the blog is called writing now
+      { source: "/blog", destination: "/writing", permanent: true },
+      { source: "/blog/:slug", destination: "/writing/:slug", permanent: true },
       { source: "/projects", destination: "/work", permanent: true },
       { source: "/projects/:slug", destination: "/work/:slug", permanent: true },
       { source: "/hobbies", destination: "/play", permanent: true },

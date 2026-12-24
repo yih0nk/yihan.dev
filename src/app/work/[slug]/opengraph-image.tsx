@@ -8,7 +8,7 @@ import { COLORS_LIGHT } from "@/styles/tokens";
 /**
  * The share card for one project, at /work/<slug>/opengraph-image.
  *
- * Set like the blog's cards (src/app/blog/[slug]/opengraph-image.tsx): the
+ * Set like the blog's cards (src/app/writing/[slug]/opengraph-image.tsx): the
  * mono rule on top, the name in Instrument Serif, the tagline under it, and
  * the stack along the foot. The tagline is the point: a link to a project
  * that shows the generic site card says nothing the URL did not.

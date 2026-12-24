@@ -13,7 +13,7 @@ import { projects } from "@/lib/projects";
  * the whole site changed on every deploy.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/work", "/play", "/blog"].map(
+  const staticRoutes = ["", "/work", "/play", "/writing"].map(
     (path) => ({ url: `${SITE_URL}${path}` }),
   );
 
@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(welcome ? [welcome] : []),
     ...getAllPosts(),
   ].map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
+    url: `${SITE_URL}/writing/${post.slug}`,
     ...(post.date ? { lastModified: new Date(post.date) } : {}),
   }));
 

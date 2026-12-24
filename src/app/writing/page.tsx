@@ -7,13 +7,13 @@ import { getAllPosts, getCategoryCounts, getWelcomePost } from "@/lib/mdx";
 import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Half-formed thoughts Yihan wanted to keep: life, music, film, tech.",
-  alternates: { canonical: "/blog" },
+  title: "Writing",
+  description: "Things Yihan wanted to remember, written down: life, music, film, tech.",
+  alternates: { canonical: "/writing" },
 };
 
 /**
- * The blog index shows the writing.
+ * The writing index shows the writing.
  *
  * It used to show five bordered, rounded tiles and no posts: one pinned welcome
  * card and a 2x2 of category doors, two of which opened onto nothing. With
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  * about the blog rather than in it — it does not belong in a reverse-chronology
  * that will eventually push it off the bottom.
  */
-export default function BlogPage() {
+export default function WritingPage() {
   const welcome = getWelcomePost();
   const posts = getAllPosts();
   const counts = getCategoryCounts();
@@ -44,7 +44,7 @@ export default function BlogPage() {
           borderColor: COLORS.hairline,
         }}
       >
-        <span>blog</span>
+        <span>writing</span>
         <span>
           {String(posts.length).padStart(2, "0")}{" "}
           {posts.length === 1 ? "post" : "posts"}
@@ -56,13 +56,13 @@ export default function BlogPage() {
           className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl"
           style={{ fontFamily: FONTS.display }}
         >
-          blog
+          writing
         </h1>
         <p
           className="mt-5 text-base leading-relaxed md:mt-6 md:text-lg"
           style={{ fontFamily: FONTS.body, color: COLORS.muted }}
         >
-          Half-formed thoughts I wanted to keep. Mostly written late.
+          Things I wanted to remember, written down. Mostly late at night.
         </p>
       </header>
 
@@ -70,7 +70,7 @@ export default function BlogPage() {
           promoted thing on this site is marked. */}
       {welcome && (
         <Link
-          href="/blog/welcome"
+          href="/writing/welcome"
           className="group mt-14 block border-t pt-6 md:mt-16"
           style={{ borderColor: COLORS.hairline }}
         >

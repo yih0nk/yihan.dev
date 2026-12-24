@@ -12,10 +12,10 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
 
 /**
- * One post, at /blog/<slug>.
+ * One post, at /writing/<slug>.
  *
  * This replaces /blog/[category]/[slug] and /blog/welcome. The category is no
- * longer in the path: /blog is filtered by tag in place rather than navigated
+ * longer in the path: /writing is filtered by tag in place rather than navigated
  * by folder, so a category is a fact about a post rather than its address —
  * and welcome.mdx was already served flat, so half the blog disagreed with the
  * other half about its own URL shape. Old paths 308 to the new ones in
@@ -53,7 +53,7 @@ export async function generateStaticParams() {
   if (collisions.length > 0) {
     throw new Error(
       `Duplicate blog slugs: ${collisions.join(", ")}. ` +
-        `Post URLs are flat (/blog/<slug>), so a slug may be claimed by only one ` +
+        `Post URLs are flat (/writing/<slug>), so a slug may be claimed by only one ` +
         `file across src/content/blog and its category directories. Rename one.`,
     );
   }
@@ -88,7 +88,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt || undefined,
-    alternates: { canonical: `/blog/${slug}` },
+    alternates: { canonical: `/writing/${slug}` },
     openGraph: {
       type: "article",
       publishedTime: post.date || undefined,
@@ -140,8 +140,8 @@ export default async function PostPage({
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt || undefined,
-    url: `${SITE_URL}/blog/${slug}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/blog/${slug}` },
+    url: `${SITE_URL}/writing/${slug}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/writing/${slug}` },
     ...(post.date ? { datePublished: post.date, dateModified: post.date } : {}),
     ...(post.image ? { image: `${SITE_URL}${post.image}` } : {}),
     author: {
@@ -170,8 +170,8 @@ export default async function PostPage({
           borderColor: COLORS.hairline,
         }}
       >
-        <Link href="/blog" className="hover:underline underline-offset-4">
-          ← blog
+        <Link href="/writing" className="hover:underline underline-offset-4">
+          ← writing
         </Link>
         <span>{post.category}</span>
       </div>

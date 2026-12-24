@@ -28,7 +28,7 @@ export async function GET() {
       date: newest.date,
       excerpt: newest.excerpt,
       // flat, like every post URL; the category form only works via a 308
-      href: `/blog/${newest.slug}`,
+      href: `/writing/${newest.slug}`,
     },
   });
 }

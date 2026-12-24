@@ -155,7 +155,7 @@ export default function PostList({
           return (
             <li key={`${post.category}/${post.slug}`} data-reveal>
               <Link
-                href={`/blog/${post.slug}`}
+                href={`/writing/${post.slug}`}
                 className="bl-anim block py-7 md:py-9"
                 style={{
                   transform: on ? 'translateX(6px)' : 'translateX(0)',

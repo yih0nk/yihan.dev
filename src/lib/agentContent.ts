@@ -160,7 +160,7 @@ play recreationally.
 - / — home: the about, experience, what is playing, and projects
 - /work — research and projects
 - /play — music, art, photography, badminton
-- /blog — writing
+- /writing — notes on life, music, film and tech
 
 ---
 

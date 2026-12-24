@@ -7,7 +7,7 @@ import { FONTS } from '@/styles/tokens'
 import { buildFrames, frameFor } from './asciiSprite'
 
 /**
- * ASCII paper planes gliding in both margins of /blog, in the same language as
+ * ASCII paper planes gliding in both margins of /writing, in the same language as
  * the sharks and the footer dog. A plane turns by changing its characters, not
  * by tilting the text: see asciiSprite. Each drifts across its lane
  * and slowly down, bobbing, and wraps from the bottom back to the top. Grab
