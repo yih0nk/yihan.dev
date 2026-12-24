@@ -364,7 +364,6 @@ type Link = Rect & { url: string; win: string }
 /** A menu item. `show` hides it when it cannot apply: nothing on this desktop is ever greyed out. */
 type Item = { label: string; act: () => void; show?: () => boolean; check?: () => boolean } | '-'
 type Menu = { title: string; x: number; w: number; items: Item[]; hidden?: boolean }
-type Step = { k: 'move'; to: () => [number, number] | null; ms?: number } | { k: 'wait'; ms: number } | { k: 'down' } | { k: 'up' }
 type Plane = { x: number; y: number; v: number; ph: number }
 
 /**
@@ -1870,7 +1869,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       fbDirty = true
       if (wake()) return // the click that wakes it does nothing else
       if (bootStage() < 2 || blink) return
-      // a double click is a gesture in real time; the ghost's is in wall time (either will do)
+      // a double click counts by the real clock or the machine's own (either will do)
       const rt = performance.now()
       const dbl = (wall - lastDown.t < 450 || rt - lastDown.rt < 450) && Math.abs(x - lastDown.x) <= slop && Math.abs(y - lastDown.y) <= slop
       lastDown = { t: dbl ? -1e9 : wall, rt: dbl ? -1e9 : rt, x, y }
@@ -2192,88 +2191,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       k.until = wall + holdMs
     }
 
-    // ── the idle demo: a ghost hand opens the guest book and offers you the pen
-    let demo: { steps: Step[]; i: number; t: number; from: [number, number]; to: [number, number]; dur: number } | null = null
-    let demoArmed = false // nothing on the machine moves by itself while it stands as a picture
-    let lastAct = 0
-    const iconAt = (id: IconId) => () => {
-      const ic = icons.find((q) => q.id === id)!
-      return [ic.x + 16, ic.y + 15] as [number, number]
-    }
-    const fieldAt = () => {
-      const w = wins.find((q) => q.kind === 'guests')
-      return w ? ([w.x + 1 + 160, w.y + TB + 1 + 175] as [number, number]) : null
-    }
-    const closeAt = (kind: WinKind) => () => {
-      const w = wins.find((q) => q.kind === kind)
-      return w ? ([w.x + 13, w.y + 9] as [number, number]) : null
-    }
-    const DBL: Step[] = [{ k: 'down' }, { k: 'wait', ms: 80 }, { k: 'up' }, { k: 'wait', ms: 110 }, { k: 'down' }, { k: 'wait', ms: 80 }, { k: 'up' }]
-    const CLICK: Step[] = [{ k: 'down' }, { k: 'wait', ms: 90 }, { k: 'up' }]
-    const SCRIPT: Step[] = [
-      { k: 'move', to: iconAt('guests') },
-      { k: 'wait', ms: 260 },
-      ...DBL,
-      { k: 'wait', ms: 1400 },
-      { k: 'move', to: fieldAt, ms: 1100 },
-      { k: 'wait', ms: 300 },
-      ...CLICK,
-    ]
-    /** Someone is here: the ghost lets go, and never comes back. */
-    const cancelDemo = () => {
-      demoArmed = false
-      lastAct = wall
-      if (!demo) return
-      demo = null
-      if (ms.down) {
-        ms.down = false
-        wmUp(cur.x, cur.y)
-      }
-    }
-    const stepDemo = (dtMs: number) => {
-      let budget = dtMs
-      while (demo && budget > 0) {
-        const s = demo.steps[demo.i]
-        if (!s) {
-          demo = null
-          break
-        }
-        if (s.k === 'move') {
-          if (demo.t === 0) {
-            const to = s.to()
-            if (!to) {
-              demo.i++
-              continue
-            }
-            demo.from = [cur.x, cur.y]
-            demo.to = to
-            demo.dur = s.ms ?? Math.max(450, Math.min(1300, Math.hypot(to[0] - cur.x, to[1] - cur.y) * 4))
-          }
-          demo.t += budget
-          const p = Math.min(1, demo.t / demo.dur)
-          const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
-          const [fx, fy] = demo.from
-          const [tx, ty] = demo.to
-          // a hand does not move in straight lines: bow the path a little
-          const bow = Math.sin(Math.PI * e) * 0.1
-          wmMove(fx + (tx - fx) * e - (ty - fy) * bow, fy + (ty - fy) * e + (tx - fx) * bow)
-          if (p < 1) return
-          budget = demo.t - demo.dur
-        } else if (s.k === 'wait') {
-          demo.t += budget
-          if (demo.t < s.ms) return
-          budget = demo.t - s.ms
-        } else if (s.k === 'down') {
-          press(true)
-          wmDown(cur.x, cur.y)
-        } else {
-          press(false)
-          wmUp(cur.x, cur.y)
-        }
-        demo.i++
-        demo.t = 0
-      }
-    }
+    let lastAct = 0 // when someone was last at the machine: a minute on, the screensaver
 
     // ── pointer: picking, the screen, the swivel ─────────────────────────
     const ray = new THREE.Raycaster()
@@ -2457,7 +2375,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       lastClient = { x: e.clientX, y: e.clientY }
       // wander off the machine for a moment and the camera stands back
       if (overScreen && screenLive()) {
-        cancelDemo()
+        lastAct = wall
         wake()
         const p = toScreen()
         if (p) {
@@ -2479,7 +2397,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         return
       }
       setFocus(true)
-      cancelDemo()
+      lastAct = wall
       // the click on the screen that wakes it is the desktop's to swallow (wmDown)
       if (h.kind !== 'screen') wake()
       if (e.pointerType === 'mouse') e.preventDefault()
@@ -2494,7 +2412,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
           tapToLean = { pid: e.pointerId, x: e.clientX, y: e.clientY }
           return
         }
-        // a stale field press (the idle demo's) must not bring up the keyboard
+        // a stale field press must not bring up the keyboard
         frontApp()?.takeFieldTap?.()
         let p = toScreen()
         if (!p) return
@@ -2597,7 +2515,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (e.key.length === 1 || ['Enter', 'Escape', 'Backspace', 'Delete', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         // capture phase, so the page's own shortcuts already see data-hero-keys
         e.preventDefault()
-        cancelDemo()
+        lastAct = wall
         macKey(e.key)
       }
     }
@@ -2896,7 +2814,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       ramp = hold ? 0 : ramp + (1 - ramp) * (1 - Math.exp(-dt * 1.5))
       // wall time (not the clamped sim clock): a slow first frame must not hold the boot back.
-      // Once booted it stops with the rest, or the demo and the screensaver run on unseen
+      // Once booted it stops with the rest, or the screensaver runs on unseen
       const wdt = hold && booted ? 0 : Math.min(4000, raw)
       wall += wdt
       acc += dt
@@ -2964,14 +2882,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         stepSaver(dt)
         // the darts drift a pixel at a time: two dozen frames a second is plenty
         if (Math.floor(wall / 42) !== Math.floor((wall - wdt) / 42)) fbDirty = true
-      } else if (view.goal === 1 && booted && power === 'on' && !demo && !drag && wall - lastAct > 60000) startSaver()
-      if (demo) {
-        if (!hold) stepDemo(wdt)
-      }
-      else if (demoArmed && booted && power === 'on' && wall - lastAct > 6000 && !drag && !saver) {
-        demoArmed = false
-        demo = { steps: SCRIPT, i: 0, t: 0, from: [cur.x, cur.y], to: [cur.x, cur.y], dur: 1 }
-      }
+      } else if (view.goal === 1 && booted && power === 'on' && !drag && wall - lastAct > 60000) startSaver()
       if (!hold && (fbDirty || curDirty)) present()
 
       if (power === 'on') crt.uPower.value = reduced ? 1 : Math.min(1, (wall - bootAt) / 420)
