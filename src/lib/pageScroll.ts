@@ -1,10 +1,8 @@
 /**
  * Whether the page is being scrolled right now (or was, a beat ago).
  *
- * The canvases that draw on their own (the machine's desktop, the lamp over
- * the name) hold their redraws while this is true and catch up after. A
- * scroll is the one moment the browser needs the main thread to itself, and
- * a ghost cursor or a lamp sweep pausing for it is not something anyone sees.
+ * The hero's canvases turn into pictures of themselves while this is true: a
+ * scroll is the one moment the browser needs the main thread to itself.
  *
  * One passive listener for the whole page, bound on first use.
  */
@@ -29,3 +27,11 @@ export function pageScrolling(now = performance.now()): boolean {
 
 /** When the page last moved. */
 export const lastScrollAt = () => last
+
+/** After a scroll the hero stays as it was left until the hand has really moved this far, in px. */
+export const HAND_TRAVEL = 24
+
+/** Scrolled off the top: the hero rests, or it redraws in every pause between two flicks and the next one lands on a busy GPU. */
+export function pastTop(): boolean {
+  return window.scrollY > 40
+}

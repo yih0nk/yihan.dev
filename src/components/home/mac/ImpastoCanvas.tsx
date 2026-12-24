@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
-import { pageScrolling } from '@/lib/pageScroll'
+import { HAND_TRAVEL, pageScrolling, pastTop } from '@/lib/pageScroll'
 import { useThemeColors } from '@/lib/useThemeColors'
 import { COLORS_DARK } from '@/styles/tokens'
 import { FULLSCREEN_VS, loadFace, makeProgram, uploadCanvas } from './shared'
+import { SETTLE, makeStill } from './still'
 
 /**
  * The impasto engine, on its own: the name painted thick in oil on primed
@@ -25,6 +26,8 @@ import { FULLSCREEN_VS, loadFace, makeProgram, uploadCanvas } from './shared'
  * for the oil's wet sheen, and a short ray-march across the height map toward
  * the lamp so every ridge throws a shadow. Bare canvas renders exactly the
  * page colour, so the layer can sit under anything.
+ *
+ * At rest it is a picture (./still); the canvas takes over while the lamp moves.
  */
 
 export type Box = { x: number; y: number; w: number; h: number }
@@ -173,6 +176,8 @@ export default function ImpastoCanvas({
   style?: CSSProperties
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const stillRef = useRef<ReturnType<typeof makeStill> | null>(null)
+  const [life, setLife] = useState(0) // counted up to set the canvas up again after a GPU reset
   const theme = useThemeColors()
   const themeRef = useRef(theme)
   const repaintRef = useRef<() => void>(() => {})
@@ -204,7 +209,9 @@ export default function ImpastoCanvas({
     const cC = document.createElement('canvas')
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = (stillRef.current ??= makeStill(canvas))
+    let reset = false // the GPU went: the picture outlives this setup
+    let live = false // the canvas is showing, not its picture
     let disposed = false
     let force = true // draw on the next frame regardless (a resize, a repaint)
     let drawn = { x: -1, y: -1, d: -1, at: -1e9 }
@@ -473,11 +480,15 @@ export default function ImpastoCanvas({
       userStrokes.length = 0
       plan()
       repaint()
+      if (live) draw(performance.now())
+      else settle()
     }
 
     // ── the lamp and the brush ───────────────────────────────────────────
     let lx = 0, ly = 0, ltx = 0, lty = 0
-    let lastPointer = -1e9
+    let handX = NaN, handY = NaN
+    let travel = Infinity // how far the hand has moved since the last scroll
+    let gain = 0 // how eagerly the lamp follows: eased up from nothing after a scroll
     let painting: Stroke | null = null
     let dirty = false
     let strokeNo = 0
@@ -486,10 +497,16 @@ export default function ImpastoCanvas({
       return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr] as const
     }
     const onMove = (e: PointerEvent) => {
+      // the page sliding under a still pointer sends moves too: only the hand counts
+      const d = Math.hypot(e.clientX - handX, e.clientY - handY)
+      handX = e.clientX
+      handY = e.clientY
+      if (d === 0) return
+      travel += d || 0
+      if (!painting && (travel < HAND_TRAVEL || pastTop())) return
       const [x, y] = local(e)
       ltx = x
       lty = y
-      lastPointer = performance.now()
       if (!painting) return
       const p = painting.pts
       const dx = x - p[p.length - 2], dy = y - p[p.length - 1]
@@ -524,8 +541,7 @@ export default function ImpastoCanvas({
     canvas.addEventListener('pointercancel', onUp)
     const ro = new ResizeObserver(() => resize())
     ro.observe(canvas)
-    // off screen (the page scrolled on past it), nothing is drawn: the lamp's
-    // sweep is not worth a frame the page could be scrolling with
+    // off screen, only a new theme or size is drawn, so the picture is right on the way back
     let visible = true
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting
@@ -534,47 +550,11 @@ export default function ImpastoCanvas({
 
     let raf = 0
     let last = performance.now()
-    const t0 = last
-    const frame = (now: number) => {
-      if (disposed) return
-      raf = requestAnimationFrame(frame)
-      if (!W || !visible) return
-      // the lamp waits out a scroll (see pageScrolling); the paint catches up after
-      if (pageScrolling(now)) return
-      if (dirty) {
-        uploadCanvas(gl, texH, cH)
-        uploadCanvas(gl, texC, cC)
-        dirty = false
-        force = true
-      }
-      const t = (now - t0) / 1000
-      if (now - lastPointer > 2500) {
-        // the gallery lamp sweeps on its own, low and from the upper left
-        const w = reduced ? 1.2 : t * 0.28
-        // ...over the name, wherever the name is
-        const b = lampBox ?? { x: 0, y: 0, w: W, h: Hp }
-        ltx = b.x + b.w * (0.5 + 0.5 * Math.sin(w))
-        lty = b.y - b.h * 0.15 + b.h * 0.5 * (0.5 + 0.5 * Math.cos(w * 1.3))
-      }
-      let acc = Math.min(0.5, (now - last) / 1000)
-      last = now
-      while (acc > 1e-4) {
-        const h = Math.min(1 / 120, acc)
-        const k = 1 - Math.exp(-h * 9)
-        lx += (ltx - lx) * k
-        ly += (lty - ly) * k
-        acc -= h
-      }
-      // draw only when something shows a change: the lamp has moved, the paint or
-      // the theme or the size has. The lamp's own idle sweep is slow, so it is
-      // drawn at a third of the frame rate
-      const dark = themeRef.current.bg === COLORS_DARK.bg ? 1 : 0
-      const moved = Math.abs(lx - drawn.x) + Math.abs(ly - drawn.y) > 0.25
-      if (!force && !moved && dark === drawn.d) return
-      if (!force && now - lastPointer > 2500 && now - drawn.at < 50) return
-      drawn = { x: lx, y: ly, d: dark, at: now }
+    const isDark = () => (themeRef.current.bg === COLORS_DARK.bg ? 1 : 0)
+    const draw = (now: number) => {
+      drawn = { x: lx, y: ly, d: isDark(), at: now }
       force = false
-      // and only round the letters: bare canvas is the page colour, so nothing
+      // only round the letters: bare canvas is the page colour, so nothing
       // outside the name (and the room its shadows need) has to be shaded at all
       if (!paintable && lampBox) {
         const m = 56 * dpr
@@ -586,13 +566,71 @@ export default function ImpastoCanvas({
       // GL is bottom-up; the lamp hangs ~ a fifth of the screen above the canvas
       gl.uniform3f(uLight, lx, Hp - ly, Math.max(W, Hp) * lampHeight)
       gl.uniform3f(uGround, g[0], g[1], g[2])
-      gl.uniform1f(uDark, themeRef.current.bg === COLORS_DARK.bg ? 1 : 0)
+      gl.uniform1f(uDark, isDark())
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, texH)
       gl.activeTexture(gl.TEXTURE1)
       gl.bindTexture(gl.TEXTURE_2D, texC)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
+    /** Back to a picture, exactly as it stands. */
+    const settle = () => {
+      if (gl.isContextLost()) return
+      draw(performance.now())
+      still.take()
+      still.show()
+      live = false
+    }
+    const frame = (now: number) => {
+      if (disposed) return
+      raf = requestAnimationFrame(frame)
+      const dt = Math.min(0.1, (now - last) / 1000)
+      last = now
+      if (!W || (!visible && !force) || gl.isContextLost()) return
+      const scrolling = pageScrolling(now)
+      if (scrolling) travel = 0
+      // a scroll never moves the lamp: it rests through it, and after it
+      if ((scrolling || pastTop()) && !painting) {
+        ltx = lx
+        lty = ly
+        gain = 0
+        if (live || force) settle()
+        return
+      }
+      if (dirty) {
+        uploadCanvas(gl, texH, cH)
+        uploadCanvas(gl, texC, cC)
+      }
+      gain += (9 - gain) * (1 - Math.exp(-dt * 1.5))
+      let acc = dt
+      while (acc > 1e-4) {
+        const h = Math.min(1 / 120, acc)
+        const k = 1 - Math.exp(-h * gain)
+        lx += (ltx - lx) * k
+        ly += (lty - ly) * k
+        acc -= h
+      }
+      if (dirty || Math.abs(lx - drawn.x) + Math.abs(ly - drawn.y) > 0.25) {
+        dirty = false
+        draw(now)
+        if (!live) still.hide()
+        live = true
+      } else if (live ? now - drawn.at > SETTLE : force || drawn.d !== isDark()) settle()
+      else if (force) draw(now)
+    }
+
+    // a GPU reset empties the canvas and all it was painted from: the picture stays up meanwhile
+    const onLost = (e: Event) => {
+      e.preventDefault()
+      live = false
+      still.show()
+    }
+    const onRestored = () => {
+      reset = true
+      setLife((n) => n + 1)
+    }
+    canvas.addEventListener('webglcontextlost', onLost)
+    canvas.addEventListener('webglcontextrestored', onRestored)
 
     void loadFace('display').then((f) => {
       if (disposed) return
@@ -600,6 +638,7 @@ export default function ImpastoCanvas({
       resize()
       lx = ltx = (lampBox?.x ?? 0) + (lampBox?.w ?? W) * 0.2
       ly = lty = (lampBox?.y ?? Hp * 0.3) - 20
+      force = true
       raf = requestAnimationFrame(frame)
     })
 
@@ -611,12 +650,18 @@ export default function ImpastoCanvas({
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
+      canvas.removeEventListener('webglcontextlost', onLost)
+      canvas.removeEventListener('webglcontextrestored', onRestored)
       ro.disconnect()
       io.disconnect()
+      if (!reset) {
+        still.remove()
+        stillRef.current = null
+      }
       gl.deleteTexture(texH)
       gl.deleteTexture(texC)
     }
-  }, [])
+  }, [life])
 
   return <canvas ref={canvasRef} aria-hidden className={className} style={style} />
 }
