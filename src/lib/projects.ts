@@ -10,6 +10,7 @@ export interface Project {
   description: string[];
   tags: string[];
   image?: string;       // path relative to /public, e.g. "/images/projects/trove.jpg"
+  video?: string;       // silent, shown on the project page in place of the image
   links?: ProjectLink[];
 }
 

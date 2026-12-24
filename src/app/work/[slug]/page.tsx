@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import ProjectVideo from "@/components/projects/ProjectVideo";
 import JsonLd from "@/components/seo/JsonLd";
 import { getProject, projects, type Project } from "@/lib/projects";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -179,7 +180,10 @@ export default async function ProjectDetailPage({
         640 it is ~480px and reads as a figure, not a banner. A side-by-side
         layout was tried and rejected.
       */}
-      {project.image && (
+      {project.video && (
+        <ProjectVideo src={project.video} label={`${project.title} launch video`} />
+      )}
+      {project.image && !project.video && (
         <figure
           className="mt-12 max-w-[640px] border-y py-px md:mt-16"
           style={{ borderColor: COLORS.hairline }}
