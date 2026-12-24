@@ -43,6 +43,10 @@ const INDEX: Record<string, IndexEntry> = {
     line: 'A sequence aligner, made 10.1–43.9× faster without changing a byte of output.',
     keys: ['C', 'SIMD', 'HPC'],
   },
+  'halo-scrubber': {
+    line: 'A small model that takes the private details out of a document before you share it.',
+    keys: ['Post-Training', 'LoRA', 'Qwen3'],
+  },
   trove: {
     line: 'Cafe operations: live POS sync, autonomous reordering, forecast demand.',
     keys: ['Next.js', 'XGBoost', 'Supabase'],

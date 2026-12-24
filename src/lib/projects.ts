@@ -83,6 +83,26 @@ export const projects: Project[] = [
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
   },
   {
+    slug: "halo-scrubber",
+    title: "Halo Scrubber",
+    tagline:
+      "A small model that takes the private details out of a document before it goes to a colleague or a cloud AI, and leaves the rest readable. Trained with Melody Yin for the White Circle Halo Competition.",
+    description: [
+      "Support tickets, case files and email threads are full of things you shouldn't pass along. The scrubber rewrites a document so names, contacts, addresses and account numbers become numbered placeholders. The same person gets the same placeholder all the way through, so the text still makes sense.",
+      "Tools that only tag names miss descriptions. \"The only farrier in a village of 400\" names nobody and still points at one person, so the model rewrites that as \"someone\" and keeps the amounts and deadlines a reader needs.",
+      "We fine-tuned Qwen3-4B with LoRA on documents we generated with planted details, plus passages from a public benchmark of court cases. One run takes about 20 minutes on a single H100. Leaks are found by exact matching, with no AI judge.",
+      "On the 592 test texts least like the training data, private details left behind dropped from 16.6% to 4.1%, and the score rose from 0.708 to 0.895. It is English only, and about a third of descriptions can still be matched to the right person.",
+    ],
+    tags: ["Python", "Post-Training", "Fine-Tuning", "LoRA", "Qwen3", "Modal", "Evaluation"],
+    image: "/images/projects/halo-launch.jpg",
+    video: "/videos/halo-scrubber.mp4",
+    links: [
+      { label: "Writeup", href: "https://yihanhon-halo-scrubber.static.hf.space" },
+      { label: "Model", href: "https://huggingface.co/yihanhon/halo-scrubber-4b" },
+      { label: "Data", href: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data" },
+    ],
+  },
+  {
     slug: "trove",
     title: "Trove",
     tagline:
