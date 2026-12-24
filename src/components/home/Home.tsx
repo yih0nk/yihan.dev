@@ -62,8 +62,8 @@ function Hero() {
 /**
  * The homepage: three movements. The Classic (a compact all-in-one with a
  * working one-bit desktop, beside the name), the about (who, where, what's
- * playing, what was written last), then the work: the year's commit graph and
- * the flagship projects. The recruiter summary is not here; it only repeated
+ * playing, what was written last), then the work: the flagship projects
+ * and the year's commit graph. The recruiter summary is not here; it only repeated
  * the about, so it lives on in /llms.txt and the Person schema alone.
  *
  * The arrangement this replaced stacked four sections, each carrying its own

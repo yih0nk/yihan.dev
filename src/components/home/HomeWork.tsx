@@ -10,8 +10,8 @@ import { COLORS, FONTS } from '@/styles/tokens'
 import { RAMP, type Day, useContributions, useReducedMotion } from './live'
 
 /**
- * The work, under the about: a year of commits and the flagship projects,
- * with the way into the rest.
+ * The work, under the about: the flagship projects with the way into the
+ * rest, then a year of commits.
  *
  * The graph is the last year up to today, the way GitHub draws it: 53 weeks,
  * newest on the right, ending in this week. It used to be a 30-day block
@@ -240,15 +240,10 @@ export default function HomeWork() {
   return (
     <section className="w-full pb-12 md:pb-14" aria-label="what I've been building">
       <div className="mx-auto max-w-[1100px] px-6">
-        {/* No heading: the year's total opens the section and the label names
-            the cards. A 32px "building" on top was a third header for two
-            things, and the heaviest type on the page below the hero. The rule
-            is what separates it from the about. */}
-        <div data-reveal className="border-t pt-10" style={{ borderColor: HAIRLINE }}>
-          <YearGraph />
-        </div>
-
-        <div className="mt-10 md:mt-12">
+        {/* Projects first: they say what he does, the graph only says how often.
+            No heading over the two, just a label on one and the total on the
+            other. The rule separates them from the about. */}
+        <div className="border-t pt-10" style={{ borderColor: HAIRLINE }}>
           <span className={`${LABEL} block`} style={{ fontFamily: MONO, color: MUTED }}>
             some cool stuff i built:
           </span>
@@ -267,6 +262,10 @@ export default function HomeWork() {
           >
             see every project →
           </Link>
+        </div>
+
+        <div data-reveal className="mt-16 md:mt-20">
+          <YearGraph />
         </div>
       </div>
     </section>
