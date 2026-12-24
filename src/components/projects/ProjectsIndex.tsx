@@ -213,8 +213,8 @@ export default function ProjectsIndex() {
         </h1>
 
         <p className="mt-5 text-base leading-relaxed md:mt-6 md:text-lg" style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
-          Systems I built to answer a question I could not look up. Mostly agents,
-          reinforcement learning, and the infrastructure underneath them.
+          Personal projects: AI agents, reinforcement learning, and the
+          infrastructure underneath them.
         </p>
       </header>
 

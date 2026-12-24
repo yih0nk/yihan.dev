@@ -4,7 +4,7 @@ import ProjectsIndex from "@/components/projects/ProjectsIndex";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Systems Yihan built to answer a question he could not look up: agents, reinforcement learning, and the infrastructure underneath them.",
+    "Yihan's personal projects: AI agents, reinforcement learning, and the infrastructure underneath them.",
   alternates: { canonical: "/work" },
 };
 
