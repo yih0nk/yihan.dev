@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 import { projects } from '@/lib/projects'
 import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, X_URL } from '@/lib/site'
-import { pageScrolling } from '@/lib/pageScroll'
+import { HAND_TRAVEL, lastScrollAt, pageScrolling, pastTop } from '@/lib/pageScroll'
 import { useThemeColors } from '@/lib/useThemeColors'
 import { COLORS } from '@/styles/tokens'
 import { REEL_SETTLED } from '@/components/home/reelEvent'
@@ -124,6 +124,7 @@ import {
 import { type Piano, createPiano } from './macPiano'
 import { heroLayout } from './NameLayer'
 import { ABOUT_GREETING, ABOUT_NOTE, MACHINE_BLURB, MACHINE_TRIES, META, NAME, TAGLINE, hexToRgb, loadFace } from './shared'
+import { SETTLE, makeStill } from './still'
 
 /**
  * 08 — Classic. A compact all-in-one in the spirit of the mid-eighties
@@ -371,11 +372,14 @@ type Plane = { x: number; y: number; v: number; ph: number }
  * hero's box; the page around it (Home) owns the box, the heading and the
  * painted name, so those are up before this chunk has even arrived.
  * `onLean` says when the camera has leaned in, so the name can step aside.
+ * `onReset` says the GPU was reset under it, and it needs mounting again.
  */
-export default function MacHero({ onLean }: { onLean?: (leaned: boolean) => void }) {
+export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean) => void; onReset?: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const onLeanRef = useRef(onLean ?? (() => {}))
   onLeanRef.current = onLean ?? (() => {})
+  const onResetRef = useRef(onReset ?? (() => {}))
+  onResetRef.current = onReset ?? (() => {})
   const theme = useThemeColors()
   const themeRef = useRef(theme)
   themeRef.current = theme
@@ -431,6 +435,19 @@ export default function MacHero({ onLean }: { onLean?: (leaned: boolean) => void
     const canvas = renderer.domElement
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;opacity:0;transition:opacity 700ms ease'
     host.appendChild(canvas)
+    // at rest the machine is a picture of itself; the canvas takes over when something moves
+    const still = makeStill(canvas)
+    let live = true // the canvas is showing, not its picture
+    let shownAt = 0
+    let renderedAt = 0
+    const freeze = () => {
+      if (renderer.getContext().isContextLost()) return
+      post.render()
+      still.take()
+      still.show()
+      live = false
+      renderAgain = false
+    }
 
     const scene = new THREE.Scene()
     // a product photographer's studio (crtKit): softboxes whose highlights roll across the bevels
@@ -2177,7 +2194,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
 
     // ── the idle demo: a ghost hand opens the guest book and offers you the pen
     let demo: { steps: Step[]; i: number; t: number; from: [number, number]; to: [number, number]; dur: number } | null = null
-    let demoArmed = !reduced
+    let demoArmed = false // nothing on the machine moves by itself while it stands as a picture
     let lastAct = 0
     const iconAt = (id: IconId) => () => {
       const ic = icons.find((q) => q.id === id)!
@@ -2398,7 +2415,23 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     let overScreen = false
     let lastClient: { x: number; y: number } | null = null
     const screenLive = () => power === 'on' && bootStage() >= 2
+    // the page sliding under a still pointer sends moves too: only the hand counts
+    const hand = { x: NaN, y: NaN, travel: Infinity }
+    const handStill = (e: PointerEvent) => e.clientX === hand.x && e.clientY === hand.y
+    let camOver = false // overScreen as the camera sees it: a scroll never changes it
+    // when the machine was last really used
+    let usedAt = -Infinity
+    const used = (e: PointerEvent) => {
+      if (e.type === 'pointermove' && (e.pointerType !== 'mouse' || handStill(e) || hand.travel < HAND_TRAVEL)) return
+      usedAt = performance.now()
+    }
     const onWindowMove = (e: PointerEvent) => {
+      if (handStill(e)) return
+      hand.travel += Math.hypot(e.clientX - hand.x, e.clientY - hand.y) || 0
+      hand.x = e.clientX
+      hand.y = e.clientY
+      if (e.target !== canvas) camOver = false
+      if (hand.travel < HAND_TRAVEL || pastTop()) return
       par.tx = (e.clientX / window.innerWidth) * 2 - 1
       par.ty = (e.clientY / window.innerHeight) * 2 - 1
     }
@@ -2415,6 +2448,12 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       const h = pick(e.clientX, e.clientY)
       overScreen = h?.kind === 'screen'
+      if (e.pointerType === 'mouse' && (handStill(e) || hand.travel < HAND_TRAVEL)) {
+        // scrolled under the pointer: the desktop's own cursor stays put until the hand moves
+        canvas.style.cursor = !h || h.kind === 'screen' ? 'default' : h.kind === 'case' || (h.kind === 'slot' && floppy.state === 'in') ? 'grab' : 'pointer'
+        return
+      }
+      camOver = overScreen
       lastClient = { x: e.clientX, y: e.clientY }
       // wander off the machine for a moment and the camera stands back
       if (overScreen && screenLive()) {
@@ -2516,8 +2555,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (screenLive()) wmUp(cur.x, cur.y)
       }
     }
-    const onLeave = () => {
+    const onLeave = (e: PointerEvent) => {
       overScreen = false
+      if (!handStill(e)) camOver = false
     }
     /** Touch: only a drag that starts on something draggable on the screen keeps the page from scrolling. */
     const onTouchStart = (e: TouchEvent) => {
@@ -2571,6 +2611,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     window.addEventListener('pointerdown', onWindowDown)
     window.addEventListener('keydown', onKeyDown, true)
     window.addEventListener('keyup', onKeyUp, true)
+    canvas.addEventListener('pointermove', used)
+    canvas.addEventListener('pointerup', used)
     canvas.addEventListener('pointermove', onMove)
     canvas.addEventListener('pointerdown', onDown)
     canvas.addEventListener('pointerup', onUp)
@@ -2698,6 +2740,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       // leaning in fills the whole viewport, like the CRT's zoom: the name steps aside meanwhile
       solve(near, box(-OPEN_W / 2 - m, OPEN_W / 2 + m, OPEN_CY - OPEN_H / 2 - m, OPEN_CY + OPEN_H / 2 + m, -0.04, 0), { x: 0, y: 0, w: W, h: H }, L.portrait ? 0.98 : 0.92)
       applyCam()
+      // resizing empties the canvas: fill it again before it is seen
+      if (shown && live) post.render()
     }
     const ro = new ResizeObserver(fit)
     ro.observe(host)
@@ -2707,6 +2751,16 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       inView = en.isIntersecting
     })
     io.observe(host)
+
+    // a GPU reset: the picture stands in until the GPU is back, then the machine is set up afresh
+    const onLost = () => {
+      if (!shown) return
+      still.show()
+      live = false
+    }
+    const onRestored = () => onResetRef.current()
+    canvas.addEventListener('webglcontextlost', onLost)
+    canvas.addEventListener('webglcontextrestored', onRestored)
 
     // ── theme ───────────────────────────────────────────────────────────
     const drawBadge = () => {
@@ -2791,8 +2845,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     let cordKey = ''
     let lastShadowSig = ''
     let stillK = 1 // how much pointer parallax and drift the camera takes (none while you work the screen)
+    let ramp = 1 // the camera's follow, eased back in after a scroll
     const sim = (h: number) => {
-      const kk = 1 - Math.exp(-h * 3.2)
+      const kk = 1 - Math.exp(-h * 3.2 * ramp)
       par.x += ((reduced ? 0 : par.tx) - par.x) * kk
       par.y += ((reduced ? 0 : par.ty) - par.y) * kk
       for (const k of keys) {
@@ -2826,14 +2881,23 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (disposed) return
       raf = requestAnimationFrame(frame)
       const raw = Math.max(0, now - last)
-      const dt = Math.min(0.5, raw / 1000)
       last = now
-      if (!inView) return
-      // while the page scrolls past, nothing is drawn: the dirty flags keep, and
-      // the frame after the scroll settles catches up
-      const hold = pageScrolling(now)
-      // wall time (not the clamped sim clock): a slow first frame must not hold the boot back
-      const wdt = Math.min(4000, raw)
+      // off screen, only a new theme or size is drawn, so the picture is right on the way back
+      if ((!inView && !(shown && renderAgain)) || renderer.getContext().isContextLost()) return
+      // while the page scrolls past, the machine is a picture and nothing in it moves
+      const busy = !booted || focused || view.goal === 1 || view.lean > 1e-3 || swivel.dragging || !!drag || (usedAt > lastScrollAt() && now - usedAt < 2000)
+      const hold = pageScrolling(now) || (shown && pastTop() && !busy)
+      // held, the camera and the moving parts stand still too, or they snap to where they got to in the next frame
+      const dt = hold ? 0 : Math.min(0.5, raw / 1000)
+      if (pageScrolling(now)) {
+        hand.travel = 0
+        par.tx = par.x
+        par.ty = par.y
+      }
+      ramp = hold ? 0 : ramp + (1 - ramp) * (1 - Math.exp(-dt * 1.5))
+      // wall time (not the clamped sim clock): a slow first frame must not hold the boot back.
+      // Once booted it stops with the rest, or the demo and the screensaver run on unseen
+      const wdt = hold && booted ? 0 : Math.min(4000, raw)
       wall += wdt
       acc += dt
       while (acc >= STEP) {
@@ -2894,13 +2958,16 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (clockText() !== clockShown || wins.some((w) => w.kind === 'alarm' || w.kind === 'machine')) fbDirty = true
       }
       if (alarm.ringing && Math.floor(wall / 500) !== Math.floor((wall - wdt) / 500)) fbDirty = true
-      // a minute with nobody at the machine, and the paper planes come out
+      // a minute with nobody at the machine, leaned in, and the paper planes come out
+      if (saver && view.goal === 0) wake()
       if (saver) {
         stepSaver(dt)
         // the darts drift a pixel at a time: two dozen frames a second is plenty
         if (Math.floor(wall / 42) !== Math.floor((wall - wdt) / 42)) fbDirty = true
-      } else if (booted && power === 'on' && !demo && !drag && wall - lastAct > 60000) startSaver()
-      if (demo) stepDemo(wdt)
+      } else if (view.goal === 1 && booted && power === 'on' && !demo && !drag && wall - lastAct > 60000) startSaver()
+      if (demo) {
+        if (!hold) stepDemo(wdt)
+      }
       else if (demoArmed && booted && power === 'on' && wall - lastAct > 6000 && !drag && !saver) {
         demoArmed = false
         demo = { steps: SCRIPT, i: 0, t: 0, from: [cur.x, cur.y], to: [cur.x, cur.y], dur: 1 }
@@ -2926,10 +2993,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
 
 
       // hold the camera still while the pointer works the screen, so the cursor stays under it
-      stillK += ((overScreen || screenPid >= 0 ? 0 : 1) - stillK) * (1 - Math.exp(-dt * 6))
-      const still = stillK
+      if (view.goal === 1 || (hand.travel >= HAND_TRAVEL && !pastTop())) stillK += ((camOver || screenPid >= 0 ? 0 : 1) - stillK) * (1 - Math.exp(-dt * 6 * ramp))
       // no idle drift: it kept the whole frame redrawing for a motion nobody saw
-      applyCam(par.x * 0.05 * still, par.y * 0.025 * still)
+      applyCam(par.x * 0.05 * stillK, par.y * 0.025 * stillK)
       // while the camera leans in or out under a resting pointer, keep the cursor under it
       // (not while the button is held: that would turn a click into a drag)
       if (Math.abs(view.lv) > 1e-3 && overScreen && lastClient && screenPid < 0) {
@@ -2945,23 +3011,31 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         lastShadowSig = shadowSig
         renderer.shadowMap.needsUpdate = true
       }
-      // render only when something on screen changed: the camera, the parts that
-      // move, the tube's light, the desktop. An idle machine costs nothing, and
-      // neither does scrolling past it
+      // the canvas draws only while something moves: the camera, the parts, the
+      // tube's light, the desktop. Once they have been still a moment, or the
+      // page scrolls, its picture takes over
       const c = camera.position
-      const frameSig = `${c.x.toFixed(5)},${c.y.toFixed(5)},${c.z.toFixed(5)},${view.lean.toFixed(4)},${shadowSig},${crt.uPower.value.toFixed(3)}`
-      if (!hold && (presented || renderAgain || frameSig !== lastFrameSig)) {
+      const frameSig = `${c.x.toFixed(4)},${c.y.toFixed(4)},${c.z.toFixed(4)},${view.lean.toFixed(4)},${shadowSig},${crt.uPower.value.toFixed(3)}`
+      const moved = presented || frameSig !== lastFrameSig
+      const fadedIn = shown && now - shownAt > 750
+      if (hold && shown) {
+        if (live ? fadedIn : renderAgain) freeze()
+      } else if (!hold && (moved || (live && renderAgain))) {
         lastFrameSig = frameSig
         renderAgain = false
         presented = false
         post.render()
         rendered++
+        renderedAt = now
+        if (!live) still.hide()
+        live = true
         if (!shown) {
           // the first frame is up: fade the machine in
           shown = true
+          shownAt = now
           canvas.style.opacity = '1'
         }
-      }
+      } else if (!hold && (live ? fadedIn && view.goal === 0 && now - renderedAt > SETTLE : renderAgain)) freeze()
     }
 
     // ── assets: the faces, then the photographs ──────────────────────────
@@ -2996,6 +3070,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       window.removeEventListener('pointerdown', onWindowDown)
       window.removeEventListener('keydown', onKeyDown, true)
       window.removeEventListener('keyup', onKeyUp, true)
+      canvas.removeEventListener('pointermove', used)
+      canvas.removeEventListener('pointerup', used)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
@@ -3023,6 +3099,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       envTex.dispose()
       post.dispose()
       renderer.dispose()
+      canvas.removeEventListener('webglcontextlost', onLost)
+      canvas.removeEventListener('webglcontextrestored', onRestored)
+      still.remove()
       canvas.remove()
     }
   }, [])

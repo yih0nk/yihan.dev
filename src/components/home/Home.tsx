@@ -75,6 +75,7 @@ function Hero() {
   useSteadyHeight(ref)
   const [gl, setGl] = useState(true)
   const [leaned, setLeaned] = useState(false)
+  const [macLife, setMacLife] = useState(0) // counted up to mount the machine again after a GPU reset
   useEffect(() => setGl(canRunWebGL2()), [])
   useEffect(() => {
     // no machine to boot: the hero has landed as far as it is going to
@@ -88,7 +89,7 @@ function Hero() {
       </div>
       {gl && (
         <HeroGuard onFail={() => setGl(false)}>
-          <MacHero onLean={setLeaned} />
+          <MacHero key={macLife} onLean={setLeaned} onReset={() => setMacLife((n) => n + 1)} />
         </HeroGuard>
       )}
     </section>
