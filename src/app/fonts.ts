@@ -55,5 +55,7 @@ export const body = localFont({
   weight: "200 700",
   display: "swap",
   variable: "--font-body-face",
+  // tokens.ts asks for this face by name; without it pages fall back to the system sans
+  declarations: [{ prop: "font-family", value: '"General Sans"' }],
   fallback: ["ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
 });
