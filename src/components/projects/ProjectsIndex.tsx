@@ -51,6 +51,10 @@ const INDEX: Record<string, IndexEntry> = {
     line: 'Your year in Claude Code, as an animated story and three cards to post.',
     keys: ['Node.js', 'npm', 'Plugin'],
   },
+  holobench: {
+    line: 'Build LEGO in 3D with your bare hands and a webcam.',
+    keys: ['Three.js', 'MediaPipe', 'ESP32'],
+  },
   trove: {
     line: 'Cafe operations: live POS sync, autonomous reordering, forecast demand.',
     keys: ['Next.js', 'XGBoost', 'Supabase'],
