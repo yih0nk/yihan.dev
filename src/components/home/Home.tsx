@@ -9,7 +9,7 @@ import AboutComposed from './AboutComposed'
 import HomeWork from './HomeWork'
 import Loader from './Loader'
 import { NameLayer } from './mac/NameLayer'
-import { canRunWebGL2 } from './mac/shared'
+import { TAGLINE, canRunWebGL2 } from './mac/shared'
 import { REEL_SETTLED } from './reelEvent'
 
 /** The machine (three.js and all) comes in its own chunk, after the page. */
@@ -46,7 +46,7 @@ function Hero() {
   }, [gl])
   return (
     <section className="relative h-[100svh] w-full overflow-hidden select-none" style={{ background: COLORS.bg }}>
-      <h1 className="sr-only">Yihan Hong, engineer, and a few other things.</h1>
+      <h1 className="sr-only">Yihan Hong. {TAGLINE}</h1>
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: leaned ? 0 : 1 }}>
         <NameLayer mode={gl ? 'paint' : 'type'} />
       </div>

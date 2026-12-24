@@ -4,6 +4,7 @@ import { Cutive_Mono, Young_Serif } from 'next/font/google'
 import { useEffect, useState } from 'react'
 
 import { siteShown } from '@/components/layout/FirstPage'
+import { TAGLINE } from '@/components/home/mac/shared'
 import { COLORS } from '@/styles/tokens'
 
 /**
@@ -135,7 +136,7 @@ export default function Loader() {
             ))}
           </div>
           <span className={`${serif.className} mt-6 text-[42px] leading-none sm:text-[52px]`}>Yihan Hong</span>
-          <span className={`${mono.className} mt-3 text-center text-[13px] sm:text-[15px]`}>engineer, and a few other things.</span>
+          <span className={`${mono.className} mt-3 text-center text-[13px] sm:text-[15px]`}>{TAGLINE}</span>
           <div className="mt-8 w-full">
             <div className="h-[10px] p-px" style={{ border: `1px solid ${INK}` }}>
               <div id="page-loader-bar" className="h-full" style={{ background: INK }} />
