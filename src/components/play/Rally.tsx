@@ -207,7 +207,7 @@ export default function Rally() {
     }
 
     // Cork leads. Falling straight down means pointing straight down.
-    if (speed > 0.5) sh.angle = Math.atan2(sh.vy, sh.vx) - Math.PI / 2
+    if (speed > 0.5) sh.angle = Math.atan2(sh.vy, sh.vx) + Math.PI / 2
   }, [])
 
   const end = useCallback(() => {
