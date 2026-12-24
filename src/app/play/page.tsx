@@ -25,15 +25,6 @@ export const metadata: Metadata = {
  * ratios, all cropped to the same box and boxed again in a border, is a card
  * grid pretending to be a gallery: it flattens the only thing that varies. They
  * now run at their true proportions down a multi-column sheet.
- *
- * ── the title block has no <header> wrapper, deliberately ────────────────────
- * /experience and ProjectsIndex both wrap their title block in one. Adding it
- * here would push every line of the h1 and the dek two spaces to the right, and
- * the copy on this page is being rewritten separately — a re-indent would show
- * up as a changed prose line in the diff for no visual gain. The pattern that
- * matters is the rule, the sizes and the spacing, and those are reproduced
- * exactly; the h1 carries its own `mt-10 md:mt-14`, which is how ProjectsIndex
- * sets it anyway.
  */
 
 /**
@@ -78,7 +69,6 @@ const photoImages = [
   { src: "/images/reel/09.jpg", width: 1600, height: 1067, w: "100%", pull: false },
 ];
 
-const RULE = "flex items-baseline justify-between gap-6 border-b pb-3 text-[12px] uppercase tracking-[0.18em]";
 const HEADING = "border-t pt-8 text-[32px] leading-none tracking-[-0.01em]";
 /**
  * Reading copy: one face, one colour, set once on the wrapper so the paragraphs
@@ -102,22 +92,8 @@ export default function PlayPage() {
 
   return (
     <div className={`${LAYOUT.container} pt-[calc(var(--nav-h)+5rem)] pb-24 md:pb-32`}>
-      {/* The same header rule /experience and /projects open with. The right
-          slot is a count of what is actually below it. */}
-      <div
-        className={RULE}
-        style={{
-          fontFamily: FONTS.mono,
-          color: COLORS.muted,
-          borderColor: COLORS.hairline,
-        }}
-      >
-        <span>play</span>
-        <span>04 things</span>
-      </div>
-
       <h1
-        className="mt-10 text-5xl leading-[0.95] tracking-[-0.02em] md:mt-14 md:text-7xl"
+        className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl"
         style={{ fontFamily: FONTS.display }}
       >
         play

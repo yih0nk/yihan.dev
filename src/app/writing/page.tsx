@@ -36,22 +36,7 @@ export default function WritingPage() {
 
   return (
     <div className={`${LAYOUT.container} pt-[calc(var(--nav-h)+5rem)] pb-24 md:pb-32`}>
-      <div
-        className="flex items-baseline justify-between gap-6 border-b pb-3 text-[12px] uppercase tracking-[0.18em]"
-        style={{
-          fontFamily: FONTS.mono,
-          color: COLORS.muted,
-          borderColor: COLORS.hairline,
-        }}
-      >
-        <span>writing</span>
-        <span>
-          {String(posts.length).padStart(2, "0")}{" "}
-          {posts.length === 1 ? "post" : "posts"}
-        </span>
-      </div>
-
-      <header className="mt-10 md:mt-14">
+      <header>
         <h1
           className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl"
           style={{ fontFamily: FONTS.display }}

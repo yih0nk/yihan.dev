@@ -208,15 +208,7 @@ export default function ProjectsIndex() {
       />
 
       <header className={`${LAYOUT.container} relative z-[1] pt-[calc(var(--nav-h)+5rem)]`}>
-        <div
-          className="flex items-baseline justify-between gap-6 border-b pb-3 text-[12px] uppercase tracking-[0.18em]"
-          style={{ fontFamily: FONTS.mono, color: COLORS.muted, borderColor: COLORS.hairline }}
-        >
-          <span>work</span>
-          <span>{String(projects.length).padStart(2, '0')} entries</span>
-        </div>
-
-        <h1 className="mt-10 text-5xl leading-[0.95] tracking-[-0.02em] md:mt-14 md:text-7xl" style={{ fontFamily: FONTS.display }}>
+        <h1 className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl" style={{ fontFamily: FONTS.display }}>
           work
         </h1>
 
