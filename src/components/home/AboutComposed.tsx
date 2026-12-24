@@ -186,13 +186,13 @@ export default function AboutComposed({
               }}
             >
               <Image
-                src="/images/IMG_4699.jpg"
-                alt="Yihan Hong, standing on a street corner"
+                src="/images/portrait-mural.jpg"
+                alt="Yihan Hong in a green sweater, beside a face painted on a concrete pillar"
                 fill
                 sizes="(max-width: 768px) 88vw, 460px"
                 quality={90}
                 priority
-                className="object-cover object-[48%_40%] transition-transform duration-[900ms] ease-out motion-safe:group-hover:scale-[1.02] motion-reduce:transition-none"
+                className="object-cover object-[58%_50%] transition-transform duration-[900ms] ease-out motion-safe:group-hover:scale-[1.02] motion-reduce:transition-none"
               />
               <span
                 aria-hidden
