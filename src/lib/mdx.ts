@@ -2,9 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
-// Taxonomy lives in a filesystem-free module so client components can read it
-// without dragging `fs` into the browser bundle. Re-exported here so callers
-// that already import from mdx.ts keep working.
+// taxonomy lives in blogMeta, which has no fs, so client components can import it
 import { CATEGORIES, type PostCategory } from "./blogMeta";
 
 export { CATEGORIES, CATEGORY_DESCRIPTIONS } from "./blogMeta";
@@ -29,42 +27,18 @@ export interface PostOpener {
   color?: string;   // the band
   ink?: string;     // the title on it
   art?: string;     // the picture in the band, when it is not `image`
-  alt?: string;     // what the picture shows
+  alt?: string;
   cut?: boolean;    // the picture is a cut-out that leans in from the right
   accent?: string;  // link colour on the dark page, when the band's own hue is not the one wanted
 }
 
-/** The date a post sorts by: `updated` when set, otherwise `date`. */
 export function sortDate(post: Pick<PostMeta, "date" | "updated">): string {
   return post.updated || post.date;
 }
 
-/**
- * `draft: true` in a post's frontmatter keeps it out of every listing.
- *
- * It was added for a permanent new-post.mdx template that globbing picked up
- * and listed as though it were a real post. That template is gone, but the flag
- * stays useful on its own terms: a post can now be written, deployed, and read
- * at its own URL before it appears anywhere.
- *
- * The flag is checked in ONE place, here, so anything that lists posts inherits
- * it: /writing, the category pages, /llms.txt, /agent.md, and the homepage's
- * "last wrote". A draft is still reachable by its direct URL, which is what
- * makes it useful for previewing something before it ships.
- */
+// draft: true hides a post from every listing (filtered in getPostsByCategory); its URL still works
 
-/**
- * Frontmatter dates, normalised to a bare YYYY-MM-DD.
- *
- * YAML parses an unquoted `2026-08-04` into a Date at UTC midnight, and
- * gray-matter hands that object straight through. `String(thatDate)` produced
- * "Mon Aug 03 2026 17:00:00 GMT-0700" — a full locale string where a date was
- * expected, and dated a day early, because UTC midnight is the previous evening
- * anywhere west of the meridian. Both the sort and the rendered date were wrong.
- *
- * `toISOString` reads the same UTC instant the parser wrote, so the day survives
- * the round trip. A quoted string in frontmatter is passed through untouched.
- */
+/** YAML parses an unquoted date to UTC midnight; String() would print the previous day in the US */
 function isoDate(value: unknown): string {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
     return value.toISOString().slice(0, 10);
@@ -72,7 +46,6 @@ function isoDate(value: unknown): string {
   return value ? String(value) : "";
 }
 
-/** Optional `opener:` frontmatter; only the keys PostOpener knows, only when well-formed. */
 function openerField(value: unknown): { opener?: PostOpener } {
   if (!value || typeof value !== "object") return {};
   const raw = value as Record<string, unknown>;
@@ -90,28 +63,18 @@ function openerField(value: unknown): { opener?: PostOpener } {
   };
 }
 
-/** Optional `updated:` frontmatter, normalised like `date`; absent stays absent. */
 function updatedField(value: unknown): { updated?: string } {
   const updated = isoDate(value);
   return updated ? { updated } : {};
 }
 
 
-/**
- * Every non-draft post, newest first, across every category.
- *
- * /blog used to be four doors and no writing: a visitor landed on a menu of
- * category tiles, two of which were empty, and had to guess which one had
- * something behind it. A blog's index should be the writing. Categories become
- * a filter over this list rather than a prerequisite for seeing it.
- */
 export function getAllPosts(): PostMeta[] {
   return CATEGORIES.flatMap((c) => getPostsByCategory(c)).sort((a, b) =>
     sortDate(a) < sortDate(b) ? 1 : -1,
   );
 }
 
-/** How many live posts each category actually has. Empty ones are not offered. */
 export function getCategoryCounts(): Record<PostCategory, number> {
   return Object.fromEntries(
     CATEGORIES.map((c) => [c, getPostsByCategory(c).length]),
@@ -171,23 +134,7 @@ export function getPost(category: PostCategory, slug: string): Post | null {
   };
 }
 
-/**
- * A post by slug alone, wherever it lives on disk.
- *
- * URLs used to carry the category — /blog/life/yc-startup-school — which put a
- * taxonomy in the path that the page no longer navigates by. Categories are
- * tags now, applied and removed in place, so a post belongs to a category the
- * way it belongs to a date: it is a fact about the post, not its address. The
- * category still comes from the directory, because a folder is a good place to
- * declare one; it just does not reach the URL.
- *
- * It also settles an inconsistency that predates this: welcome.mdx was already
- * served flat at /blog/welcome while everything else was nested.
- *
- * Slugs are therefore global. `duplicateSlugs` exists because a collision
- * between two categories would otherwise resolve to whichever directory was
- * read first — silently, and differently on a case-insensitive filesystem.
- */
+/** slugs are global: the category is the folder and never reaches the URL (see duplicateSlugs) */
 export function getPostBySlug(slug: string): Post | null {
   const welcome = getWelcomePost();
   if (welcome && slug === "welcome") return welcome;
@@ -199,16 +146,7 @@ export function getPostBySlug(slug: string): Post | null {
   return null;
 }
 
-/**
- * Every slug claimed by more than one file. Empty is the healthy answer.
- *
- * welcome.mdx is counted too, not just the category directories: getPostBySlug
- * answers "welcome" from the root file before looking in any category, so a
- * engineering/welcome.mdx would be unreachable at any URL with no error anywhere.
- *
- * generateStaticParams throws on a non-empty result. It has to fail at build
- * time — at runtime a collision looks like a post that renders.
- */
+/** slugs claimed by more than one file, welcome.mdx included; generateStaticParams throws on any */
 export function duplicateSlugs(): string[] {
   const seen = new Map<string, number>();
   const all = [...(getWelcomePost() ? ["welcome"] : []), ...getAllPosts().map((p) => p.slug)];

@@ -9,7 +9,7 @@ interface Run {
   minutes: number
 }
 
-// three requests from the hackathon with their real tests and scores out of 10; null is a try that crashed
+// three hackathon requests with their real tests and scores out of 10; null is a try that crashed
 const RUNS: Record<Scene, Run> = {
   ball: {
     test: 'the ball ends up in the goal, and the robot never falls over.',
@@ -58,7 +58,7 @@ interface Pose {
   alpha: number
 }
 
-// one foot through a stride: back along the ground for the first half, lifted and swung forward for the second
+// one foot through a stride: back along the ground, then lifted and swung forward
 function stride(phase: number, length: number, lift: number, amount = 1): Point {
   const p = phase % 1
   if (p < 0.5) return [(length / 2 - length * p * 2) * amount, 0]
@@ -201,7 +201,6 @@ function drawLeg(v: View, pose: Pose, i: number, color: string, jointColor: stri
   dot(v, hipX, hipY, 0.03, jointColor)
 }
 
-// the trunk, then the head with its eye
 function drawBody(v: View, pose: Pose) {
   const { ctx, scale, toX, toY } = v
   ctx.fillStyle = '#dfe2e6'
@@ -214,7 +213,6 @@ function drawBody(v: View, pose: Pose) {
   dot(v, pose.body + HIP_SPAN / 2 + 0.115, pose.hip + 0.03, 0.014, '#15171a')
 }
 
-// the ball, with a lighter spot that turns as it rolls
 function drawBall(v: View, x: number, spin: number) {
   dot(v, x, BALL_RADIUS, BALL_RADIUS, '#ff8a2a')
   const spotX = x + BALL_RADIUS * 0.5 * Math.cos(spin)
@@ -301,7 +299,7 @@ export function mount(root: HTMLElement): () => void {
     return [...tries.children]
   }
 
-  // the pretend training: four tries come in, a pause for the rewrite, then four more; false if it was cut short
+  // the pretend training: four tries, a pause for the rewrite, four more; false if cut short
   async function train(bars: Element[], current: () => boolean) {
     canvas.classList.add('off')
     busy.hidden = false

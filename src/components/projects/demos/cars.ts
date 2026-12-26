@@ -1,6 +1,6 @@
 import { clamp, fit, loop, pick, reducedMotion, rng, scope, slider, type Scope } from './kit'
 
-// Real roads, taxi zones and ride counts; riders choose with the project's rule (price and wait). Where each company's cars wait is made up.
+// real roads, taxi zones and ride counts; where each company's cars wait is made up
 
 type Point = [number, number]
 type Pair = [number, number]
@@ -112,7 +112,7 @@ function readRoads(map: RoadFile, zoneOf: number[]): Road[] {
   })
 }
 
-// each zone: the average fare from its real trip length, and how long a car from each company takes to arrive
+// per zone: the average fare from its real trip length, and each company's time to arrive
 function readZones(geo: ZoneFile, roads: Road[]): Zone[] {
   const zones = geo.zones.map(
     (zone): Zone => ({
@@ -129,7 +129,7 @@ function readZones(geo: ZoneFile, roads: Road[]): Zone[] {
   return zones
 }
 
-// the project's rule: the chance a rider in this zone picks orange, from the gap in price and the gap in wait
+// the project's rule: the chance a rider picks orange, from the gaps in price and wait
 const orangeChance = (zone: Zone, price: Pair) =>
   1 / (1 + Math.exp(zone.fare * (price[0] - price[1]) + 0.2 * (zone.wait[0] - zone.wait[1])))
 
@@ -158,7 +158,6 @@ function pointAlong(road: Road, distance: number): Point {
 
 const heading = (a: Point, b: Point) => Math.atan2(b[1] - a[1], b[0] - a[0])
 
-/** The cars: they drive the zones' streets and light up while they carry a rider. */
 function traffic(roads: Road[], zones: Zone[]): Traffic {
   const random = rng(77)
   const drivable = (road: Road) => road.zone >= 0 && road.length > 1
@@ -174,7 +173,7 @@ function traffic(roads: Road[], zones: Zone[]): Traffic {
   const isOpen = new Set(open)
   const anyRoad = () => open[Math.floor(random() * open.length)]
 
-  // at the end of a road a car mostly keeps straight on, with some chance and a pull towards bigger roads
+  // at a road's end a car mostly keeps straight on, with a pull towards bigger roads
   const nextRoad = (road: Road) => {
     const ways = (exits.get(road.to) ?? []).filter((i) => isOpen.has(i))
     const onward = ways.filter((i) => roads[i].to !== road.from)
@@ -484,7 +483,7 @@ function start(s: Scope, root: HTMLElement, map: RoadFile, geo: ZoneFile) {
       show()
     }),
   )
-  // a browser can bring a slider back to where it was left on an earlier visit; the demo always opens on its own prices
+  // a browser may restore a slider from an earlier visit; the demo always opens on its own prices
   move.forEach((to, i) => to(price[i]))
 
   s.on(answer, 'click', () => {
@@ -540,7 +539,7 @@ function start(s: Scope, root: HTMLElement, map: RoadFile, geo: ZoneFile) {
     for (const el of [say, answer, ...readouts.flatMap((out) => [out.share, out.price, out.earn])]) el.textContent = ''
   })
 
-  // open on a street already in motion: the colours settled and three seconds of driving behind every car
+  // open on a street already in motion: colours settled and three seconds of driving done
   show()
   for (const zone of zones) zone.now = zone.to
   for (let i = 0; i < 60; i++) step(0.05)

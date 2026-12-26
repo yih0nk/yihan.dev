@@ -4,11 +4,7 @@ import Link from "next/link";
 
 import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
 
-/**
- * When something on a page throws. Without this the app router swaps the whole
- * site for its bare "Application error" screen; with it the nav and footer
- * stay and only the page is replaced.
- */
+/** without this file a page error replaces the whole site, nav and footer included */
 export default function PageError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <section className={`${LAYOUT.container} flex-1 pb-24 pt-[calc(var(--nav-h)+5rem)]`}>

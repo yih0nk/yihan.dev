@@ -1,10 +1,6 @@
 "use client";
 
-/**
- * The last resort, for an error in the root layout itself (the nav, the
- * footer). It replaces the whole document, so it brings its own <html> and
- * cannot rely on the site's stylesheet or fonts.
- */
+/** replaces the whole document: it needs its own <html> and cannot use the site's CSS or fonts */
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">

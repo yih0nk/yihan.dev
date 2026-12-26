@@ -1,22 +1,6 @@
 import { redirect } from "next/navigation";
 
-/**
- * Step one of the one-time authorisation, and DEVELOPMENT ONLY.
- *
- * This route exists so the refresh token can be minted without pasting URLs
- * together by hand. It refuses to run in production: it is an unauthenticated
- * endpoint that begins an OAuth flow against the site's own client, and there
- * is no reason for it to be reachable once the token is in the environment.
- */
-/**
- * `user-top-read` was added after the fact, for the listening block on /play.
- *
- * Scopes are baked into a refresh token at the moment it is issued, so adding
- * one to this list does nothing for a token that already exists — this flow has
- * to be run again and SPOTIFY_REFRESH_TOKEN replaced. Until that happens
- * `getTopArtists` returns null and the block renders nothing at all, which is
- * the intended failure: a missing integration should look deliberate.
- */
+// a refresh token keeps the scopes it was issued with: rerun this flow after adding one
 const SCOPES = [
   "user-read-currently-playing",
   "user-read-recently-played",
@@ -36,9 +20,7 @@ export function GET(request: Request) {
     );
   }
 
-  // Must match a Redirect URI registered on the Spotify app exactly. Spotify
-  // rejects "localhost" for new apps but accepts the loopback IP, which is why
-  // the registered value is 127.0.0.1 rather than localhost.
+  // must match the registered Redirect URI; Spotify rejects "localhost" but accepts 127.0.0.1
   const origin = new URL(request.url).origin.replace("localhost", "127.0.0.1");
 
   const params = new URLSearchParams({

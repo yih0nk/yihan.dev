@@ -1,18 +1,4 @@
-/**
- * Experience, as dates rather than as strings.
- *
- * The old page carried its periods as prose — "May 2026 — Present" — which made
- * every fact about time unavailable to the layout. It could not sort, it could
- * not measure a duration, and it could not tell that three of these roles ran at
- * the same time. So the page drew five evenly spaced rows, which is a picture of
- * a list, not a picture of a career.
- *
- * Months are stored as an integer count from a fixed origin rather than as Date
- * objects. Two reasons: the arithmetic the axis needs is all month-differences,
- * and `new Date()` in a server component evaluates at build time while the same
- * call on the client evaluates now — which is exactly the kind of mismatch that
- * produces a hydration error nobody can reproduce locally.
- */
+// months are integers, not Dates: new Date() differs between build and client and breaks hydration
 
 export interface Role {
   org: string;
@@ -23,9 +9,7 @@ export interface Role {
   /** Inclusive end, or null for ongoing. */
   to: [number, number] | null;
   line: string;
-  /** Set when the entry is education rather than work. */
   education?: boolean;
-  /** Honours and awards, kept apart from coursework. */
   honours?: string[];
   courses?: string[];
 }
@@ -130,10 +114,7 @@ export const formatMonth = ([y, m]: [number, number]) => `${MONTHS[m - 1]} ${y}`
 export const formatSpan = (r: Role) =>
   `${formatMonth(r.from)} — ${r.to ? formatMonth(r.to) : "Present"}`;
 
-/**
- * Inclusive month count. A role running Jun–Aug is three months, not two: the
- * end month is worked, not a boundary crossed.
- */
+/** inclusive: Jun–Aug is three months, not two */
 export const durationMonths = (r: Role, nowIdx: number) => {
   const start = monthIndex(r.from);
   const end = r.to ? monthIndex(r.to) : nowIdx;

@@ -1,6 +1,5 @@
 import { clamp, fit, loop, pick, scope, type Scope } from '@/components/projects/demos/kit'
 
-/** Wires up the play page: the recordings, the rally and the picture viewer. */
 export function mount(root: HTMLElement): () => void {
   const s = scope()
   tunes(s, root)

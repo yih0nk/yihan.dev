@@ -1,37 +1,12 @@
-/**
- * Spotify — "now playing", server-side only.
- *
- * Spotify's user-scoped endpoints need a token that belongs to a person, and
- * user tokens expire hourly. The only credential worth storing is the REFRESH
- * token, which is exchanged for a fresh access token on demand. That exchange
- * uses the client secret, so every line in this file runs on the server and
- * nothing here may ever be imported into a client component.
- *
- * Setup is a one-time dance, documented in .env.example:
- *   1. put SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in .env.local
- *   2. visit /api/spotify/login, approve, copy the refresh token it prints
- *   3. put it in SPOTIFY_REFRESH_TOKEN and restart
- *
- * Absent any of the three the module reports `configured: false` and the
- * homepage keeps its now-playing readout hidden rather than showing a heading
- * over two empty lines. A missing integration is not an error state — the page
- * should look deliberate, not broken.
- */
+// server only: the token exchange uses the client secret; never import this from a client component
 
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const NOW_PLAYING_URL = "https://api.spotify.com/v1/me/player/currently-playing";
 const RECENT_URL = "https://api.spotify.com/v1/me/player/recently-played?limit=1";
-/**
- * `short_term` is Spotify's rolling ~4 weeks. `medium_term` (~6 months) is
- * steadier but that steadiness is the problem: a block that never changes is a
- * hardcoded list with extra steps, and the whole point of replacing the written
- * favourites was to show something that moves.
- */
-/** Five: enough to read as a taste, short enough to stay one quiet line. */
+// short_term is Spotify's rolling window of about 4 weeks
 const TOP_ARTISTS_URL =
   "https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=5";
 
-/** How long a "now playing" answer may be reused, and how long to wait for one. */
 const fresh = () => ({ next: { revalidate: 10 }, signal: AbortSignal.timeout(3000) });
 
 export interface NowPlaying {
@@ -39,13 +14,11 @@ export interface NowPlaying {
   artist: string;
   album: string;
   url: string;
-  /** Dominant colour is not available from the API; the caller picks one. */
   image: string | null;
   /** False when nothing is playing and this is the last thing that did. */
   isPlaying: boolean;
-  /** Position within the track, ms. Zero for a recently-played fallback. */
   progressMs: number;
-  /** Track length, ms. Zero when Spotify does not report one. */
+  /** 0 when Spotify reports no length */
   durationMs: number;
 }
 
@@ -61,14 +34,7 @@ export function isConfigured(): boolean {
   return credentials() !== null;
 }
 
-/**
- * Exchange the refresh token for an access token.
- *
- * Not cached in module scope: serverless invocations do not share memory
- * reliably. It is kept in Next's data cache for ten minutes instead (a token
- * lives an hour), so a busy homepage asks Spotify for one every ten minutes
- * rather than one per render.
- */
+/** cached in Next's data cache (10 min; a token lives 1 h): serverless memory is not shared */
 async function accessToken(live = false): Promise<string | null> {
   const creds = credentials();
   if (!creds) return null;
@@ -93,7 +59,6 @@ async function accessToken(live = false): Promise<string | null> {
   return typeof json.access_token === "string" ? json.access_token : null;
 }
 
-/** Narrow one track object without trusting its shape. */
 function readTrack(raw: unknown, isPlaying: boolean, progressMs = 0): NowPlaying | null {
   if (typeof raw !== "object" || raw === null) return null;
   const t = raw as Record<string, unknown>;
@@ -129,28 +94,20 @@ function readTrack(raw: unknown, isPlaying: boolean, progressMs = 0): NowPlaying
     url: typeof urls.spotify === "string" ? urls.spotify : "https://open.spotify.com",
     image,
     isPlaying,
-    // Never let a stale or oversized position run past the end of the track —
-    // the tonearm's position is derived from this and would swing off the disc.
+    // clamped to the track length: the tonearm position derives from this and would swing off the disc
     progressMs: durationMs ? Math.max(0, Math.min(progressMs, durationMs)) : Math.max(0, progressMs),
     durationMs,
   };
 }
 
-/**
- * What is playing, or — when nothing is — the last thing that did.
- *
- * The fallback matters more than it looks: a portfolio is mostly read while its
- * owner is asleep, and "now playing: nothing" is a worse answer than the last
- * track. Spotify signals "nothing playing" with a 204 and an empty body.
- */
+/** what is playing, else the last track played; Spotify sends an empty 204 when nothing is */
 export async function getNowPlaying(): Promise<NowPlaying | null> {
   const token = await accessToken();
   if (!token) return null;
 
   const headers = { Authorization: `Bearer ${token}` };
 
-  // Cached for ten seconds, not uncached: an uncached fetch turns the whole
-  // homepage into a fresh server render (and a Spotify call) on every visit.
+  // cached 10 s on purpose: an uncached fetch makes the homepage render dynamically on every visit
   const live = await fetch(NOW_PLAYING_URL, { headers, ...fresh() });
   if (live.status === 200) {
     const json = (await live.json()) as {
@@ -180,13 +137,7 @@ export interface InitialNowPlaying extends NowPlaying {
   fetchedAt: number;
 }
 
-/**
- * The now-playing state for the server render, so the homepage's record arrives
- * already carrying real data instead of a blank disc waiting on a poll.
- *
- * Never throws and never hangs: the page it feeds is regenerated on a schedule,
- * and a slow Spotify must not hold that up. `null` degrades to the client poll.
- */
+/** must not throw or hang: it feeds the page render; null leaves it to the client poll */
 export async function getInitialNowPlaying(): Promise<InitialNowPlaying | null> {
   if (!isConfigured()) return null;
   try {
@@ -210,7 +161,7 @@ export interface Play extends TopArtist {
   at: number;
 }
 
-/** The last 50 plays, the most Spotify hands out. Throws when it cannot answer, so a miss is logged. */
+/** last 50 plays, Spotify's maximum; throws on failure so the caller can log the miss */
 export async function getRecentPlays(): Promise<Play[]> {
   const token = await accessToken(true);
   if (!token) throw new Error("no spotify token");
@@ -232,19 +183,7 @@ export async function getRecentPlays(): Promise<Play[]> {
   });
 }
 
-/**
- * The artists actually on rotation in the last four weeks.
- *
- * This replaces a written list of favourites on /play. A written list is a
- * claim; this is a measurement, and it is the more interesting of the two
- * precisely because it can embarrass its owner.
- *
- * Returns null rather than an empty array when it cannot answer, so the caller
- * can tell "no data" from "genuinely listened to nothing" and render nothing at
- * all instead of an empty heading. Every failure lands here: no credentials, a
- * refresh token minted before `user-top-read` was requested (which 403s), a
- * network error, or a response whose shape is not what the docs promise.
- */
+/** null on any failure or empty answer, so the caller renders nothing, not an empty heading */
 export async function getTopArtists(): Promise<TopArtist[] | null> {
   const token = await accessToken(true);
   if (!token) return null;
@@ -254,8 +193,7 @@ export async function getTopArtists(): Promise<TopArtist[] | null> {
     next: { revalidate: 3600 },
     signal: AbortSignal.timeout(3000),
   });
-  // A 403 here almost always means the refresh token predates the
-  // `user-top-read` scope — see the note in /api/spotify/login.
+  // a 403 here usually means the refresh token predates the user-top-read scope
   if (!res.ok) return null;
 
   const json = (await res.json()) as { items?: unknown };

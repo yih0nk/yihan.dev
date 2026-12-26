@@ -528,7 +528,7 @@
   max-width: 760px;
 }
 
-/* a post's links take the hue of its band: a light tint on the dark page, a deep one on the light page */
+/* a post's links take its band's hue: a light tint on the dark page, a deep one on the light */
 .pg.post.own {
   --ac: light-dark(
     oklch(from var(--post-accent, var(--post-band)) 0.48 0.13 h),

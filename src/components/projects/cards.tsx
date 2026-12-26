@@ -44,7 +44,6 @@ function Cover({ src, sizes }: { src?: string; sizes: string }) {
 
 const frame = { borderColor: COLORS.hairline, backgroundColor: COLORS.surface }
 
-/** A row on /work: a still of the project's opening with the title and line beside it. */
 export function ProjectRow({ project, className = '' }: { project: Project; className?: string }) {
   return (
     <Link href={`/work/${project.slug}`} className={`${ROW} ${className}`}>
@@ -63,7 +62,6 @@ export function ProjectRow({ project, className = '' }: { project: Project; clas
   )
 }
 
-/** A lead on the homepage: the picture, then the title and the line. */
 export function ProjectLead({ project, className = '' }: { project: Project; className?: string }) {
   return (
     <Link href={`/work/${project.slug}`} className={`${ROW} md:flex md:flex-col md:items-stretch ${className}`} style={{ borderColor: COLORS.hairline }}>

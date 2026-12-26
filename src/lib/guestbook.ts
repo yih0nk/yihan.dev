@@ -2,36 +2,6 @@ import { RegExpMatcher, englishDataset, englishRecommendedTransformers } from "o
 
 import { redis } from "@/lib/redis";
 
-/**
- * The guest book: a name and a short note, left on the Classic's desktop and
- * shown to everyone who opens it. Server-side only.
- *
- * Moderation is deliberately basic and deliberately strict, because there is
- * no queue: a note is either clean enough to go up immediately or it does not
- * go up at all.
- *
- *  - `obscenity` catches profanity, sexual terms and slurs, including the
- *    usual disguises (sh1t, f.u.c.k, repeated letters).
- *  - Letters spelled out with gaps ("f u c k") are rejoined and checked again.
- *  - A short list covers what that dataset leaves out (nudes, onlyfans, kys…).
- *  - No links, email addresses or phone numbers: spam, and other people's
- *    contact details, both stay off the wall.
- *  - Only plain printable characters, which is also all the one-bit system
- *    font can draw.
- *  - One note a minute and five a day per address, and no repeats.
- *
- * Anything that slips through can be taken down with DELETE and the
- * GUESTBOOK_ADMIN_TOKEN (see the route).
- *
- * A signer may also leave an email so Yihan can reach out. It is optional,
- * never part of a Note, and never on the wall: it goes into a separate hash
- * (`guestbook:contacts`, keyed by note id) that only the admin-token GET reads.
- *
- * Storage is the site's Upstash Redis in production. In development it is an
- * in-memory list instead: the dev server talks to the production database, and
- * test notes must never land on the real wall.
- */
-
 export type Note = { id: string; name: string; note: string; at: number };
 
 export const NAME_MAX = 24;
@@ -46,7 +16,7 @@ export type Contact = { id: string; name: string; email: string; note: string; a
 
 const matcher = new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers });
 
-/** What `obscenity`'s dataset does not cover, matched as whole words on a lowercased, de-leeted copy. */
+/** words obscenity's dataset misses; tested on a lowercased, de-leeted copy */
 const EXTRA = /\b(nudes?|nudity|horny|onlyfans|nsfw|xxx|kys|kill\s*(yo)?urself|neck\s*yourself|nazis?|heil|hitler|sieg)\b/;
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|dev|co|me|xyz|ru|cn|info|biz|app|gg|ly|link|site|online|shop|top)\b)/i;
 const EMAIL = /\S+@\S+\.\S+/;
@@ -75,7 +45,6 @@ function unkind(text: string): boolean {
   return false;
 }
 
-/** Collapse whitespace, drop control characters, trim. */
 const tidy = (s: unknown) =>
   String(s ?? "")
     // eslint-disable-next-line no-control-regex
@@ -85,7 +54,6 @@ const tidy = (s: unknown) =>
 
 export type Verdict = { ok: true; name: string; note: string } | { ok: false; error: string };
 
-/** Is this fit for the wall? Errors are short, lowercase, and say what to change. */
 export function check(rawName: unknown, rawNote: unknown): Verdict {
   const name = tidy(rawName);
   const note = tidy(rawNote);
@@ -101,7 +69,6 @@ export function check(rawName: unknown, rawNote: unknown): Verdict {
   return { ok: true, name, note };
 }
 
-/** The optional email: null when left blank, an error when it is not an address. */
 export function checkEmail(raw: unknown): { ok: true; email: string | null } | { ok: false; error: string } {
   const email = tidy(raw).toLowerCase();
   if (!email) return { ok: true, email: null };
@@ -109,7 +76,7 @@ export function checkEmail(raw: unknown): { ok: true; email: string | null } | {
   return { ok: true, email };
 }
 
-// ── storage ─────────────────────────────────────────────────────────────────
+// development keeps notes in memory: the dev server talks to the production Redis
 const live = process.env.NODE_ENV === "production";
 type Memory = { notes: Note[]; hits: Map<string, number[]>; contacts: Contact[] };
 const g = globalThis as unknown as { __guestbook?: Memory };
@@ -122,7 +89,6 @@ export async function listNotes(limit = 60): Promise<Note[]> {
   return raw.map((r) => (typeof r === "string" ? (JSON.parse(r) as Note) : r)).filter((n): n is Note => !!n && typeof n.note === "string");
 }
 
-/** One a minute and five a day per address. True if this one may go up. */
 export async function allow(who: string): Promise<boolean> {
   const now = Date.now();
   if (!live) {
@@ -152,7 +118,6 @@ export async function addNote(name: string, note: string): Promise<Note | "dupli
   return entry;
 }
 
-/** File the signer's email privately, against the note it came with. */
 export async function saveContact(entry: Note, email: string): Promise<void> {
   const contact: Contact = { id: entry.id, name: entry.name, email, note: entry.note, at: entry.at };
   if (!live) {
@@ -162,7 +127,7 @@ export async function saveContact(entry: Note, email: string): Promise<void> {
   await redis.hset(CONTACTS, { [entry.id]: JSON.stringify(contact) });
 }
 
-/** Everyone who left an email, newest first. Admin only. */
+/** admin only: signer emails must never reach a public response */
 export async function listContacts(): Promise<Contact[]> {
   if (!live) return mem().contacts ?? [];
   const raw = (await redis.hgetall<Record<string, Contact | string>>(CONTACTS)) ?? {};

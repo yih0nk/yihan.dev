@@ -15,8 +15,6 @@ import { sectionId } from "@/lib/sections";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/pages.css";
 
-/** A post: a band of colour with its title and picture, then the writing, cut at "## " for a contents list. */
-
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
@@ -45,17 +43,7 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
   if (!post) return {};
 
-  /**
-   * `openGraph` carries ONLY what is genuinely article-specific. Title,
-   * description and the card are left off so they inherit — a page-level
-   * openGraph replaces the parent's rather than merging into it, so restating
-   * the title here would silently drop the "| Yihan" template, and restating
-   * nothing keeps this in step with every other page for free.
-   *
-   * The card still resolves, because this segment has its own
-   * opengraph-image.tsx: a file in the segment attaches to that segment's
-   * metadata directly, which is a different path from inheriting the root's.
-   */
+  // only article fields: a page openGraph replaces the parent's, so a title here loses the template
   return {
     title: post.title,
     description: post.excerpt || undefined,
@@ -68,11 +56,7 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Reading time at 220 words a minute, which is the middle of the range for
- * adult silent reading of general prose. Rounded up, and never zero — "0 min
- * read" on a short post is worse than saying nothing.
- */
+/** at 220 words a minute, and never 0 */
 function readingTime(content: string) {
   const words = content.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
@@ -91,7 +75,6 @@ function splitSections(content: string): { heading?: string; source: string }[] 
   return parts;
 }
 
-/** The picture a post is shown with in the band and in rows: its `opener.art`, else its `image`. */
 const postArt = (post: PostMeta) => post.opener?.art ?? post.image;
 
 function Opener({ post }: { post: Post }) {

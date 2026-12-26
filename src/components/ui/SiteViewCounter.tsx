@@ -12,8 +12,7 @@ export default function SiteViewCounter() {
   const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
-    // Storage can throw (cookies blocked) and the route can fail; neither may
-    // take the page down, since this sits in the nav on every page.
+    // storage and the route can both fail; neither may take the page down, since this is in the nav
     const alreadyCounted = stored("site_visited");
     const method = alreadyCounted ? "GET" : "POST";
     fetch("/api/views", { method })

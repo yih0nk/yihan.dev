@@ -1,4 +1,4 @@
-/** The three recordings on the play page: the file, its length, and its loudness in slices for the waveform (0 to 1). */
+/** a recording: the file, its length, and its loudness in slices (0 to 1) for the waveform */
 export interface Tune {
   src: string
   seconds: number

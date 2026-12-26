@@ -3,23 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-/**
- * Page changes as a cross-fade: the page you leave fades out, the one you
- * arrive at fades up into place, and the nav stays where it is.
- *
- * It is the browser's View Transitions API, which the app router does not
- * drive by itself: a click on an internal link is caught here (capture phase,
- * so it beats the Link's own handler, which stands down on a prevented
- * event), and the navigation runs inside `document.startViewTransition`. The
- * transition's update callback is a promise that settles when the new path
- * has actually rendered, which is what lets the browser snapshot the new page
- * rather than the old one twice. A navigation that has not landed within
- * 700ms releases it, so the page never sits frozen in a snapshot.
- *
- * Left alone: modified clicks, other tabs, downloads, other origins, mailto,
- * same-page anchors, reduced motion, and browsers without the API (they just
- * navigate, as before). The animation itself is CSS, in globals.css.
- */
+// catches internal link clicks in capture, before Link, and navigates inside a view transition
 type Transition = {
   ready: Promise<void>;
   finished: Promise<void>;
@@ -31,7 +15,6 @@ export default function RouteTransitions() {
   const router = useRouter();
   const pathname = usePathname();
   const settle = useRef<(() => void) | null>(null);
-  /** The cross-fade in progress, if any. */
   const active = useRef<Transition | null>(null);
 
   // the new path has rendered: let the browser take its snapshot
@@ -41,12 +24,7 @@ export default function RouteTransitions() {
   }, [pathname]);
 
   useEffect(() => {
-    /**
-     * While a fade runs, the browser hit-tests its overlay and every click
-     * lands on <html>: a second nav link or the theme toggle pressed during a
-     * page change used to do nothing at all. Such a click ends the fade at
-     * once and is handed to whatever is under the pointer on the page beneath.
-     */
+    // during a fade every click lands on <html>; end the fade and replay the click on what is under it
     const replay = (e: MouseEvent, t: Transition) => {
       e.preventDefault();
       e.stopPropagation();
@@ -78,14 +56,12 @@ export default function RouteTransitions() {
         () =>
           new Promise<void>((resolve) => {
             settle.current = resolve;
-            // a slow page must not freeze this one: past this, the fade goes
-            // ahead and the new page simply appears when it is ready
+            // a slow page must not freeze this one: after 700ms the fade goes ahead
             window.setTimeout(resolve, 700);
             router.push(href);
           }),
       );
-      // the browser may skip the animation (a tab sent to the back mid-way); the
-      // navigation happens regardless, so a skipped transition is not an error
+      // the browser may skip the animation; the navigation still happens, so that is not an error
       for (const p of [t.ready, t.finished, t.updateCallbackDone]) p.catch(() => {});
       active.current = t;
       t.finished.catch(() => {}).finally(() => {

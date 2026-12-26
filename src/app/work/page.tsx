@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work" },
 };
 
-/** ProjectsIndex is a client component, so the metadata is exported from this server file. */
+/** a server component only so it can export metadata; ProjectsIndex is the client part */
 export default function ProjectsPage() {
   return (
     <ProjectsIndex />

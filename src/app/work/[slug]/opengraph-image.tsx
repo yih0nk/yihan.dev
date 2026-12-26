@@ -5,16 +5,13 @@ import { ogPicture } from "@/lib/og/picture";
 import { getProject, projects } from "@/lib/projects";
 import { SITE_NAME } from "@/lib/site";
 
-/** The share card for one project: its opening colour, its name and line, and a still of its opening. */
-
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Project";
 
-/** Only the slugs below exist; anything else is a 404, not a fresh render. */
+/** the page's generateStaticParams does not reach this route; unlisted slugs 404, never render */
 export const dynamicParams = false;
 
-/** The page's own list does not carry over to an image route, so the cards are listed here to be built as static files. */
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }

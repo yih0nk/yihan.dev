@@ -15,8 +15,6 @@ export const metadata: Metadata = {
 // the "on repeat" names come from Spotify, so the page is rebuilt at most once an hour
 export const revalidate = 3600;
 
-/** Play: one column, each hobby with something to try; the behaviour is in components/play/play. */
-
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 interface Picture {
@@ -33,7 +31,7 @@ const SKETCHES: Picture[] = [
   { src: "/images/IMG_9513.jpg", alt: "pencil portrait of a woman with a fringe, looking straight at you", width: 1636, height: 2181 },
 ];
 
-// `place` is the photo's cell in the grid: two landscapes stacked on the left, two portraits beside them
+// place is the photo's grid cell: two landscapes stacked on the left, two portraits beside them
 const PHOTOS: Picture[] = [
   { src: "/images/reel/02.jpg", alt: "a red sun going down behind power lines", width: 1600, height: 1066, place: "l1" },
   { src: "/images/reel/07.jpg", alt: "an orange hot air balloon in a clear blue sky", width: 1067, height: 1600, place: "p1" },
@@ -41,7 +39,6 @@ const PHOTOS: Picture[] = [
   { src: "/images/reel/09.jpg", alt: "a fruit stand with hand-painted price signs", width: 1600, height: 1067, place: "l2" },
 ];
 
-/** A picture that opens larger when pressed. */
 function Thumb({ picture, sizes }: { picture: Picture; sizes: string }) {
   return (
     <button
@@ -156,7 +153,7 @@ export default function PlayPage() {
 
       <dialog>
         <button type="button">close</button>
-        {/* eslint-disable-next-line @next/next/no-img-element -- filled in when a picture is opened, from that picture's own sizes */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- filled in when a picture is opened */}
         <img alt="" />
       </dialog>
     </Live>

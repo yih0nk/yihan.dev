@@ -2,7 +2,7 @@ import { collectPlays } from "@/lib/plays";
 
 export const dynamic = "force-dynamic";
 
-/** Hit daily by the cron in vercel.json. Safe for anyone to call: it is rate-limited and only logs plays. */
+/** hit daily by the cron in vercel.json; safe for anyone to call, since it only logs plays */
 export async function GET() {
   try {
     await collectPlays();

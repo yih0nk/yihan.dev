@@ -267,10 +267,7 @@ export const projects: Project[] = [
   },
 ];
 
-/**
- * Off the site for now: not listed, no page, not in the sitemap or llms.txt.
- * Move an entry back into `projects` to restore it.
- */
+/** shelved: not listed anywhere; move an entry back into projects to restore it */
 const shelvedProjects: Omit<Project, "color" | "still">[] = [
   {
     slug: "hivemind",

@@ -11,7 +11,6 @@ import type { PostMeta } from '@/lib/mdx'
 const MIN_CATEGORIES = 2
 const MIN_POSTS = 6
 
-/** One post in the index: when, what, a line about it, and its picture small. */
 function Row({ post, pinned }: { post: PostMeta; pinned?: boolean }) {
   const art = post.opener?.art ?? post.image
   return (
@@ -39,7 +38,6 @@ function Row({ post, pinned }: { post: PostMeta; pinned?: boolean }) {
   )
 }
 
-/** The writing index: the welcome post pinned on top, then everything else, newest first. */
 export default function PostList({
   welcome,
   posts,

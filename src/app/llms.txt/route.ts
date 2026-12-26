@@ -3,24 +3,7 @@ import { CATEGORIES, type PostCategory } from "@/lib/blogMeta";
 import { getPostsByCategory, getWelcomePost, sortDate } from "@/lib/mdx";
 import { SITE_URL } from "@/lib/site";
 
-/**
- * /llms.txt — the one plain-text entry point.
- *
- * This used to be an index that pointed at /agent.md, which held the actual
- * content. Two endpoints, three counting the /agent.txt duplicate, all saying
- * overlapping versions of the same thing and drifting apart as pages changed.
- * They are one file now: the llmstxt.org shape on top — H1, blockquote summary,
- * link sections — and the full plain-text rendering of the site underneath, so
- * a model that fetches this never needs a second request.
- *
- * /agent.md and /agent.txt 308 here (see next.config.ts). Discovery is by three
- * routes and no longer by a button: the well-known path, `Sitemap:` and `Allow`
- * in robots.txt, and a `<link rel="alternate" type="text/plain">` in the layout.
- * The button the old note described here was deleted some time ago.
- *
- * CONTENT RULE: this file may say anything the public pages already say, and
- * nothing they do not.
- */
+// content rule: this file may say what the public pages say and nothing they do not
 
 const BASE = SITE_URL;
 // engineering leads; the rest keep blogMeta's order
@@ -32,12 +15,7 @@ const ORDERED: PostCategory[] = [
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-/**
- * gray-matter turns an unquoted YAML date into a JS Date, and `mdx.ts` then
- * stores `String(date)` — so `post.date` arrives here as
- * "Mon Jul 27 2026 17:00:00 GMT-0700 (…)". Normalise to a plain ISO day; an
- * unparseable value yields "" rather than the word "Invalid".
- */
+/** an unparseable date yields "" rather than the word "Invalid" */
 function isoDay(raw: string): string {
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return "";
@@ -45,13 +23,6 @@ function isoDay(raw: string): string {
 }
 
 function postLines(): string {
-  // getPostsByCategory already drops anything marked `draft: true`.
-  //
-  // Post URLs are flat now — /writing/<slug>, no category segment. Emitting the
-  // old nested path here would hand agents a URL that only resolves through a
-  // redirect, which is a worse answer than the real one, and the kind of rot
-  // that goes unnoticed because nobody reads this file by hand. The category is
-  // still named after the colon, which was always the useful part of it.
   // welcome.mdx sits outside the category folders, so it is added by hand, as the sitemap does
   const welcome = getWelcomePost();
   const rows = [
@@ -70,7 +41,7 @@ function postLines(): string {
     .join("\n");
 }
 
-/** The agent doc, minus its own H1 — this file already has one. */
+/** the agent doc minus its H1, since this file already has one */
 function fullText(): string {
   const doc = generateAgentDoc();
   const firstBreak = doc.indexOf("\n");

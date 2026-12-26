@@ -2,19 +2,7 @@ import { NextResponse } from "next/server";
 
 import { addNote, allow, check, checkEmail, listContacts, listNotes, removeNote, saveContact } from "@/lib/guestbook";
 
-/**
- * The guest book on the Classic's desktop (see src/lib/guestbook.ts for the
- * moderation and the storage).
- *
- *   GET     the wall, newest first (never the emails)
- *   GET     ?contacts=1, with the admin token: the private emails people left
- *   POST    { name, note, email? } → the note as stored, or { error } with a short reason
- *   DELETE  ?id=…, with `Authorization: Bearer $GUESTBOOK_ADMIN_TOKEN` (in production): take one down
- *
- * The POST body also carries `website`, a field no person fills in (it is not
- * drawn anywhere); a bot that fills every field gets a cheerful 200 and its
- * note goes nowhere.
- */
+// "website" in the POST body is a honeypot: a bot that fills it gets a 200 and nothing is stored
 export const dynamic = "force-dynamic";
 
 const who = (req: Request) => (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";

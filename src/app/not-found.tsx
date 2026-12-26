@@ -19,7 +19,6 @@ const LINKS = [
   { href: "/writing", label: "writing" },
 ];
 
-/** A wrong address, as an alert box from the desktop on the homepage. */
 export default function NotFound() {
   return (
     <section className={`${LAYOUT.container} flex flex-1 items-center justify-center pb-24 pt-[calc(var(--nav-h)+4rem)]`}>

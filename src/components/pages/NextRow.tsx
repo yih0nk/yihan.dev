@@ -13,7 +13,6 @@ interface Props {
   cut?: boolean
 }
 
-/** The foot of a project or post: a way back to the list, and the next one in a small row. */
 export default function NextRow({ back, kicker, href, title, line, image, cut }: Props) {
   return (
     <nav className="nx" aria-label="where next">

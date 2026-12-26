@@ -142,7 +142,7 @@ export function mount(root: HTMLElement): () => void {
   let sinceStep = 0
   let dirty = 2
 
-  // sizes the picture to the canvas; on a wide screen the set sits right of centre, clear of the title
+  // sizes the picture to the canvas; on a wide screen the set sits right of centre, off the title
   const resize = () => {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
@@ -303,13 +303,13 @@ export function mount(root: HTMLElement): () => void {
   s.onEnd(() => {
     watch.disconnect()
     controls.dispose()
-    // materials go first: the renderer frees a material's shaders only while it still knows the material
+    // materials go first: the renderer frees a material's shaders only while it still knows it
     for (const { model } of kits.values()) scrap(model)
     scrap(floor)
     sun.dispose()
     renderer.resetState()
     renderer.dispose()
-    // a canvas that has left the page gives its WebGL context back; one that stays keeps it for the next mount
+    // a canvas off the page gives its WebGL context back; one that stays keeps it for the next mount
     if (!canvas.isConnected) renderer.forceContextLoss()
 
     canvas.classList.remove('held')

@@ -20,7 +20,6 @@ function pinned(): PostMeta | null {
   return meta;
 }
 
-/** The writing index: the welcome post pinned on top, then every post, newest first. */
 export default function WritingPage() {
   return (
     <div className="pg">
@@ -30,7 +29,6 @@ export default function WritingPage() {
         <PostList welcome={pinned()} posts={getAllPosts()} counts={getCategoryCounts()} />
       </div>
 
-      {/* paper planes gliding in the margins; grab one and throw it */}
       <PaperPlanes />
     </div>
   );

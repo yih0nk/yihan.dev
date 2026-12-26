@@ -3,12 +3,7 @@ import { Redis } from "@upstash/redis";
 
 export const redis = Redis.fromEnv();
 
-/**
- * One count per visitor per day. The browser's own "already counted" flag is
- * only a courtesy: a script calling the route directly never sets it, and every
- * call used to be another INCR. The IP is hashed and the marker expires in a
- * day, so nothing here identifies anyone for longer than that.
- */
+/** seconds; one count per visitor per day: the marker holds a hashed IP and expires after a day */
 const DAY = 60 * 60 * 24;
 
 export function visitorOf(req: Request): string {

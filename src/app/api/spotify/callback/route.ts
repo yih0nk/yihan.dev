@@ -1,13 +1,4 @@
-/**
- * Step two of the one-time authorisation, and DEVELOPMENT ONLY.
- *
- * Spotify sends the visitor back here with a `code`; this exchanges it for a
- * refresh token and prints it as plain text so it can be pasted into
- * .env.local. It never writes the token to disk — a secret written by a program
- * is a secret nobody remembers is there.
- *
- * Same production guard as /api/spotify/login, for the same reason.
- */
+// development only: /api/spotify/login ends here, and the refresh token is printed for .env.local
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 
 export async function GET(request: Request) {

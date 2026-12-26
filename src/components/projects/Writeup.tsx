@@ -79,7 +79,6 @@ function Block({ block, figures }: { block: WriteupBlock; figures: Record<string
   )
 }
 
-/** A parsed write-up as the sections the two-column layout takes. */
 export function writeupSections(sections: WriteupSection[], figures: Record<string, ReactNode>): PageSection[] {
   return sections.map((section) => ({
     id: section.label ? sectionId(section.label) : undefined,

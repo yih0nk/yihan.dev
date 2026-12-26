@@ -10,46 +10,8 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { COLORS, FONTS } from "@/styles/tokens";
 import { REEL_SETTLED } from "@/components/home/reelEvent";
 
-/**
- * The nav, on the token system.
- *
- * Four things changed, and each of them was making the chrome disagree with the
- * page it sits on:
- *
- *   - The wordmark was mono. It is a NAME, so it takes the display face —
- *     tokens.ts reserves mono strictly for metadata, and "yihan" is the least
- *     metadata-ish string on the site.
- *   - The links were mono too, and mono is not a UI face here. They move to the
- *     body face at 14px, still lowercase, muted until hover.
- *   - The container was 1400px against every page's 1100, so the chrome never
- *     lined up with the content beneath it.
- *   - The active state was a hand-drawn wobbling SVG underline, which belongs to
- *     the old sketch look. The new system draws precise hairlines, so it is one.
- *
- * The scrolled background is the page colour rather than white, or the bar
- * would read as a white shelf floating over the page colour.
- *
- * THE BAR DOES NOT OFFSET THE DOCUMENT. It is fixed, and <main> no longer
- * carries a matching pt-16 — each page clears `--nav-h` itself. That is what
- * lets a full-bleed page run underneath the bar instead of having 64px of dead
- * space forced on it, which is exactly what the reel hero needs: its chrome bar
- * sits at the bottom of a 100vh section, and an offsetting nav pushed it below
- * the fold. Height is read from the same variable the pages clear.
- */
+// the bar is fixed and does not offset <main>: each page clears --nav-h itself
 
-/**
- * /about and /contact are gone, not merely unlinked.
- *
- * The homepage opens with the photograph, the intro and the closing line, which
- * is everything /about had to say and says it first — the route was a second,
- * weaker telling of the same thing. /contact was five links, and all five sit
- * in the footer of every page, so a whole route existed to hold what the bottom
- * of the screen already holds.
- *
- * /hobbies is /play. "Hobbies" is what you call someone else's interests; the
- * page is about piano, sax, painting, photographs and badminton, and none of
- * those are a hobby to the person doing them.
- */
 // project and post pages open on a dark band, so the bar starts out white there
 const DARK_TOP = /^\/(work|writing)\/[^/]+$/;
 const ON_DARK = {
@@ -59,7 +21,6 @@ const ON_DARK = {
   "--color-hairline": "rgba(255,255,255,0.14)",
 } as React.CSSProperties;
 
-/** A section's link is current on the section's own page and on every page under it. */
 const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 const NAV_LINKS = [
@@ -75,23 +36,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [band, setBand] = useState<{ path: string; over: boolean } | null>(null);
 
-  /**
-   * The homepage opens on the hero, a machine that boots up as you arrive — a
-   * bar floating over it is exactly the chrome that first screen is built to do
-   * without. So on `/` it waits, and comes back the moment the hero has landed
-   * (the desktop is up, or the hero has fallen back to the name in type).
-   *
-   * It listens for the hero's settle event rather than watching scroll. Scroll
-   * position is a proxy and it was wrong in the common case: a visitor who
-   * simply waits would get no bar until they scrolled, which is the opposite of
-   * the intent.
-   *
-   * ONE WAY. `setResolved(true)` latches — scrolling back up to the hero does
-   * not take the bar away again. A bar that comes and goes on one page is a bar
-   * you cannot rely on, and by then the payoff is already spent.
-   *
-   * Route changes remount this, which is what resets the latch.
-   */
+  // on / the bar stays hidden until the hero's settle event, then latches; a route change resets it
   const isHome = pathname === "/";
   const [resolved, setResolved] = useState(false);
 
@@ -124,7 +69,6 @@ export default function Nav() {
 
   const hidden = isHome && !resolved;
 
-  // Close menu on route change
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
@@ -132,15 +76,11 @@ export default function Nav() {
   return (
     <>
       <header
-        // Hidden means hidden: not just transparent. `pointer-events-none`
-        // stops it swallowing clicks over the reel — which is draggable — and
-        // inert takes its links out of the tab order so keyboard focus does not
-        // land on something nobody can see.
+        // inert and click-through while hidden: the hero under it is draggable, and unseen links take focus
         inert={hidden || undefined}
         className={cn(
           "fixed top-0 right-0 left-0 z-50 transition-[opacity,transform,background-color] duration-300",
-          // no backdrop blur: behind a 95% bar it is all but invisible, and it is
-          // recomputed on every frame of a scroll
+          // no backdrop blur: invisible behind a 95% bar and recomputed on every scroll frame
           !bar && "bg-transparent",
           hidden && "pointer-events-none -translate-y-2 opacity-0",
         )}
@@ -180,10 +120,7 @@ export default function Nav() {
             </li>
           </ul>
 
-          {/* On mobile the toggle sits OUTSIDE the menu, beside the hamburger.
-              Inside it, changing the theme would mean opening a full-screen
-              overlay to alter the colour of the page that overlay is covering —
-              the one screen where the result is invisible until you close it. */}
+          {/* outside the menu on mobile: inside it, the overlay would hide the theme change */}
           <div className="flex items-center gap-1 md:hidden">
             <ThemeToggle />
             <button

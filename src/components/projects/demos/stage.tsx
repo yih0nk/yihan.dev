@@ -7,7 +7,6 @@ export interface DemoProps {
   line: string
 }
 
-/** The project's name and one-line pitch, bottom-left of the opening band. */
 export function Title({ title, line, children }: DemoProps & { children?: ReactNode }) {
   return (
     <div className="ttl">

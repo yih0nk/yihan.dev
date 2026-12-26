@@ -1,10 +1,7 @@
 import { redis } from "@/lib/redis";
 import { getRecentPlays, getTopArtists, type Play, type TopArtist } from "@/lib/spotify";
 
-/**
- * The week's top artists. Spotify's shortest window is about four weeks, so the
- * list barely moved; this keeps its own log of plays and counts the last seven days.
- */
+/** a log of plays, counted over the last 7 days; Spotify's own shortest window is ~4 weeks */
 const LOG = "spotify:plays";
 const DAY = 24 * 60 * 60 * 1000;
 const TOP_N = 5;

@@ -6,7 +6,7 @@ export interface ImageSize {
   height: number;
 }
 
-/** The pixel size of a PNG or JPEG under /public, read from its header so next/image can keep the ratio. */
+/** the pixel size of a PNG or JPEG under /public, read from its header for next/image */
 export function publicImageSize(src: string): ImageSize | null {
   const file = path.join(process.cwd(), "public", src);
   if (!fs.existsSync(file)) return null;

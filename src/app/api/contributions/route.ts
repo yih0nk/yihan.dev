@@ -1,25 +1,13 @@
 import { NextResponse } from "next/server";
 
-/**
- * A full year of real GitHub contributions, on the 0-4 level scale GitHub uses.
- *
- * Prefers the official GraphQL API (`GITHUB_TOKEN`, read-only; `read:user` also
- * counts private contributions) and falls back to scraping the public profile
- * fragment so local dev works without a secret.
- *
- * The token path exists because the scrape is why this graph kept going blank:
- * github.com throttles the fragment from datacenter IPs, the route answered 200
- * with an empty set, and `revalidate = 1800` then served that emptiness for half
- * an hour. Failures now refuse to be cached, so the next request retries.
- */
+/** GraphQL when GITHUB_TOKEN is set; the scrape fallback is throttled from datacenter IPs */
 const USER = "yih0nk";
 const SRC = `https://github.com/users/${USER}/contributions`;
 const GRAPHQL = "https://api.github.com/graphql";
 
-const GOOD_FOR = 1800; // half an hour is plenty for a commit graph
+const GOOD_FOR = 1800; // seconds
 
-// Freshness is the CDN's job, via the headers below. A segment-level
-// `revalidate` cached the body wholesale with no way to say "this one is a lie".
+// caching is done by the CDN headers below: a segment revalidate would also cache failures
 export const dynamic = "force-dynamic";
 
 interface Day {
@@ -33,15 +21,10 @@ interface Payload {
   total: number;
 }
 
-/** Last answer that had data. Warm instances often have one; a cushion only. */
+/** last answer that had data; survives only on a warm instance */
 let lastGood: Payload | null = null;
 
-/**
- * `source` is diagnostic, and the reason it exists is the bug this route had: a
- * silent fallback is indistinguishable from the path you meant to take. A token
- * that is revoked, or minted without `read:user`, degrades to the scrape and
- * looks perfectly healthy — this makes one curl enough to tell.
- */
+/** source shows which path answered: a revoked token degrades to the scrape and looks healthy */
 function ok(payload: Payload, source: "api" | "html") {
   lastGood = payload;
   return NextResponse.json(
@@ -54,11 +37,7 @@ function ok(payload: Payload, source: "api" | "html") {
   );
 }
 
-/**
- * `no-store` so the CDN keeps whatever good copy it has and the next request
- * tries again; `ok: false` so the client can tell "GitHub refused" from "you
- * made no commits", which are the same shape and not the same fact.
- */
+/** no-store so the CDN keeps its good copy; ok: false tells "GitHub refused" from "no commits" */
 function fail() {
   const body = lastGood ?? { days: [], total: 0 };
   return NextResponse.json(
@@ -139,10 +118,7 @@ async function fromApi(token: string): Promise<Payload | null> {
   return { days, total: days.reduce((n, d) => n + d.count, 0) };
 }
 
-/**
- * The same calendar out of the public profile fragment: `data-date` and
- * `data-level` per cell, with the exact count in the adjacent <tool-tip>.
- */
+/** scrapes the profile fragment: data-date and data-level per cell, the count in its <tool-tip> */
 async function fromHtml(): Promise<Payload | null> {
   const res = await fetch(SRC, {
     headers: {
@@ -176,8 +152,7 @@ async function fromHtml(): Promise<Payload | null> {
       count: (id ? counts.get(id) : undefined) ?? 0,
     });
   }
-  // A parse that finds nothing is a markup change or a throttle page, not a
-  // year of silence.
+  // an empty parse means changed markup or a throttle page, not a year without commits
   if (days.length === 0) return null;
 
   days.sort((a, b) => a.date.localeCompare(b.date));

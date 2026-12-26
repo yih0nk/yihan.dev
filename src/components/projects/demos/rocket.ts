@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { clamp, lerp, loop, pick, reducedMotion, scope, smooth, type Scope } from './kit'
 
-// the controllers saved during training were replayed in a simulator ahead of time; this only plays the recordings back
+// trained controllers were replayed in a simulator ahead of time; this only plays the recordings
 
 interface Part {
   name: string
@@ -184,7 +184,7 @@ function build({ info, meshes }: Files, own: Own) {
     const child = link(joint.child)
     child.position.set(...joint.at)
     link(joint.parent).add(child)
-    // the moving joints are named Revolute1 to Revolute6, in the order the recording lists their angles
+    // moving joints are named Revolute1 to Revolute6, in the order the recording lists their angles
     if (joint.name.startsWith('Rev')) hinges[+joint.name.slice(8) - 1] = { link: child, axis: new THREE.Vector3(...joint.axis) }
   }
   return { body: link('Torso_1'), hinges }
@@ -207,7 +207,7 @@ function floor(own: Own) {
   return { grid, shade, offset }
 }
 
-/** Draws the training curve under the slider; returns a function that points the chart and the readouts at a round. */
+/** draws the training curve; returns a function that points the chart and readouts at a round */
 function chart(s: Scope, root: HTMLElement, info: Recording) {
   const slider = pick<HTMLInputElement>(root, '#sl')
   const svg = pick<SVGSVGElement>(root, '#curve svg')
@@ -258,7 +258,7 @@ function chart(s: Scope, root: HTMLElement, info: Recording) {
 /** The renderer, camera and lights; whatever is made through `own` is freed when the demo ends. */
 function studio(s: Scope, canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  // a later mount reuses this canvas's context, so it is left clean and only dropped once the canvas has left the page
+  // a later mount reuses this canvas's context, so it is dropped only once the canvas leaves the page
   s.onEnd(() => {
     renderer.resetState()
     renderer.dispose()

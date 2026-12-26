@@ -7,7 +7,7 @@ export interface Entry {
   label: ReactNode
 }
 
-/** Lights the entry whose heading has passed the reading line; late headings share what scroll is left. */
+/** lights the entry whose heading passed the reading line; late headings share the scroll left */
 function follow(nav: HTMLElement) {
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
   const sections = links.flatMap((a) => document.getElementById(a.hash.slice(1)) ?? [])
@@ -65,7 +65,7 @@ function follow(nav: HTMLElement) {
     update()
   }
 
-  // the jump the browser is about to make glides; nothing else on the site should, so it is switched off again at once
+  // only this jump glides: smooth scrolling is switched on for it and off again at once
   const glide = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const page = document.documentElement
@@ -128,7 +128,6 @@ function follow(nav: HTMLElement) {
   }
 }
 
-/** The contents list beside a long page; it stays put while the page scrolls. */
 export default function Contents({ entries }: { entries: Entry[] }) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => (ref.current ? follow(ref.current) : undefined), [entries])

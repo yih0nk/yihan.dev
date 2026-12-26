@@ -6,7 +6,7 @@ import { publicImageSize } from "@/lib/imageSize";
 /** The most room a picture gets on a share card. */
 const ROOM = { width: 500, height: 430 };
 
-/** A picture under /public as a data URL at the size it is drawn, since Satori cannot read a path. */
+/** a /public picture as a data URL, since Satori cannot read a path */
 export async function ogPicture(src: string) {
   const size = publicImageSize(src);
   if (!size) return null;

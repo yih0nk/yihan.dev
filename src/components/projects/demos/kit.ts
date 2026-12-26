@@ -1,4 +1,4 @@
-// Shared pieces for the project demos: each demo is plain DOM and canvas code mounted on one element.
+// shared pieces for the project demos; each demo is plain DOM and canvas code on one element
 
 export const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -67,14 +67,14 @@ export function scope(): Scope {
   return self
 }
 
-/** Looks an element up inside the demo and fails loudly if the markup and the code have drifted apart. */
+/** finds an element inside the demo; throws if the markup and the code have drifted apart */
 export function pick<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector)
   if (!el) throw new Error(`demo markup is missing ${selector}`)
   return el
 }
 
-/** Runs fn(dt) every frame while el is on screen; fn returns false to sleep until wake() is called. */
+/** runs fn(dt) each frame while el is on screen; fn returns false to sleep until wake() */
 export function loop(s: Scope, el: Element, fn: (dt: number, now: number) => boolean | void) {
   let visible = false
   let raf = 0
@@ -124,7 +124,7 @@ export function fit(s: Scope, canvas: HTMLCanvasElement, cb: (width: number, hei
   return ctx
 }
 
-/** Paints the filled part of a range input and reports its value; returns a setter for moving it from code. */
+/** paints a range input's filled part and reports its value; returns a setter for use from code */
 export function slider(s: Scope, el: HTMLInputElement, fn: (value: number) => void) {
   const paint = () => el.style.setProperty('--p', `${((+el.value - +el.min) / (+el.max - +el.min)) * 100}%`)
   s.on(el, 'input', () => {

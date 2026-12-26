@@ -17,7 +17,6 @@ const GITHUB = 'https://github.com/yih0nk'
 const LEAD = 'halo-scrubber'
 const RESULT = { value: '16.6% → 4.1%', note: 'details missed, before and after training' }
 
-/** The lead on /work: the project's title, line and result beside its working demo. */
 function Lead({ project }: { project: Project }) {
   const ref = useDemo(loadScrub)
   return (

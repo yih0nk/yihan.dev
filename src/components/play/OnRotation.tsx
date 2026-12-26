@@ -3,7 +3,6 @@ import { unstable_cache } from 'next/cache'
 import { getWeeklyArtists } from '@/lib/plays'
 import { isConfigured } from '@/lib/spotify'
 
-/** The sentence shows at most this many names. */
 const TOP_N = 5
 const HOUR = 60 * 60
 

@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-/** A write-up from src/content/work/<slug>.md: "## label | title" sections, {fig:name}, code fences, tables, "^ caption". */
+/** src/content/work/<slug>.md: "## label | title", {fig:name}, code fences, tables, "^ caption" */
 export type WriteupBlock =
   | { kind: "text"; text: string }
   | { kind: "figure"; name: string }

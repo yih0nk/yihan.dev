@@ -3,19 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/**
- * Sections fade up into place as they scroll into view, once each.
- *
- * Mark an element `data-reveal` (and give it `--reveal-delay` to stagger a
- * row); this watches every one on the page and sets `data-revealed` when it
- * first comes into view. The look is CSS (globals.css). Before any of it runs,
- * a blocking script in the layout's <head> puts `js-reveal` on <html>, which is
- * what hides the waiting elements, so a page without JavaScript shows
- * everything and a page with it never flashes content before hiding it. If
- * this never runs at all, a CSS fallback shows everything after a moment.
- *
- * A route change brings new elements, so the watch is re-armed per path.
- */
+/** sets data-revealed on each [data-reveal] element once in view; the CSS is in globals.css */
 export default function ScrollReveal() {
   const pathname = usePathname();
 

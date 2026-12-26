@@ -1,8 +1,4 @@
-/**
- * sessionStorage that never throws. It does when the browser blocks storage
- * (cookies off, some private modes), and an exception in an effect takes the
- * whole page down with it.
- */
+/** sessionStorage that never throws: blocked storage would otherwise take the page down */
 export function stored(key: string): boolean {
   try {
     return sessionStorage.getItem(key) !== null;

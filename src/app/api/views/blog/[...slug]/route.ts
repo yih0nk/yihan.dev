@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { getAllPosts, getWelcomePost } from "@/lib/mdx";
 import { getPostViews, incrementPostViews, visitorOf } from "@/lib/redis";
 
-// Catch-all so a slash in the path reaches this handler rather than a 404 page;
-// only the slugs of real posts are counted. Anything else used to INCR a brand
-// new Redis key, so a loop over made-up slugs could grow the store forever.
+// catch-all so a slash still reaches this; only real slugs count, or made-up ones would fill Redis
 function postSlug(parts: string[]): string | null {
   const slug = parts.join("/");
   const known = new Set([...(getWelcomePost() ? ["welcome"] : []), ...getAllPosts().map((p) => p.slug)]);

@@ -4,20 +4,7 @@ import { CURRENT_ROLE, LATEST_ROLE, SEEKING, STRENGTHS, STUDYING } from "@/lib/r
 import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
 import { writeupText } from "@/lib/writeups";
 
-/**
- * Body of the /llms.txt document. Everything factual is DERIVED — projects from
- * projects.ts and their write-ups in src/content/work, roles and skills from
- * experience.ts, URLs from site.ts.
- *
- * The experience section used to be a hand-written copy and had drifted: the
- * chess club role was dated sixteen months wrong against /experience, two
- * descriptions were stale, and the hobby headings were still the deleted
- * /hobbies names. Nothing reads this file by hand, so nothing catches that.
- *
- * Two parts cannot be derived and are copied word for word instead: the about
- * (from AboutComposed.tsx) and the Play sections (from app/play/page.tsx).
- * Change one of those pages, change it here too.
- */
+/** derived, except the about and Play sections: copies of AboutComposed.tsx and play/page.tsx */
 export function generateAgentDoc(): string {
   const roleSection = ROLES.map(
     (r) => `- ${r.org} — ${r.title} (${formatSpan(r)}, ${r.location})\n  ${r.line}`,

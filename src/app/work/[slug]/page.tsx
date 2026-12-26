@@ -12,8 +12,6 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getWriteup } from "@/lib/writeups";
 import "@/styles/pages.css";
 
-/** A project: a dark band with a small working demo, then facts and contents beside the write-up. */
-
 // small pictures for the "next" row where the cover would not read at 160px
 const THUMBS: Record<string, string> = { "halo-scrubber": "/images/projects/halo-thumb.jpg" };
 
@@ -25,12 +23,7 @@ const NOTES: Record<string, string> = {
 
 const pageLine = (project: Project) => project.pageLine ?? project.line;
 
-/**
- * The project as structured data: source code where there is a public repo,
- * a creative work where there is not, either way tied (by @id, not restated)
- * to the one Person the homepage defines, so a search engine can tie each
- * project back to him.
- */
+// points at the homepage's Person by "@id" instead of restating it
 function projectLd(project: Project) {
   const repo = project.links?.find((l) => l.href.startsWith("https://github.com/"))?.href;
   const url = `${SITE_URL}/work/${project.slug}`;
@@ -45,8 +38,7 @@ function projectLd(project: Project) {
     ...(project.image ? { image: `${SITE_URL}${project.image}` } : {}),
     keywords: project.tags.join(", "),
     sameAs: project.links?.map((l) => l.href) ?? [],
-    // a repo under someone else's account (a club's, a lab's) is one he
-    // contributed to, not one he can claim to have authored
+    // a repo under another account (a club's, a lab's) is a contribution, not authorship
     [!repo || repo.startsWith("https://github.com/yih0nk/") ? "author" : "contributor"]: {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
@@ -55,7 +47,7 @@ function projectLd(project: Project) {
   };
 }
 
-/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+/** only the slugs from generateStaticParams exist; anything else is a 404, not a fresh render */
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
@@ -71,18 +63,7 @@ export async function generateMetadata({
   const project = getProject(slug);
   if (!project) return {};
 
-  /**
-   * NO `openGraph` BLOCK HERE, AND THAT IS THE POINT.
-   *
-   * The share card is the sibling opengraph-image.tsx, which Next wires in by
-   * file convention. Setting an openGraph object here, even just to say
-   * `type: "article"`, replaces the inherited one wholesale and can take the
-   * card's og:image with it — measured once: a project page rendered with no
-   * og:image at all, and no warning anywhere.
-   *
-   * So the title, the description and the canonical are declared, and the
-   * card comes from the file.
-   */
+  // no openGraph block: it replaces the inherited one and drops og:image from opengraph-image.tsx
   return {
     title: project.title,
     description: project.tagline,

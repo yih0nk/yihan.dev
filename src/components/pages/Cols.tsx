@@ -10,7 +10,6 @@ export interface PageSection {
   body: ReactNode
 }
 
-/** A fact for the left rail: a small label over its value. */
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -20,7 +19,6 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-/** Facts and a contents list on the left, the writing on the right. */
 export default function Cols({ rail, sections, end }: { rail: ReactNode; sections: PageSection[]; end?: ReactNode }) {
   const entries = sections.flatMap((s) => (s.id ? { id: s.id, label: s.label } : []))
   return (

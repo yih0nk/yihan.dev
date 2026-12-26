@@ -4,21 +4,12 @@ import { useEffect, useState } from 'react'
 
 import { COLORS, FONTS, THEME_ATTR, THEME_KEY, type Theme } from '@/styles/tokens'
 
-/**
- * Two states, not three. A light/dark/system cycle needs a text label, because
- * "system" has no icon that means anything. "Follow my system" is still the
- * default for anyone who never touches this: no stored choice IS that state.
- *
- * It renders a fixed-size placeholder until mounted. localStorage is unreadable
- * during SSR, so the first render cannot know the theme, and guessing would
- * either mismatch on hydration or show the wrong icon for a frame.
- */
+/** a placeholder until mounted: the theme is unknown during SSR and a guess would mismatch */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null)
 
   useEffect(() => {
-    // Read back what the document is rather than re-deriving it, so this and
-    // the inline script in layout.tsx cannot disagree.
+    // read the attribute the inline script in layout.tsx set, so the two cannot disagree
     const attr = document.documentElement.getAttribute(THEME_ATTR)
     if (attr === 'light' || attr === 'dark') {
       setTheme(attr)
@@ -27,8 +18,7 @@ export default function ThemeToggle() {
     setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   }, [])
 
-  /* Follow the system until the reader chooses. Without this, an OS flip at
-     sunset repaints the page — light-dark() is live — and only the icon lies. */
+  // with no stored choice the page follows the OS live, so the icon has to follow it too
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = (e: MediaQueryListEvent) => {
@@ -67,8 +57,6 @@ export default function ThemeToggle() {
       className="block cursor-pointer transition-opacity duration-200 hover:opacity-60"
       style={{ fontFamily: FONTS.mono, color: COLORS.muted }}
     >
-      {/* Drawn, not lettered: the bar's other items are words, and a sixth word
-          would read as a nav link. `currentColor` so it inherits hover + theme. */}
       <svg
         width="20"
         height="20"
@@ -95,8 +83,7 @@ export default function ThemeToggle() {
             ))}
           </>
         ) : (
-          // One path, not a circle with another punched out: a punch-out needs
-          // a mask, and a mask needs the hardcoded page colour this removes.
+          // one path, not a circle with a punch-out: a mask would need a hardcoded page colour
           <path d="M16 12.3A6.8 6.8 0 0 1 7.7 4a6.9 6.9 0 1 0 8.3 8.3Z" />
         )}
       </svg>

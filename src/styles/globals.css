@@ -1,26 +1,7 @@
-/* All three faces are self-hosted through next/font — see src/app/fonts.ts,
-   which serves them from this domain. There is no third-party font origin on
-   the critical path any more. */
-
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/**
- * The design tokens, as Tailwind v4 theme variables. Kept in step with
- * src/styles/tokens.ts — that module is what components import, this block is
- * what makes the same values reachable from a class name (`--color-ink` yields
- * `text-ink`, `bg-ink`, and so on).
- *
- * Naming is by ROLE, never appearance, which is what made dark mode a change to
- * this block rather than to every component.
- *
- * Both themes live in ONE declaration per token via `light-dark()`. The obvious
- * alternative — overrides under `:root[data-theme=dark]` — needs the dark
- * palette written twice, since a `@media (prefers-color-scheme)` query cannot
- * be folded into a selector list. `light-dark()` resolves against the used
- * `color-scheme`, so the whole switch is the three rules below, and a reader
- * with no stored choice and no JavaScript still gets their system theme.
- */
+/* keep in step with src/styles/tokens.ts; light-dark() resolves against the used color-scheme */
 @theme {
   --color-bg: light-dark(#ffffff, #111315);
   --color-surface: light-dark(#f4f5f7, #191b1e);
@@ -51,11 +32,7 @@
 }
 
 @layer base {
-  /**
-   * The entire theme switch. `light dark` is the unset state: it follows the
-   * system and makes native UI (form controls, scrollbar) match. The attribute
-   * arrives from the inline script in layout.tsx, before first paint.
-   */
+  /* "light dark" follows the system; data-theme is set by the inline script in layout.tsx */
   :root {
     color-scheme: light dark;
   }
@@ -69,19 +46,12 @@
   :root {
     --font-sans: var(--font-body);
 
-    /* The nav is fixed and does NOT offset the document — see layout.tsx. Every
-       page that wants to start below it clears this height itself, so a
-       full-bleed page (the homepage's reel) can run underneath instead of
-       having 64px of dead space forced on it. One variable, so changing the
-       bar's height moves every page with it. */
+    /* the nav is fixed and does not offset the document: each page clears this height itself */
     --nav-h: 4rem;
   }
 
   html {
     font-family: var(--font-body);
-    /* The page ground is the token page colour, so overscroll and short pages
-       show the same colour as the content above them. That mattered more when
-       the two differed; it still holds the invariant if `bg` moves again. */
     background-color: var(--color-bg);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
@@ -98,15 +68,12 @@
     color: var(--color-bg);
   }
 
-  /* Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
   }
   ::-webkit-scrollbar-track {
     background: var(--color-bg);
   }
-  /* Was rgba(20,22,26,0.18), a light-only value that left the thumb near-black
-     on a dark page. Same 18%, mixed out of `ink`, so it inverts. */
   ::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--color-ink) 18%, transparent);
   }
@@ -115,10 +82,7 @@
   }
 }
 
-/* Page changes (RouteTransitions.tsx): the page you leave fades out quickly,
-   the one you arrive at fades up a few pixels into place. The nav has its own
-   name, so it is left out of the cross-fade and simply stays put. Nothing moves
-   for a reader who asked for less motion. */
+/* route changes (RouteTransitions.tsx): the nav is named so it stays out of the cross-fade */
 body > header {
   view-transition-name: site-nav;
 }
@@ -139,11 +103,7 @@ body > header {
     transform: translateY(10px);
   }
 }
-/* Scroll reveals (ScrollReveal.tsx): an element marked data-reveal waits a
-   little low and transparent, and eases up into place when it comes into view.
-   Only once js-reveal is on <html> (a blocking script in the layout sets it),
-   so nothing is ever hidden from a page without JavaScript; and if the
-   observer never arrives, the fallback animation shows everything anyway. */
+/* scroll reveals: hidden only under html.js-reveal; the 2.5s fallback covers a missing observer */
 html.js-reveal [data-reveal]:not([data-revealed]) {
   opacity: 0;
   transform: translateY(18px);
@@ -178,7 +138,7 @@ html.js-reveal [data-reveal]:not([data-revealed]) {
   }
 }
 
-/* Every link in text is drawn one way, in the page's accent: blue on the home and list pages, a page's own colour on that page. */
+/* one link style: blue on home and list pages, the page's own colour (--ac) on that page */
 .lk,
 .pg .tx :is(p, li) a,
 .pg .rail .ln,
@@ -201,32 +161,12 @@ html.js-reveal [data-reveal]:not([data-revealed]) {
 }
 
 @layer utilities {
-  /* sketch-hover, hover-wobble, btn-grain, content-width and font-mono-display
-     were deleted: all from the old hand-drawn look, none with a consumer left,
-     and the last things referencing the legacy light-only `--color-*` names. */
   .text-balance {
     text-wrap: balance;
   }
 }
 
-/**
- * Blog prose, on the token palette.
- *
- * @tailwindcss/typography sets sixteen of its own variables on `.prose`, all
- * fixed greys with no theme behind them — headings, bold, links, code and
- * quotes are all oklch(20.5%), which is near-black on a near-black page. The
- * post page setting `color` inline only fixed the body text, because that is
- * the one of the sixteen an inherited colour can reach; every heading and every
- * bold word in a post stayed invisible in dark mode.
- *
- * UNLAYERED ON PURPOSE. The plugin's rules sit in a cascade layer, and
- * unlayered CSS beats layered CSS regardless of specificity, so this needs no
- * `!important` and no selector games.
- *
- * `pre` keeps the plugin's own dark block in both themes: a code block reads as
- * a terminal, and inverting it to a light box in light mode is a different
- * decision from making the page legible.
- */
+/* unlayered on purpose: it beats the typography plugin's layered greys without !important */
 .prose {
   --tw-prose-body: var(--color-ink-soft);
   --tw-prose-headings: var(--color-ink);

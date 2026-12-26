@@ -55,7 +55,6 @@ const REWARD: [string, string][] = [
   ["'no_bounce'", ": -0.5 * jnp.square(state['base_lin_vel'][2]),"],
 ]
 
-/** A line chart frame: three labelled gridlines, the line, and labels under the ends. */
 function Chart({ label, height, ticks, points, under }: { label: string; height: number; ticks: [number, string][]; points: [number, number][]; under: ReactNode }) {
   return (
     <div className="box">
