@@ -5,6 +5,7 @@ import CafeDemo from './CafeDemo'
 import CarsDemo from './CarsDemo'
 import DogsDemo from './DogsDemo'
 import LegoDemo from './LegoDemo'
+import RocketDemo from './RocketDemo'
 import ScrubDemo from './ScrubDemo'
 import SkyDemo from './SkyDemo'
 import WrappedDemo from './WrappedDemo'
@@ -20,4 +21,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'claude-code-wrapped': WrappedDemo,
   holobench: LegoDemo,
   'robotaxi-simulation': CarsDemo,
+  'rocket-robot': RocketDemo,
 }

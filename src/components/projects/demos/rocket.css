@@ -1,0 +1,164 @@
+/* the Rocket opening: the robot replaying its training */
+
+.pg.wk-rocket-robot {
+  --st: #16181b;
+}
+.pg.wk-rocket-robot .ttl {
+  width: 600px;
+  bottom: 204px;
+}
+.pg.wk-rocket-robot .ttl p {
+  max-width: 440px;
+}
+.pg.wk-rocket-robot .stage h1 {
+  font-size: 88px;
+  white-space: nowrap;
+}
+.pg.wk-rocket-robot .clock {
+  margin-top: 26px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font: 14px var(--font-mono);
+  color: rgba(255,255,255,.75);
+}
+.pg.wk-rocket-robot .clock b {
+  font: 400 60px/1 var(--font-display);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  transition: color .2s;
+}
+.pg.wk-rocket-robot .clock b.dn {
+  color: #ff8d78;
+}
+.pg.wk-rocket-robot .ctl {
+  left: 24px;
+  width: auto;
+  bottom: 30px;
+  font-size: 14px;
+}
+.pg.wk-rocket-robot .ctl b {
+  font-weight: 500;
+  color: #fff;
+}
+.pg.wk-rocket-robot .ctl i.wide {
+  font-style: normal;
+}
+.pg.wk-rocket-robot #curve {
+  position: relative;
+  height: 88px;
+  margin: 14px 0 10px;
+  border-bottom: 1px solid rgba(255,255,255,.3);
+}
+.pg.wk-rocket-robot #curve svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pg.wk-rocket-robot #curve .ar {
+  fill: rgba(255,255,255,.07);
+}
+.pg.wk-rocket-robot #curve .ar~.ar {
+  fill: var(--ac);
+  opacity: .26;
+}
+.pg.wk-rocket-robot #curve .ln {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.pg.wk-rocket-robot #marks i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 5px;
+  background: #fff;
+  opacity: .55;
+}
+.pg.wk-rocket-robot #dot {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.18);
+  transition: left .18s,top .18s;
+  pointer-events: none;
+}
+.pg.wk-rocket-robot #curve input {
+  position: absolute;
+  inset: -10px -9px 0;
+  width: calc(100% + 18px);
+  height: 98px;
+  opacity: 0;
+  margin: 0;
+}
+.pg.wk-rocket-robot #curve:has(input:focus-visible) #dot {
+  outline: 2px solid var(--ac);
+  outline-offset: 8px;
+}
+.pg.wk-rocket-robot #cs {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pg.wk-rocket-robot #cs.held {
+  cursor: grabbing;
+}
+@media (max-width: 767px) {
+  .pg.wk-rocket-robot .clock {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pg.wk-rocket-robot .wide {
+    display: none;
+  }
+  .pg.wk-rocket-robot .stage.full,
+  .pg.wk-rocket-robot .stage.full > .wrap {
+    height: 790px;
+  }
+  .pg.wk-rocket-robot .stage h1 {
+    font-size: 56px;
+  }
+  .pg.wk-rocket-robot .ttl {
+    width: auto;
+    bottom: auto;
+  }
+  .pg.wk-rocket-robot .clock {
+    margin-top: 16px;
+  }
+  .pg.wk-rocket-robot .clock b {
+    font-size: 44px;
+  }
+  .pg.wk-rocket-robot .ctl {
+    left: auto;
+    bottom: 0;
+  }
+  .pg.wk-rocket-robot .ctl .row {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .pg.wk-rocket-robot #curve {
+    height: 70px;
+  }
+  .pg.wk-rocket-robot #curve input {
+    height: 80px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .pg.wk-rocket-robot .stage.full .ctl {
+    width: auto;
+  }
+  .pg.wk-rocket-robot .stage.full .ttl {
+    width: 400px;
+  }
+  .pg.wk-rocket-robot .stage.full h1 {
+    font-size: 60px;
+  }
+}
