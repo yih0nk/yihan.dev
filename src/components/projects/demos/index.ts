@@ -5,6 +5,7 @@ import CafeDemo from './CafeDemo'
 import DogsDemo from './DogsDemo'
 import ScrubDemo from './ScrubDemo'
 import SkyDemo from './SkyDemo'
+import WrappedDemo from './WrappedDemo'
 import type { DemoProps } from './stage'
 
 /** The interactive opening of each project page, by project slug. */
@@ -14,4 +15,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   universe: SkyDemo,
   rewardsmith: DogsDemo,
   trove: CafeDemo,
+  'claude-code-wrapped': WrappedDemo,
 }

@@ -1,0 +1,93 @@
+/* the Claude Code Wrapped opening: a terminal that runs it */
+
+.pg.wk-claude-code-wrapped {
+  --st: #351b12;
+  --ac: light-dark(#8d4226, #f8a78a);
+}
+.pg.wk-claude-code-wrapped #term {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #1c1a18;
+  border-radius: 12px;
+  overflow: hidden;
+  font: 17px/1.7 var(--font-mono);
+  color: #eee6dc;
+  box-shadow: 0 26px 50px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.13);
+}
+.pg.wk-claude-code-wrapped #term p {
+  padding: 0 24px;
+}
+.pg.wk-claude-code-wrapped .tbar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  font-size: 12px;
+  color: #b5aca0;
+  margin-bottom: 16px;
+}
+.pg.wk-claude-code-wrapped .tbar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 9px;
+  background: #5a534b;
+}
+.pg.wk-claude-code-wrapped .tbar span {
+  margin: 0 auto;
+  transform: translateX(-25px);
+}
+.pg.wk-claude-code-wrapped .cur {
+  display: inline-block;
+  width: 10px;
+  height: 20px;
+  background: #eee6dc;
+  vertical-align: -4px;
+  margin-left: 3px;
+  animation: wrapped-bl 1s steps(2) infinite;
+}
+@keyframes wrapped-bl {
+  50% {
+    opacity: 0;
+  }
+}
+.pg.wk-claude-code-wrapped #out {
+  color: #b5aca0;
+  min-height: 29px;
+}
+.pg.wk-claude-code-wrapped #go {
+  margin: 14px 24px;
+}
+.pg.wk-claude-code-wrapped #term iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #1c1a18;
+}
+.pg.wk-claude-code-wrapped .stage h1 {
+  font-size: 96px;
+}
+.pg.wk-claude-code-wrapped .ttl p {
+  color: rgba(255,255,255,.86);
+}
+@media (max-width: 1099px) {
+  .pg.wk-claude-code-wrapped #term {
+    flex: none;
+    aspect-ratio: 16/10;
+  }
+}
+@media (max-width: 767px) {
+  .pg.wk-claude-code-wrapped .stage h1 {
+    font-size: 50px;
+  }
+  .pg.wk-claude-code-wrapped #term {
+    font-size: 14px;
+    aspect-ratio: 1;
+  }
+  .pg.wk-claude-code-wrapped .tbar {
+    margin-bottom: 6px;
+  }
+}
