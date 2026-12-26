@@ -39,6 +39,7 @@ export interface LatestPost {
   href: string
   category: string
   date: string
+  updated: string
   excerpt: string
 }
 
@@ -121,7 +122,7 @@ export function parsePost(raw: unknown): LatestPost | null {
   if (typeof raw !== 'object' || raw === null) return null
   const candidate = (raw as { post?: unknown }).post
   if (typeof candidate !== 'object' || candidate === null) return null
-  const { title, href, category, date, excerpt } = candidate as Record<string, unknown>
+  const { title, href, category, date, updated, excerpt } = candidate as Record<string, unknown>
   if (typeof title !== 'string' || !title.trim()) return null
   if (typeof href !== 'string' || !href.trim()) return null
   return {
@@ -129,6 +130,7 @@ export function parsePost(raw: unknown): LatestPost | null {
     href: href.trim(),
     category: typeof category === 'string' ? category.trim() : '',
     date: typeof date === 'string' ? date : '',
+    updated: typeof updated === 'string' ? updated : '',
     excerpt: typeof excerpt === 'string' ? excerpt.trim() : '',
   }
 }

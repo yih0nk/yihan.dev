@@ -361,7 +361,7 @@ export default function AboutComposed({
                   newest song */}
               <div aria-hidden={!post} style={{ opacity: post ? 1 : 0, transition: fade }}>
                 <span className={LABEL} style={{ fontFamily: MONO, color: MUTED }}>
-                  last wrote
+                  {post?.updated ? 'updated' : 'last wrote'}
                 </span>
                 <div className="mt-3 min-h-[3.5rem]">
                   {post ? (
@@ -380,7 +380,7 @@ export default function AboutComposed({
                   ) : null}
                 </div>
                 <span className="mt-2 block text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: MUTED }}>
-                  {post ? [post.date ? shortDate(post.date) : '', post.category].filter(Boolean).join(' · ') : ''}
+                  {post ? [shortDate(post.updated || post.date), post.category].filter(Boolean).join(' · ') : ''}
                 </span>
               </div>
             </div>
