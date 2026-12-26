@@ -8,16 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work" },
 };
 
-/**
- * This page was eight identical bordered tiles in a two-column grid — every
- * card measured 514x488, every title set at 20px in the mono face, and all of
- * the hierarchy came from the boxes rather than from size or space. The index
- * that replaced it is the same eight projects with the ornament removed.
- *
- * `ProjectsIndex` is a client component, so the metadata above has to be
- * exported from here; this file stays a server component and does nothing but
- * hold it.
- */
+/** ProjectsIndex is a client component, so the metadata is exported from this server file. */
 export default function ProjectsPage() {
   return (
     <ProjectsIndex />

@@ -1,22 +1,57 @@
 'use client'
 
+import Link from 'next/link'
+
 import Swimmer from '@/components/decor/Swimmer'
 import { SHARK } from '@/components/decor/art/shark'
-import { LEAD_COUNT, projects } from '@/lib/projects'
+import { getProject, projects, type Project } from '@/lib/projects'
 import { COLORS, FONTS, LAYOUT } from '@/styles/tokens'
 
-import { ProjectLead, ProjectRow } from './cards'
+import { ProjectRow } from './cards'
+import { loadScrub, ScrubDoc } from './demos/ScrubDemo'
+import { useDemo } from './demos/stage'
 
 const GITHUB = 'https://github.com/yih0nk'
 
+// the lead is Halo Scrubber's own demo, so it is named here and not taken from the list's order
+const LEAD = 'halo-scrubber'
+const RESULT = { value: '16.6% → 4.1%', note: 'details missed, before and after training' }
+
+/** The lead on /work: the project's title, line and result beside its working demo. */
+function Lead({ project }: { project: Project }) {
+  const ref = useDemo(loadScrub)
+  return (
+    <section
+      ref={ref}
+      className="work-lead hidden min-h-[310px] grid-cols-[minmax(0,1fr)_57%] overflow-hidden rounded-xl text-white md:grid"
+      style={{ backgroundColor: project.color, boxShadow: `0 0 0 1px ${COLORS.hairline}` }}
+    >
+      <Link href={`/work/${project.slug}`} className="group flex flex-col justify-end pb-[30px] pl-8 pr-7 pt-8">
+        <h2 className="text-[50px] leading-[0.95] decoration-[1.5px] underline-offset-[7px] group-hover:underline" style={{ fontFamily: FONTS.display }}>
+          {project.title}
+        </h2>
+        <p className="mt-3 text-[16px] leading-normal text-white/75" style={{ fontFamily: FONTS.body }}>
+          {project.line}
+        </p>
+        <p className="mt-[22px] text-[25px] leading-none" style={{ fontFamily: FONTS.display }}>
+          {RESULT.value}
+        </p>
+        <p className="mt-[7px] text-[12px] leading-[1.4] text-white/60" style={{ fontFamily: FONTS.mono }}>
+          {RESULT.note}
+        </p>
+      </Link>
+      <div className="flex min-w-0 items-center py-[26px] pr-[26px]">
+        <ScrubDoc />
+      </div>
+    </section>
+  )
+}
+
 export default function ProjectsIndex() {
+  const lead = getProject(LEAD)
   return (
     <div className="relative w-full overflow-x-clip">
-      {/* ascii marks in the corners' whitespace — behind the content, never over
-          the cards (header and shelf sit above on z-[1]) */}
-      {/* two ascii hammerheads swimming the side margins. Each lane is exactly
-          the margin beside the 1100px column, and only shown once that margin
-          is wide enough to hold a shark, so they never cross the cards. */}
+      {/* each lane is the margin beside the 1100px column, shown only once it can hold a shark */}
       <Swimmer
         art={SHARK}
         speed={46}
@@ -42,26 +77,18 @@ export default function ProjectsIndex() {
         </p>
       </header>
 
-      {/* three across, then small rows; on a phone, one list of equal rows */}
-      <section className={`${LAYOUT.container} relative z-[1] mt-8 md:mt-14`}>
-        <div className="md:grid md:grid-cols-3 md:gap-6">
-          {projects.slice(0, LEAD_COUNT).map((project) => (
-            <ProjectLead key={project.slug} project={project} showResult className="border-t py-[15px] md:border-t-0 md:py-0" />
-          ))}
-        </div>
-        <div className="md:mt-[52px] md:grid md:grid-cols-2 md:gap-x-12 md:border-t md:pt-3" style={{ borderColor: COLORS.hairline }}>
-          {projects.slice(LEAD_COUNT).map((project) => (
-            <ProjectRow
-              key={project.slug}
-              project={project}
-              className="border-t py-[15px] md:grid-cols-[112px_minmax(0,1fr)] md:gap-x-5 md:py-[18px] md:[&:nth-child(-n+2)]:border-t-0"
-            />
+      {/* one lead, then the rest as small rows; on a phone the lead is a row like the others */}
+      <section className={`${LAYOUT.container} relative z-[1] mt-6 md:mt-11`}>
+        {lead && <Lead project={lead} />}
+        <div className="md:mt-[38px] md:grid md:grid-cols-2 md:gap-x-14 md:gap-y-1">
+          {projects.map((project) => (
+            <ProjectRow key={project.slug} project={project} className={`py-[14px] ${project.slug === LEAD ? 'md:hidden' : ''}`} />
           ))}
         </div>
       </section>
 
-      <section className={`${LAYOUT.container} relative z-[1] pb-24 pt-16 md:pb-32 md:pt-24`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 border-t pt-8" style={{ borderColor: COLORS.hairline }}>
+      <section className={`${LAYOUT.container} relative z-[1] pb-24 pt-[54px] md:pb-32 md:pt-[84px]`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <p className="text-base leading-relaxed" style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
             Smaller experiments and the things that never made it this far are all on GitHub.
           </p>

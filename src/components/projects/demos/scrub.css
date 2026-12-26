@@ -1,6 +1,7 @@
 /* the Halo Scrubber opening: an email you scrub by dragging a line down it */
 
-.pg.wk-halo-scrubber #doc {
+.pg.wk-halo-scrubber #doc,
+.work-lead #doc {
   position: relative;
   background: #fbfbfd;
   color: #17181b;
@@ -10,7 +11,8 @@
   user-select: none;
   cursor: ns-resize;
 }
-.pg.wk-halo-scrubber .bar {
+.pg.wk-halo-scrubber .bar,
+.work-lead .bar {
   height: 36px;
   background: #ececef;
   border-radius: 10px 10px 0 0;
@@ -21,16 +23,19 @@
   font: 12px var(--font-body);
   color: #6b6d73;
 }
-.pg.wk-halo-scrubber .bar i {
+.pg.wk-halo-scrubber .bar i,
+.work-lead .bar i {
   width: 10px;
   height: 10px;
   border-radius: 9px;
 }
-.pg.wk-halo-scrubber .bar span {
+.pg.wk-halo-scrubber .bar span,
+.work-lead .bar span {
   margin: 0 auto;
   transform: translateX(-25px);
 }
-.pg.wk-halo-scrubber #doc pre {
+.pg.wk-halo-scrubber #doc pre,
+.work-lead #doc pre {
   font: inherit;
   padding: clamp(16px,3.2svh,34px) 40px 26px;
   white-space: pre-wrap;
@@ -38,20 +43,23 @@
 .pg.wk-halo-scrubber .stage h1 {
   font-size: 104px;
 }
-.pg.wk-halo-scrubber .r {
+.pg.wk-halo-scrubber .r,
+.work-lead .r {
   background: #ffdcd8;
   color: #a3150a;
   box-shadow: 0 2px 0 #e8574b;
   padding: 1px 2px;
 }
-.pg.wk-halo-scrubber .g {
+.pg.wk-halo-scrubber .g,
+.work-lead .g {
   background: #d5f5e0;
   color: #0f6b34;
   box-shadow: 0 2px 0 #28b765;
   padding: 1px 2px;
   animation: scrub-pop .25s;
 }
-.pg.wk-halo-scrubber .k {
+.pg.wk-halo-scrubber .k,
+.work-lead .k {
   box-shadow: 0 2px 0 #2d8fd5;
   animation: scrub-pop .25s;
 }
@@ -60,7 +68,8 @@
     opacity: .2;
   }
 }
-.pg.wk-halo-scrubber .scan {
+.pg.wk-halo-scrubber .scan,
+.work-lead .scan {
   position: absolute;
   left: -14px;
   right: -14px;
@@ -69,7 +78,8 @@
   cursor: ns-resize;
   touch-action: none;
 }
-.pg.wk-halo-scrubber .scan:before {
+.pg.wk-halo-scrubber .scan:before,
+.work-lead .scan:before {
   content: "";
   position: absolute;
   left: 0;
@@ -79,7 +89,8 @@
   background: #3fd07a;
   box-shadow: 0 0 26px 4px rgba(63,208,122,.55);
 }
-.pg.wk-halo-scrubber .scan:after {
+.pg.wk-halo-scrubber .scan:after,
+.work-lead .scan:after {
   content: "drag";
   position: absolute;
   right: -6px;
@@ -90,9 +101,49 @@
   padding: 0 11px;
   border-radius: 14px;
 }
+
+/* the same email as the lead on /work, smaller */
+.work-lead #doc {
+  flex: none;
+  width: 100%;
+  border-radius: 8px;
+  font: 15px/1.95 var(--font-mono);
+}
+.work-lead .bar {
+  height: 26px;
+  border-radius: 8px 8px 0 0;
+  gap: 6px;
+  padding: 0 11px;
+  font-size: 10px;
+}
+.work-lead .bar i {
+  width: 8px;
+  height: 8px;
+}
+.work-lead .bar span {
+  transform: translateX(-19px);
+}
+.work-lead #doc pre {
+  padding: 13px 22px 15px;
+}
+.work-lead .scan {
+  left: -12px;
+  right: -12px;
+}
+.work-lead .scan:after {
+  top: 3px;
+  font: 11px/24px var(--font-mono);
+  padding: 0 10px;
+}
 @media (max-width: 1099px) {
   .pg.wk-halo-scrubber #doc {
     flex: none;
+  }
+  .work-lead #doc {
+    font-size: 13px;
+  }
+  .work-lead #doc pre {
+    padding: 12px 16px 14px;
   }
 }
 @media (max-width: 767px) {

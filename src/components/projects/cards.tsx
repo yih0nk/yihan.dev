@@ -8,13 +8,6 @@ import { useReducedMotion } from '@/components/home/live'
 import type { Project } from '@/lib/projects'
 import { COLORS, FONTS, MOTION } from '@/styles/tokens'
 
-/** What came out of it, under the leads on /work. */
-const RESULTS: Record<string, { value: string; note: string }> = {
-  'halo-scrubber': { value: '16.6% → 4.1%', note: 'details missed, before and after training' },
-  'fast-mafft': { value: '42 minutes → 72 seconds', note: 'the largest RNA set, on 32 cores' },
-  universe: { value: '50 planetary systems', note: 'randomly generated, so nothing to look up' },
-}
-
 const ROW = 'group grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-[18px]'
 const TITLE = 'text-[23px] leading-none underline-offset-[5px] decoration-1 group-hover:underline'
 const LINE = 'mt-[6px] text-[14px] leading-[1.45]'
@@ -51,18 +44,18 @@ function Cover({ src, sizes }: { src?: string; sizes: string }) {
 
 const frame = { borderColor: COLORS.hairline, backgroundColor: COLORS.surface }
 
-/** A small picture with the title and line beside it. */
+/** A row on /work: a still of the project's opening with the title and line beside it. */
 export function ProjectRow({ project, className = '' }: { project: Project; className?: string }) {
   return (
-    <Link href={`/work/${project.slug}`} className={`${ROW} ${className}`} style={{ borderColor: COLORS.hairline }}>
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[7px] border" style={frame}>
-        <Cover src={project.image} sizes="112px" />
+    <Link href={`/work/${project.slug}`} className={`${ROW} ${className}`}>
+      <span className="relative block aspect-[3/2] overflow-hidden rounded-[6px]" style={{ backgroundColor: project.color }}>
+        <Image src={project.still} alt="" fill sizes="104px" className="object-cover" />
       </span>
       <span className="block">
         <h3 className={TITLE} style={{ fontFamily: FONTS.display, color: COLORS.ink }}>
           {project.title}
         </h3>
-        <p className={`${LINE} md:text-[15px]`} style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
+        <p className={LINE} style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
           {project.line}
         </p>
       </span>
@@ -70,9 +63,8 @@ export function ProjectRow({ project, className = '' }: { project: Project; clas
   )
 }
 
-/** A lead: the picture, then the title and the line, and on /work the result. */
-export function ProjectLead({ project, showResult = false, className = '' }: { project: Project; showResult?: boolean; className?: string }) {
-  const result = showResult ? RESULTS[project.slug] : undefined
+/** A lead on the homepage: the picture, then the title and the line. */
+export function ProjectLead({ project, className = '' }: { project: Project; className?: string }) {
   return (
     <Link href={`/work/${project.slug}`} className={`${ROW} md:flex md:flex-col md:items-stretch ${className}`} style={{ borderColor: COLORS.hairline }}>
       <Tilt>
@@ -80,23 +72,13 @@ export function ProjectLead({ project, showResult = false, className = '' }: { p
           <Cover src={project.image} sizes={LEAD_SIZES} />
         </div>
       </Tilt>
-      <div className="md:mt-[18px] md:flex md:flex-1 md:flex-col">
+      <div className="md:mt-[18px]">
         <h3 className={`${TITLE} md:text-[32px]`} style={{ fontFamily: FONTS.display, color: COLORS.ink }}>
           {project.title}
         </h3>
         <p className={`${LINE} text-[var(--color-muted)] md:mt-[10px] md:text-[16px] md:leading-[1.55] md:text-[var(--color-ink-soft)]`} style={{ fontFamily: FONTS.body }}>
           {project.line}
         </p>
-        {result ? (
-          <div className="hidden pt-5 md:mt-auto md:block">
-            <p className="text-[21px] leading-[1.1] lg:text-[26px]" style={{ fontFamily: FONTS.display, color: COLORS.ink }}>
-              {result.value}
-            </p>
-            <p className="mt-[7px] text-[12px] leading-[1.4]" style={{ fontFamily: FONTS.mono, color: COLORS.muted }}>
-              {result.note}
-            </p>
-          </div>
-        ) : null}
       </div>
     </Link>
   )

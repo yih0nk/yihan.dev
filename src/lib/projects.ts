@@ -324,7 +324,7 @@ const shelvedProjects: Omit<Project, "color" | "still">[] = [
 ];
 void shelvedProjects;
 
-/** How many of the first projects lead: larger on /work, and the homepage's three. */
+/** How many of the first projects the homepage shows. */
 export const LEAD_COUNT = 3;
 
 export function getProject(slug: string): Project | undefined {
