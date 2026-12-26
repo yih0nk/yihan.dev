@@ -1,6 +1,6 @@
 import { generateAgentDoc } from "@/lib/agentContent";
 import { CATEGORIES, type PostCategory } from "@/lib/blogMeta";
-import { getPostsByCategory, sortDate } from "@/lib/mdx";
+import { getPostsByCategory, getWelcomePost, sortDate } from "@/lib/mdx";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -52,13 +52,16 @@ function postLines(): string {
   // redirect, which is a worse answer than the real one, and the kind of rot
   // that goes unnoticed because nobody reads this file by hand. The category is
   // still named after the colon, which was always the useful part of it.
-  const rows = ORDERED.flatMap((category) =>
-    getPostsByCategory(category).map((post) => ({
-      day: isoDay(sortDate(post)),
-      mark: post.updated ? "updated " : "",
-      line: `- [${post.title}](${BASE}/writing/${post.slug}): ${category}`,
-    })),
-  );
+  // welcome.mdx sits outside the category folders, so it is added by hand, as the sitemap does
+  const welcome = getWelcomePost();
+  const rows = [
+    ...(welcome ? [{ post: welcome, label: "start here" }] : []),
+    ...ORDERED.flatMap((category) => getPostsByCategory(category).map((post) => ({ post, label: category }))),
+  ].map(({ post, label }) => ({
+    day: isoDay(sortDate(post)),
+    mark: post.updated ? "updated " : "",
+    line: `- [${post.title}](${BASE}/writing/${post.slug}): ${label}`,
+  }));
   // Newest first. Sorting the rendered strings would order them by title.
   rows.sort((a, b) => b.day.localeCompare(a.day));
   return rows
