@@ -2,10 +2,12 @@ import { projects } from "@/lib/projects";
 import { EDUCATION, ROLES, SKILLS, formatSpan } from "@/lib/experience";
 import { CURRENT_ROLE, LATEST_ROLE, SEEKING, STRENGTHS, STUDYING } from "@/lib/recruiting";
 import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
+import { writeupText } from "@/lib/writeups";
 
 /**
  * Body of the /llms.txt document. Everything factual is DERIVED — projects from
- * projects.ts, roles and skills from experience.ts, URLs from site.ts.
+ * projects.ts and their write-ups in src/content/work, roles and skills from
+ * experience.ts, URLs from site.ts.
  *
  * The experience section used to be a hand-written copy and had drifted: the
  * chess club role was dated sixteen months wrong against /experience, two
@@ -33,8 +35,10 @@ export function generateAgentDoc(): string {
         "",
         p.tagline,
         "",
-        ...p.description,
+        writeupText(p.slug),
         "",
+        p.made ? `Made: ${p.made.replace(/\n/g, " ")}` : null,
+        p.madeFor ? `For: ${p.madeFor}` : null,
         `Tech: ${p.tags.join(", ")}`,
         links ? `Links:\n${links}` : null,
         `Page: ${SITE_URL}/work/${p.slug}`,
