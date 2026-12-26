@@ -59,6 +59,9 @@ const ON_DARK = {
   "--color-hairline": "rgba(255,255,255,0.14)",
 } as React.CSSProperties;
 
+/** A section's link is current on the section's own page and on every page under it. */
+const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Work" },
@@ -162,7 +165,7 @@ export default function Nav() {
           <ul className="hidden items-center gap-8 md:flex">
             {NAV_LINKS.filter((l) => l.href !== "/").map((link) => (
               <li key={link.href}>
-                <NavLink href={link.href} active={pathname === link.href}>
+                <NavLink href={link.href} active={isCurrent(pathname, link.href)}>
                   {link.label}
                 </NavLink>
               </li>
@@ -227,7 +230,7 @@ export default function Nav() {
                     href={link.href}
                     className={cn(
                       "text-[32px] lowercase transition-opacity duration-200 hover:opacity-70",
-                      pathname === link.href && "underline underline-offset-[6px]",
+                      isCurrent(pathname, link.href) && "underline underline-offset-[6px]",
                     )}
                     style={{ fontFamily: FONTS.display, color: COLORS.bg }}
                   >
