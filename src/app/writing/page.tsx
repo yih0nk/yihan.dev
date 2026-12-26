@@ -23,13 +23,12 @@ function pinned(): PostMeta | null {
 export default function WritingPage() {
   return (
     <div className="pg">
-      <div className="wrap hd wl">
+      <div className="wrap hd wl relative">
+        <PaperPlanes />
         <h1>writing</h1>
         <p>Things I wanted to remember, written down. Mostly late at night.</p>
         <PostList welcome={pinned()} posts={getAllPosts()} counts={getCategoryCounts()} />
       </div>
-
-      <PaperPlanes />
     </div>
   );
 }
