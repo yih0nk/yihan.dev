@@ -1,0 +1,19 @@
+/* the HoloBench opening: a LEGO set you can build step by step */
+
+.pg.wk-holobench {
+  --st: #14191f;
+}
+.pg.wk-holobench #cs {
+  cursor: grab;
+}
+.pg.wk-holobench #cs.held {
+  cursor: grabbing;
+}
+.pg.wk-holobench .stage h1 {
+  font-size: 104px;
+}
+@media (max-width: 767px) {
+  .pg.wk-holobench .stage h1 {
+    font-size: 60px;
+  }
+}

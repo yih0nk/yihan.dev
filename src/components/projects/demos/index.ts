@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import AlignDemo from './AlignDemo'
 import CafeDemo from './CafeDemo'
 import DogsDemo from './DogsDemo'
+import LegoDemo from './LegoDemo'
 import ScrubDemo from './ScrubDemo'
 import SkyDemo from './SkyDemo'
 import WrappedDemo from './WrappedDemo'
@@ -16,4 +17,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   rewardsmith: DogsDemo,
   trove: CafeDemo,
   'claude-code-wrapped': WrappedDemo,
+  holobench: LegoDemo,
 }
