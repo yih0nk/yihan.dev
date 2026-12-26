@@ -109,7 +109,7 @@ export function NameLayer({ mode }: { mode: NameMode }) {
     <div ref={hostRef} aria-hidden className="pointer-events-none absolute inset-0">
       {mode === 'paint' ? (
         // a higher lamp: from over the object, far from the name, a low one throws long shadows
-        <ImpastoCanvas layout={heroLayout} lampHeight={0.3} linen="paint" className="absolute inset-0 h-full w-full" />
+        <ImpastoCanvas layout={heroLayout} lampHeight={0.3} className="absolute inset-0 h-full w-full" />
       ) : (
         <canvas ref={typeRef} className="absolute inset-0 h-full w-full" />
       )}

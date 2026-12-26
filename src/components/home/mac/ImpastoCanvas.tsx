@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { HAND_TRAVEL, pageScrolling, pastTop } from '@/lib/pageScroll'
 import { useThemeColors } from '@/lib/useThemeColors'
@@ -43,8 +43,6 @@ uniform vec2 u_res;
 uniform vec3 u_light;
 uniform vec3 u_ground;
 uniform float u_dark;
-// 1: the whole canvas is primed linen; 0: only the paint is, and bare canvas is the page
-uniform float u_linenAll;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -60,8 +58,8 @@ float weave(vec2 p) {
   float over = step(0.5, fract((floor(p.x * f / 6.2832) + floor(p.y * f / 6.2832)) * 0.5));
   return mix(warp * 0.6 + weft * 0.4, weft * 0.6 + warp * 0.4, over);
 }
-// how much linen is under this texel
-float linen(vec2 p) { return u_linenAll > 0.5 ? 1.0 : texture2D(u_color, p / u_res).a; }
+// linen is under the paint only: bare canvas is the page
+float linen(vec2 p) { return texture2D(u_color, p / u_res).a; }
 float paintH(vec2 px) { return texture2D(u_height, px / u_res).r; }
 // the weave only shows where paint is thin: thick paint buries it
 float H(vec2 px) { float ph = paintH(px); return ph * 14.0 + weave(px) * 0.22 * linen(px) * (1.0 - smoothstep(0.0, 0.25, ph)); }
@@ -124,21 +122,14 @@ function mulberry(a: number) {
 
 export default function ImpastoCanvas({
   layout,
-  paintable = false,
   lampHeight = 0.16,
-  linen = 'full',
   className,
-  style,
 }: {
   /** Where the name goes, in css px of the canvas, recomputed on every resize. */
   layout: (W: number, H: number) => NameLayout
-  paintable?: boolean
   /** lamp height as a fraction of the canvas's long side; lower rakes harder */
   lampHeight?: number
-  /** 'full': the whole canvas is primed linen. 'paint': linen under the paint only. */
-  linen?: 'full' | 'paint'
   className?: string
-  style?: CSSProperties
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stillRef = useRef<ReturnType<typeof makeStill> | null>(null)
@@ -147,10 +138,8 @@ export default function ImpastoCanvas({
   const themeRef = useRef(theme)
   const repaintRef = useRef<() => void>(() => {})
   const layoutRef = useRef(layout)
-  const linenRef = useRef(linen)
   themeRef.current = theme
   layoutRef.current = layout
-  linenRef.current = linen
 
   useEffect(() => {
     repaintRef.current()
@@ -166,7 +155,6 @@ export default function ImpastoCanvas({
     gl.useProgram(prog)
     const U = (n: string) => gl.getUniformLocation(prog, n)
     const uRes = U('u_res'), uLight = U('u_light'), uGround = U('u_ground'), uDark = U('u_dark')
-    gl.uniform1f(U('u_linenAll'), linenRef.current === 'full' ? 1 : 0)
     gl.uniform1i(U('u_height'), 0)
     gl.uniform1i(U('u_color'), 1)
     const texH = gl.createTexture()!, texC = gl.createTexture()!
@@ -193,7 +181,6 @@ export default function ImpastoCanvas({
       while (i < lineSplits.length && y > lineSplits[i]) i++
       return i
     }
-    const userStrokes: Stroke[] = []
 
     // ── palettes: blue-black and ultramarine on white gesso, inverted on black
     const palette = () => {
@@ -420,7 +407,6 @@ export default function ImpastoCanvas({
         cx.drawImage(nc, 0, 0)
         hx.drawImage(nh, 0, 0)
       }
-      for (const s of userStrokes) lay(s, cx, hx)
       uploadCanvas(gl, texH, cH)
       uploadCanvas(gl, texC, cC)
       force = true
@@ -436,21 +422,17 @@ export default function ImpastoCanvas({
       force = true
       // at zero size (hidden tab, parent mid-mount) planning would throw; the observer calls back
       if (!face || !W || !Hp) return
-      userStrokes.length = 0
       plan()
       repaint()
       if (live) draw(performance.now())
       else settle()
     }
 
-    // ── the lamp and the brush ───────────────────────────────────────────
+    // ── the lamp ─────────────────────────────────────────────────────────
     let lx = 0, ly = 0, ltx = 0, lty = 0
     let handX = NaN, handY = NaN
     let travel = Infinity // how far the hand has moved since the last scroll
     let gain = 0 // how eagerly the lamp follows: eased up from nothing after a scroll
-    let painting: Stroke | null = null
-    let dirty = false
-    let strokeNo = 0
     const local = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect()
       return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr] as const
@@ -462,41 +444,13 @@ export default function ImpastoCanvas({
       handY = e.clientY
       if (d === 0) return
       travel += d || 0
-      if (!painting && (travel < HAND_TRAVEL || pastTop())) return
+      if (travel < HAND_TRAVEL || pastTop()) return
       const [x, y] = local(e)
       ltx = x
       lty = y
-      if (!painting) return
-      const p = painting.pts
-      const dx = x - p[p.length - 2], dy = y - p[p.length - 1]
-      if (dx * dx + dy * dy < 9 * dpr * dpr) return
-      p.push(x, y)
-      // re-lay just this stroke on top: cheap, and paint over paint is what happens anyway
-      lay({ ...painting, pts: p.slice(-8) }, cC.getContext('2d')!, cH.getContext('2d')!)
-      dirty = true
-    }
-    const onDown = (e: PointerEvent) => {
-      if (!paintable) return
-      const [x, y] = local(e)
-      canvas.setPointerCapture(e.pointerId)
-      strokeNo++
-      const c = [3, 0, 4, 1][strokeNo % 4]
-      painting = { pts: [x, y], w: Math.min(Wc, Hc) * 0.035 * dpr, c, seed: (Math.random() * 1e9) | 0 }
-    }
-    const onUp = () => {
-      if (painting && painting.pts.length > 2) {
-        userStrokes.push(painting)
-        // re-lay it whole so the bristles run the full length and the lump lands at the end
-        lay(painting, cC.getContext('2d')!, cH.getContext('2d')!)
-        dirty = true
-      }
-      painting = null
     }
     // on window: in a composed hero this canvas sits under other layers and never sees the pointer
     window.addEventListener('pointermove', onMove, { passive: true })
-    canvas.addEventListener('pointerdown', onDown)
-    canvas.addEventListener('pointerup', onUp)
-    canvas.addEventListener('pointercancel', onUp)
     const ro = new ResizeObserver(() => resize())
     ro.observe(canvas)
     // off screen, only a new theme or size is drawn, so the picture is right on the way back
@@ -513,7 +467,7 @@ export default function ImpastoCanvas({
       drawn = { x: lx, y: ly, d: isDark(), at: now }
       force = false
       // scissor to the name plus room for its shadows: bare canvas is already the page colour
-      if (!paintable && lampBox) {
+      if (lampBox) {
         const m = 56 * dpr
         gl.enable(gl.SCISSOR_TEST)
         gl.scissor(Math.floor(lampBox.x - m), Math.floor(Hp - (lampBox.y + lampBox.h + m)), Math.ceil(lampBox.w + 2 * m), Math.ceil(lampBox.h + 2 * m))
@@ -547,16 +501,12 @@ export default function ImpastoCanvas({
       const scrolling = pageScrolling(now)
       if (scrolling) travel = 0
       // a scroll never moves the lamp: it rests through it, and after it
-      if ((scrolling || pastTop()) && !painting) {
+      if (scrolling || pastTop()) {
         ltx = lx
         lty = ly
         gain = 0
         if (live || force) settle()
         return
-      }
-      if (dirty) {
-        uploadCanvas(gl, texH, cH)
-        uploadCanvas(gl, texC, cC)
       }
       gain += (9 - gain) * (1 - Math.exp(-dt * 1.5))
       let acc = dt
@@ -567,8 +517,7 @@ export default function ImpastoCanvas({
         ly += (lty - ly) * k
         acc -= h
       }
-      if (dirty || Math.abs(lx - drawn.x) + Math.abs(ly - drawn.y) > 0.25) {
-        dirty = false
+      if (Math.abs(lx - drawn.x) + Math.abs(ly - drawn.y) > 0.25) {
         draw(now)
         if (!live) still.hide()
         live = true
@@ -604,9 +553,6 @@ export default function ImpastoCanvas({
       repaintRef.current = () => {}
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerdown', onDown)
-      canvas.removeEventListener('pointerup', onUp)
-      canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('webglcontextlost', onLost)
       canvas.removeEventListener('webglcontextrestored', onRestored)
       ro.disconnect()
@@ -620,5 +566,5 @@ export default function ImpastoCanvas({
     }
   }, [life])
 
-  return <canvas ref={canvasRef} aria-hidden className={className} style={style} />
+  return <canvas ref={canvasRef} aria-hidden className={className} />
 }
