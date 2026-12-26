@@ -15,6 +15,8 @@ export interface Project {
   tags: string[];
   image?: string;       // path relative to /public, e.g. "/images/projects/trove.jpg"
   color: string;        // the colour of its page's opening band
+  still: string;        // a still of that opening, for the /work rows and the share card
+  wide?: string;        // a wider cut of the still, when the share card needs one
   video?: string;       // silent, shown on the project page in place of the image
   links?: ProjectLink[];
 }
@@ -37,6 +39,8 @@ export const projects: Project[] = [
     tags: ["Python", "Post-Training", "Fine-Tuning", "LoRA", "Qwen3", "Modal", "Evaluation"],
     image: "/images/projects/halo-launch.jpg",
     color: "#000000",
+    still: "/images/projects/stills/halo-scrubber.jpg",
+    wide: "/images/projects/stills/halo-scrubber-wide.jpg",
     video: "/videos/halo-scrubber.mp4",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/halo" },
@@ -70,6 +74,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/fast-mafft.jpg",
     color: "#07090c",
+    still: "/images/projects/stills/fast-mafft.jpg",
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
   },
   {
@@ -96,6 +101,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/universe.jpg",
     color: "#030409",
+    still: "/images/projects/stills/universe.jpg",
   },
   {
     slug: "rewardsmith",
@@ -122,6 +128,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/rewardsmith.jpg",
     color: "#101411",
+    still: "/images/projects/stills/rewardsmith.jpg",
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/rewardsmith" }],
   },
   {
@@ -153,6 +160,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/trove.jpg",
     color: "#1e270d",
+    still: "/images/projects/stills/trove.jpg",
     links: [{ label: "Website", href: "https://usetrove.org" }],
   },
   {
@@ -172,6 +180,8 @@ export const projects: Project[] = [
     tags: ["JavaScript", "Node.js", "npm", "CLI", "Claude Code Plugin"],
     image: "/images/projects/wrapped-cover.jpg",
     color: "#351b12",
+    still: "/images/projects/stills/claude-code-wrapped.jpg",
+    wide: "/images/projects/stills/claude-code-wrapped-wide.jpg",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/claude-code-wrapped" },
       { label: "npm", href: "https://www.npmjs.com/package/wrapped-cc" },
@@ -193,6 +203,7 @@ export const projects: Project[] = [
     tags: ["TypeScript", "Three.js", "MediaPipe", "Computer Vision", "ESP32"],
     image: "/images/projects/holobench.jpg",
     color: "#14191f",
+    still: "/images/projects/stills/holobench.jpg",
     links: [{ label: "GitHub", href: "https://github.com/uscmakers/HoloBench" }],
   },
   {
@@ -219,6 +230,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/robotaxi-simulation.jpg",
     color: "#07090f",
+    still: "/images/projects/stills/robotaxi-simulation.jpg",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/sias-project" },
     ],
@@ -248,6 +260,7 @@ export const projects: Project[] = [
     ],
     image: "/images/projects/rocket.png",
     color: "#16181b",
+    still: "/images/projects/stills/rocket-robot.jpg",
     links: [
       { label: "GitHub", href: "https://github.com/uscmakers/Rocket" },
     ],
@@ -258,7 +271,7 @@ export const projects: Project[] = [
  * Off the site for now: not listed, no page, not in the sitemap or llms.txt.
  * Move an entry back into `projects` to restore it.
  */
-const shelvedProjects: Omit<Project, "color">[] = [
+const shelvedProjects: Omit<Project, "color" | "still">[] = [
   {
     slug: "hivemind",
     title: "Hivemind",
