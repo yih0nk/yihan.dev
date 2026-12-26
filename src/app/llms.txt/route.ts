@@ -92,7 +92,7 @@ function body(): string {
 
 - [Home](${BASE}/): who he is, what he is working on, and his experience
 - [Work](${BASE}/work): personal projects, written up as case studies
-- [Play](${BASE}/play): music, art, photography, badminton
+- [Play](${BASE}/play): music, badminton, art, photography
 - [Writing](${BASE}/writing): writing on engineering, life and media
 
 ## Writing

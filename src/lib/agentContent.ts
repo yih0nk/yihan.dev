@@ -135,18 +135,18 @@ which is most of the fun. I'll listen to anything. Jazz, rock, indie pop, rap,
 hip-hop, R&B, soul, classical. (What's on repeat comes live from Spotify on
 the page.)
 
+### badminton
+Seven years. Competed provincially in Ontario, won gold in doubles, and now
+play recreationally.
+
 ### art
 Oil painting and pencil sketching. The oils are all mixing, layering, and
-waiting for things to dry. Sketching is just a pen. None of the oil work is
+waiting for things to dry. Sketching is just a pencil. None of the oil work is
 photographed yet, so the page shows sketches.
 
 ### photography
 Mostly on my phone, occasionally on something better. Sunsets, streets,
 people I like. Nothing with a theme. Instagram: ${INSTAGRAM_URL}
-
-### badminton
-Seven years. Competed provincially in Ontario, won gold in doubles, and now
-play recreationally.
 
 ---
 
@@ -162,7 +162,7 @@ play recreationally.
 
 - / — home: the about, experience, what is playing, and projects
 - /work — personal projects
-- /play — music, art, photography, badminton
+- /play — music, badminton, art, photography
 - /writing — notes on life, media and engineering
 
 ---
