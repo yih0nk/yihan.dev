@@ -4,8 +4,7 @@ node_modules/
 website-content.md
 website-spec.md
 
-# Personal documents — the résumé is served from Vercel Blob, never committed.
-# This repo is public; keep the PDF out of it.
+# Personal documents: this repo is public, keep them out of it.
 private/
 # OS + build artifacts
 .DS_Store
