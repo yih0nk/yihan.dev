@@ -151,11 +151,11 @@ export const projects: Project[] = [
   {
     slug: "holobench",
     title: "HoloBench",
-    tagline: "Build LEGO in 3D with your bare hands and a webcam. A USC Makers team project.",
+    tagline: "Build LEGO in 3D with your bare hands and a camera. A USC Makers team project.",
     description: [
-      "A webcam tracks both hands. One hand picks up and places bricks, the other turns the view, and there is nothing to wear or hold.",
-      "You can build freely, or pick one of 15 real sets, up to 1,065 pieces, and put it together step by step from its official building instructions.",
-      "This was a team project with USC Makers. I built most of the app: the hand tracking and gestures, the 3D scene, the building rules and the set instructions. The photo shows LED panels driven by an ESP32, which display the minifigure piece you are holding.",
+      "A camera tracks both hands. Either hand can pick up and place bricks or turn the view, and there is nothing to wear or hold.",
+      "You can build freely, or pick one of 15 sets, up to 1,065 pieces, from LDraw, a library of fan-made models of real LEGO sets. 12 of them can be put together step by step.",
+      "This was a team project with USC Makers. I built most of the app: the hand tracking and gestures, the 3D scene, the building rules and the set instructions. The photo is an early prototype of the LED panels, driven by an ESP32, which display the minifigure piece you are holding.",
     ],
     tags: ["TypeScript", "Three.js", "MediaPipe", "Computer Vision", "ESP32"],
     image: "/images/projects/holobench.jpg",
