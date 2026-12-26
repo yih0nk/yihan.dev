@@ -1,7 +1,11 @@
+import { readFile } from "fs/promises";
+import path from "path";
+
 import { ImageResponse } from "next/og";
 
 import { getAllPosts, getPostBySlug, getWelcomePost } from "@/lib/mdx";
 import { formatPostDate } from "@/lib/blogMeta";
+import { publicImageSize } from "@/lib/imageSize";
 import { OG_FONT, ogFonts } from "@/lib/og/fonts";
 import { SITE_NAME } from "@/lib/site";
 import { COLORS_LIGHT } from "@/styles/tokens";
@@ -15,8 +19,9 @@ import { COLORS_LIGHT } from "@/styles/tokens";
  * (src/app/work/[slug]/opengraph-image.tsx); everything else keeps the
  * site card at public/og-mac.png.
  *
- * Set in the real faces, on the same roles as the post page itself: the title
- * in Instrument Serif, the rule and the date line in Source Code Pro. See
+ * It is the top of the post page in small: the band's colour, the title in the
+ * band's ink, and the post's picture beside it. Set in the real faces: the title
+ * in Instrument Serif, the two small lines in Source Code Pro. See
  * src/lib/og/fonts.ts for why they need converting before Satori will take them.
  */
 
@@ -59,6 +64,30 @@ function titleSize(title: string): number {
   return 124;
 }
 
+/** The same steps for the narrower column a title gets beside a picture. */
+function titleSizeBeside(title: string): number {
+  if (title.length > 64) return 58;
+  if (title.length > 36) return 72;
+  if (title.length > 20) return 92;
+  return 104;
+}
+
+/** The most room a picture gets on the card. */
+const PICTURE = { width: 500, height: 430 };
+
+/** A picture under /public as a data URL at the size it is drawn, since Satori cannot read a path. */
+async function picture(src: string) {
+  const size = publicImageSize(src);
+  if (!size) return null;
+  const data = await readFile(path.join(process.cwd(), "public", src));
+  const fit = Math.min(PICTURE.width / size.width, PICTURE.height / size.height);
+  return {
+    url: `data:image/${/\.png$/i.test(src) ? "png" : "jpeg"};base64,${data.toString("base64")}`,
+    width: Math.round(size.width * fit),
+    height: Math.round(size.height * fit),
+  };
+}
+
 export default async function Image({
   params,
 }: {
@@ -71,10 +100,20 @@ export default async function Image({
   // notFound() is not available to an image route, and a 404 here would show a
   // broken card rather than no card. The site name is the honest fallback.
   const title = post?.title ?? SITE_NAME;
-  // The date only. The category is already in the header rule top-right, where
-  // the post page itself puts it, and setting it in both places put the word
-  // "life" on the card twice.
   const meta = post?.date ? formatPostDate(post.date) : "";
+
+  // a post with no band of its own keeps the plain card
+  const opener = post?.opener ?? {};
+  const art = opener.art ?? post?.image;
+  const shown = art ? await picture(art) : null;
+  const ink = opener.color ? (opener.ink ?? "#ffffff") : COLORS_LIGHT.ink;
+  const small = {
+    display: "flex",
+    fontFamily: OG_FONT.mono,
+    letterSpacing: "0.16em",
+    color: opener.color ? ink : COLORS_LIGHT.muted,
+    opacity: opener.color ? 0.72 : 1,
+  } as const;
 
   return new ImageResponse(
     (
@@ -83,58 +122,32 @@ export default async function Image({
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          backgroundColor: COLORS_LIGHT.bg,
-          padding: "64px 72px",
+          alignItems: "center",
+          gap: 44,
+          backgroundColor: opener.color ?? COLORS_LIGHT.bg,
+          padding: "64px 64px 64px 72px",
           fontFamily: OG_FONT.body,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "baseline",
-            borderBottom: `1px solid ${COLORS_LIGHT.hairline}`,
-            paddingBottom: 18,
-            fontFamily: OG_FONT.mono,
-            fontSize: 19,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            color: COLORS_LIGHT.muted,
-          }}
-        >
-          <div style={{ display: "flex" }}>yihan.dev/writing</div>
-          <div style={{ display: "flex" }}>{post?.category ?? ""}</div>
+        <div style={{ display: "flex", flex: 1, height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ ...small, fontSize: 19, textTransform: "uppercase" }}>yihan.dev/writing</div>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: OG_FONT.display,
+              fontSize: shown ? titleSizeBeside(title) : titleSize(title),
+              lineHeight: 1.02,
+              letterSpacing: "-0.02em",
+              color: ink,
+            }}
+          >
+            {title}
+          </div>
+          <div style={{ ...small, fontSize: 21 }}>{meta}</div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            fontFamily: OG_FONT.display,
-            fontSize: titleSize(title),
-            lineHeight: 1.04,
-            letterSpacing: "-0.02em",
-            color: COLORS_LIGHT.ink,
-          }}
-        >
-          {title}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontFamily: OG_FONT.mono,
-            fontSize: 21,
-            letterSpacing: "0.14em",
-            color: COLORS_LIGHT.muted,
-          }}
-        >
-          <div style={{ display: "flex" }}>{meta}</div>
-          <div style={{ display: "flex" }}>{SITE_NAME.toLowerCase()}</div>
-        </div>
+        {shown && (
+          <img src={shown.url} alt="" width={shown.width} height={shown.height} style={{ borderRadius: opener.cut ? 0 : 10 }} />
+        )}
       </div>
     ),
     { ...size, fonts },
