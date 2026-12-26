@@ -50,3 +50,11 @@ export function formatPostDate(iso: string): string {
   if (!m) return iso;
   return `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
 }
+
+/** 2026-08-04 → "Aug 4, 2026", for the lists and rails; the same string surgery. */
+export function formatShortDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  const month = MONTHS[Number(m[2]) - 1];
+  return `${month[0].toUpperCase()}${month.slice(1, 3)} ${Number(m[3])}, ${m[1]}`;
+}

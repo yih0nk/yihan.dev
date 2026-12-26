@@ -468,6 +468,79 @@
   fill: var(--mut);
 }
 
+/* the opening band of a post: a colour, the title and its picture */
+.pg .op {
+  --oh: clamp(540px, 72svh, 600px);
+  position: relative;
+  background: var(--band, #16181b);
+  color: #fff;
+  height: var(--oh);
+}
+.pg .op h1 {
+  font-size: 96px;
+  line-height: 0.92;
+  color: var(--band-ink, #fff);
+}
+.pg .op.photo > .wrap {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px;
+  gap: 52px;
+  align-items: end;
+  padding-top: 112px;
+  padding-bottom: 56px;
+}
+.pg .op.photo h1 {
+  padding-bottom: 10px;
+}
+.pg .op.photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  object-fit: cover;
+  max-height: calc(var(--oh) - 160px);
+}
+.pg .op.cut {
+  overflow: hidden;
+}
+.pg .op.cut > .wrap,
+.pg .op.plain > .wrap {
+  position: relative;
+  height: 100%;
+}
+.pg .op.cut img {
+  position: absolute;
+  width: 640px;
+  max-width: none;
+  height: auto;
+  right: -140px;
+  top: 92px;
+  transform: rotate(-7deg);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.pg .op.cut img:hover {
+  transform: rotate(-4deg);
+}
+.pg .op.cut h1,
+.pg .op.plain h1 {
+  position: absolute;
+  left: 24px;
+  bottom: 56px;
+  width: 560px;
+}
+.pg .op.plain {
+  height: clamp(380px, 52svh, 440px);
+}
+.pg .op.plain h1 {
+  width: auto;
+  right: 24px;
+  max-width: 760px;
+}
+.pg.post {
+  --ac: light-dark(var(--color-accent), var(--post-accent, var(--color-accent)));
+}
+
 /* the page title on the list pages */
 .pg .hd {
   padding-top: 128px;
@@ -653,6 +726,34 @@
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
+  .pg .op.cut {
+    height: 560px;
+  }
+  .pg .op.cut img {
+    width: 470px;
+    right: -90px;
+    top: 96px;
+  }
+  .pg .op.cut h1,
+  .pg .op.plain h1 {
+    font-size: 60px;
+    width: auto;
+    bottom: 30px;
+    right: 24px;
+  }
+  .pg .op.photo {
+    height: auto;
+  }
+  .pg .op.photo > .wrap {
+    height: auto;
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-top: 92px;
+    padding-bottom: 32px;
+  }
+  .pg .op.photo h1 {
+    font-size: 58px;
+  }
   .pg .tx section + section {
     padding-top: 40px;
   }
@@ -702,6 +803,24 @@
   .pg .tx p,
   .pg .tx li {
     font-size: 18px;
+  }
+  .pg .op.cut {
+    height: 640px;
+  }
+  .pg .op.cut img {
+    width: 580px;
+    right: -110px;
+    top: 88px;
+  }
+  .pg .op.cut h1 {
+    bottom: 44px;
+  }
+  .pg .op.photo > .wrap {
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 36px;
+  }
+  .pg .op.photo h1 {
+    font-size: 80px;
   }
   .pg .stage:not(.full) {
     height: auto;
