@@ -22,8 +22,6 @@ export const MACHINE_TRIES = [
   'leave it alone for a minute',
   'restart it  (special > restart)',
 ] as const
-/** The few other things, the same list the nav comment and /play use. */
-export const THINGS = ['engineer', 'pianist', 'saxophonist', 'painter', 'photographer', 'badminton'] as const
 
 export const hexToRgb = (hex: string): [number, number, number] => {
   const h = hex.replace('#', '')

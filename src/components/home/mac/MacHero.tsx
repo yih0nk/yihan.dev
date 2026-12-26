@@ -74,7 +74,6 @@ import {
   CROSS,
   ERASER_CUR,
   fitPx,
-  font,
   glyph,
   ICON_SPR,
   type BaseIconId,

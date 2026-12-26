@@ -9,7 +9,6 @@ export interface Role {
   /** Inclusive end, or null for ongoing. */
   to: [number, number] | null;
   line: string;
-  education?: boolean;
   honours?: string[];
   courses?: string[];
 }
@@ -64,7 +63,6 @@ export const EDUCATION: Role = {
   from: [2025, 8],
   to: [2028, 5],
   line: "",
-  education: true,
   honours: ["Viterbi Scholar Award", "Director's Scholarship", "2× Dean's List"],
   courses: [
     "Algorithms",
@@ -101,9 +99,6 @@ export const SKILLS: { category: string; items: string[] }[] = [
   },
 ];
 
-/** Months since year 0, so every span is one subtraction. */
-export const monthIndex = ([y, m]: [number, number]) => y * 12 + (m - 1);
-
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -113,18 +108,3 @@ export const formatMonth = ([y, m]: [number, number]) => `${MONTHS[m - 1]} ${y}`
 
 export const formatSpan = (r: Role) =>
   `${formatMonth(r.from)} — ${r.to ? formatMonth(r.to) : "Present"}`;
-
-/** inclusive: Jun–Aug is three months, not two */
-export const durationMonths = (r: Role, nowIdx: number) => {
-  const start = monthIndex(r.from);
-  const end = r.to ? monthIndex(r.to) : nowIdx;
-  return Math.max(1, end - start + 1);
-};
-
-export const formatDuration = (months: number) => {
-  const y = Math.floor(months / 12);
-  const m = months % 12;
-  if (y === 0) return `${m} mo`;
-  if (m === 0) return `${y} yr`;
-  return `${y} yr ${m} mo`;
-};

@@ -2,19 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useThemeColors } from '@/lib/useThemeColors'
-import { RESTING_LABEL } from './tracks'
 
 const TAU = Math.PI * 2
+/** the record's label colour: neutral, and covered by the cover art when there is one */
+const LABEL = 'rgb(176,178,184)'
 
 export default function VinylCompact({
-  label,
   reduced,
   size = 188,
   art = null,
   progress = 0,
 }: {
-  /** rgb; the resting grey when nothing is known */
-  label?: [number, number, number]
   reduced: boolean
   size?: number
   art?: string | null
@@ -30,17 +28,11 @@ export default function VinylCompact({
     repaintRef.current?.()
   }, [theme])
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  // Read inside the loop so a track change never re-initialises the canvas.
-  const targetRef = useRef<[number, number, number]>(label ?? RESTING_LABEL)
   const artRef = useRef<HTMLImageElement | null>(null)
   // a ref, like the label colour: a position tick must not rebuild the canvas
   const progressRef = useRef(0)
   /** Bumped when a cover finishes loading, to force a repaint while parked. */
   const [artLoaded, setArtLoaded] = useState(0)
-
-  useEffect(() => {
-    targetRef.current = label ?? RESTING_LABEL
-  }, [label])
 
   useEffect(() => {
     progressRef.current = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
@@ -100,7 +92,6 @@ export default function VinylCompact({
       draw(performance.now())
     }
 
-    const rgb: [number, number, number] = [...(label ?? RESTING_LABEL)]
     const started = performance.now()
     let last = started
     let armEase = progressRef.current
@@ -144,12 +135,6 @@ export default function VinylCompact({
 
       const dt = Math.min((now - last) / 1000, 0.25)
       last = now
-
-      const tgt = targetRef.current
-      const k = 1 - Math.exp(-dt * 3.4)
-      rgb[0] += (tgt[0] - rgb[0]) * k
-      rgb[1] += (tgt[1] - rgb[1]) * k
-      rgb[2] += (tgt[2] - rgb[2]) * k
 
       // 33 1/3 rpm = 0.5556 rev/s, taken from wall clock
       const spin = reduced ? -0.35 : ((now - started) / 1000) * 0.5556 * TAU
@@ -226,12 +211,9 @@ export default function VinylCompact({
       ctx.stroke()
 
       // label: the base colour, and the whole label when there is no art
-      const cr = Math.round(rgb[0])
-      const cg = Math.round(rgb[1])
-      const cb = Math.round(rgb[2])
       ctx.beginPath()
       ctx.arc(0, 0, LR, 0, TAU)
-      ctx.fillStyle = `rgb(${cr},${cg},${cb})`
+      ctx.fillStyle = LABEL
       ctx.fill()
 
       /** crossOrigin is left unset: the canvas is tainted, so never read pixels back here */
@@ -343,7 +325,6 @@ export default function VinylCompact({
       document.removeEventListener('visibilitychange', onVisibility)
       cancelAnimationFrame(raf)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, artLoaded])
 
   return (

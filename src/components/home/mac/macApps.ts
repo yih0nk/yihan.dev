@@ -1,5 +1,5 @@
 import type { Piano } from './macPiano'
-import { PATS, TOOL_SPR, type Raster, type Rect, type Spr, buildIcon, folderOutline, fromRows, glyph, inRect, outlined, tw, wrapPx } from './macRaster'
+import { PATS, TOOL_SPR, type Raster, type Rect, type Spr, buildIcon, fromRows, glyph, inRect, outlined, tw, wrapPx } from './macRaster'
 
 // ── shared ────────────────────────────────────────────────────────────────
 export type Bits = { w: number; h: number; d: Uint8Array }
@@ -1430,5 +1430,3 @@ export class ControlPanel implements App {
     return this.phase() !== this.shownPhase // the sample insertion point blinks
   }
 }
-
-export const FOLDER_ICON = () => buildIcon(32, 32, folderOutline)

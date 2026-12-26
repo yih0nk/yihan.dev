@@ -294,10 +294,6 @@ export class Raster {
     }
     return x
   }
-  /** Disabled: knock out every other pixel in the box, the way greyed menu items look. */
-  grey(x: number, y: number, w: number, h: number) {
-    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if ((xx + yy) & 1) this.px(xx, yy, 0)
-  }
 }
 
 // fill patterns, 8×8, a byte a row
@@ -540,73 +536,6 @@ export const TOOL_SPR = {
     '.#......##....',
     '.########.....',
   ]),
-}
-export type Tool = keyof typeof TOOL_SPR
-export const TOOLS: Tool[] = ['pencil', 'brush', 'spray', 'eraser']
-
-/** Atkinson error diffusion: 6/8 of the error is passed on, the rest dropped */
-export function atkinson(lum: Float32Array, w: number, h: number): Uint8Array {
-  const e = Float32Array.from(lum)
-  const out = new Uint8Array(w * h)
-  const add = (x: number, y: number, v: number) => {
-    if (x >= 0 && x < w && y < h) e[y * w + x] += v
-  }
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x
-      const nv = e[i] < 0.5 ? 0 : 1
-      out[i] = nv ? 0 : 1
-      const err = (e[i] - nv) / 8
-      add(x + 1, y, err)
-      add(x + 2, y, err)
-      add(x - 1, y + 1, err)
-      add(x, y + 1, err)
-      add(x + 1, y + 1, err)
-      add(x, y + 2, err)
-    }
-  }
-  return out
-}
-
-/** a photo's luminance, cover-fitted to a landscape frame; portraits are turned sideways */
-export function photoLum(img: HTMLImageElement, w: number, h: number): Float32Array {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const x = c.getContext('2d', { willReadFrequently: true })!
-  const portrait = img.naturalHeight > img.naturalWidth
-  x.save()
-  if (portrait) {
-    x.translate(w / 2, h / 2)
-    x.rotate(-Math.PI / 2)
-    x.translate(-h / 2, -w / 2)
-  }
-  const bw = portrait ? h : w
-  const bh = portrait ? w : h
-  const s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight)
-  const sw = bw / s
-  const sh = bh / s
-  x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, bw, bh)
-  x.restore()
-  const px = x.getImageData(0, 0, w, h).data
-  const lum = new Float32Array(w * h)
-  const hist = new Uint32Array(256)
-  for (let i = 0; i < w * h; i++) {
-    const l = 0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]
-    lum[i] = l / 255
-    hist[Math.min(255, l | 0)]++
-  }
-  // stretch the levels between the 1% and 99% points: night shots sit in the bottom fifth
-  let lo = 0
-  let hi = 255
-  for (let c = 0, i = 0; i < 256; i++) if ((c += hist[i]) > w * h * 0.01) { lo = i; break }
-  for (let c = 0, i = 255; i >= 0; i--) if ((c += hist[i]) > w * h * 0.01) { hi = i; break }
-  const span = Math.max(24, hi - lo) / 255
-  for (let i = 0; i < w * h; i++) {
-    const t = Math.min(1, Math.max(0, (lum[i] - lo / 255) / span))
-    lum[i] = t * t * (3 - 2 * t) * 0.35 + t * 0.65 // a gentle S, for a little more snap
-  }
-  return lum
 }
 
 /** Seeded PRNG, so a restart paints the same brushwork. */

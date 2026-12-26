@@ -8,7 +8,6 @@ import type { InitialNowPlaying } from '@/lib/spotify'
 
 // ── the classic GitHub light ramp, verbatim ──────────────────────────────────
 export const RAMP = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
-export const CELL_EDGE = 'rgba(27,31,35,0.06)'
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
@@ -16,13 +15,6 @@ export interface Day {
   date: string
   level: number
   count: number
-}
-
-export interface Cell {
-  key: string
-  level: number
-  /** null for padding cells, which are not real days and get no tooltip. */
-  tip: string | null
 }
 
 export interface LatestPost {
@@ -48,26 +40,6 @@ export function shortDate(iso: string): string {
   return `${MONTHS[Number(m[2]) - 1] ?? ''} ${Number(m[3])}`
 }
 
-/** today, yesterday, N days/weeks/months/years ago, or null */
-export function relativeTime(iso: string): string | null {
-  if (!iso) return null
-  const then = new Date(iso)
-  if (Number.isNaN(then.getTime())) return null
-  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-  const days = Math.round((midnight(new Date()) - midnight(then)) / 86_400_000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days} days ago`
-  if (days < 30) {
-    const weeks = Math.floor(days / 7)
-    return `${weeks} week${weeks === 1 ? '' : 's'} ago`
-  }
-  const months = Math.floor(days / 30)
-  if (months < 12) return `${months} month${months === 1 ? '' : 's'} ago`
-  const years = Math.floor(days / 365)
-  return `${years} year${years === 1 ? '' : 's'} ago`
-}
-
 /** GitHub pads the trailing week with future dates: they are dropped before the slice to span */
 export function parseDays(raw: unknown, span: number): Day[] {
   if (typeof raw !== 'object' || raw === null) return []
@@ -91,16 +63,6 @@ export function parseDays(raw: unknown, span: number): Day[] {
   }
   out.sort((a, b) => a.date.localeCompare(b.date))
   return out.slice(-span)
-}
-
-/** Always exactly `span` cells, so geometry never depends on the network. */
-export function buildCells(days: Day[], span: number): Cell[] {
-  const cells: Cell[] = []
-  for (let i = days.length; i < span; i += 1) cells.push({ key: `pad-${i}`, level: 0, tip: null })
-  for (const d of days) {
-    cells.push({ key: d.date, level: d.level, tip: `${d.count} · ${shortDate(d.date)}` })
-  }
-  return cells
 }
 
 export function parsePost(raw: unknown): LatestPost | null {
@@ -139,10 +101,8 @@ function refused(raw: unknown): boolean {
   return typeof raw === 'object' && raw !== null && (raw as { ok?: unknown }).ok === false
 }
 
-/** total is null until answered, and no number is shown meanwhile */
 export function useContributions(span: number) {
   const [days, setDays] = useState<Day[]>([])
-  const [total, setTotal] = useState<number | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -163,7 +123,6 @@ export function useContributions(span: number) {
           if (window30.length > 0) {
             // data alongside ok: false is the route's last good answer: use it
             setDays(window30)
-            setTotal(window30.reduce((sum, d) => sum + d.count, 0))
             return
           }
           if (refused(raw)) again(n)
@@ -183,7 +142,7 @@ export function useContributions(span: number) {
     }
   }, [span])
 
-  return { days, total }
+  return { days }
 }
 
 export interface SpotifyTrack {
@@ -232,13 +191,9 @@ function seed(initial: InitialNowPlaying | null): SpotifyTrack | null {
   }
 }
 
-/** polls every 10 s, seeded from the server render; settled latches on the first completed poll */
-export function useSpotify(initial: InitialNowPlaying | null = null): {
-  track: SpotifyTrack | null
-  settled: boolean
-} {
+/** polls every 10 s, seeded from the server render */
+export function useSpotify(initial: InitialNowPlaying | null = null): { track: SpotifyTrack | null } {
   const [track, setTrack] = useState<SpotifyTrack | null>(() => seed(initial))
-  const [settled, setSettled] = useState(initial !== null)
 
   useEffect(() => {
     let alive = true
@@ -254,8 +209,6 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
         )
         .then(({ raw, at }: { raw: unknown; at: number }) => {
           if (!alive) return
-          // every path below is an answer, including no track ({configured: true, track: null})
-          setSettled(true)
           if (typeof raw !== 'object' || raw === null) return
           const body = raw as { configured?: unknown; track?: unknown }
           if (body.configured !== true) return
@@ -276,34 +229,24 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
             receivedAt: at,
           })
         })
-        .catch(() => {
-          // an abort is an unmount, not an answer: settling here would flash the column open
-          if (alive && !controller.signal.aborted) setSettled(true)
-        })
+        .catch(() => {})
     }
 
     load()
     const id = window.setInterval(load, 10_000)
-    // 4 s backstop: a hanging request must not strand the column in its blank reserved state
-    const bail = window.setTimeout(() => {
-      if (alive) setSettled(true)
-    }, 4000)
 
     return () => {
       alive = false
       controller.abort()
       window.clearInterval(id)
-      window.clearTimeout(bail)
     }
   }, [])
 
-  return { track, settled }
+  return { track }
 }
 
-/** settled goes true once the answer is known, including that there is none */
 export function useLatestPost() {
   const [post, setPost] = useState<LatestPost | null>(null)
-  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -312,27 +255,17 @@ export function useLatestPost() {
     fetch('/api/latest-post', { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`http ${r.status}`))))
       .then((raw: unknown) => {
-        if (!alive) return
-        setPost(parsePost(raw))
-        setSettled(true)
+        if (alive) setPost(parsePost(raw))
       })
-      .catch(() => {
-        if (alive) setSettled(true)
-      })
-
-    // Never let a hanging request strand the column in its blank reserved state.
-    const bail = window.setTimeout(() => {
-      if (alive) setSettled(true)
-    }, 4000)
+      .catch(() => {})
 
     return () => {
       alive = false
       controller.abort()
-      window.clearTimeout(bail)
     }
   }, [])
 
-  return { post, settled }
+  return { post }
 }
 
 /** null means no position worth showing yet: no track, or a playing one not ticked since mount */

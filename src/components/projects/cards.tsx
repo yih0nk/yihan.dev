@@ -16,7 +16,7 @@ const LEAD_SIZES = '(max-width: 767px) 104px, (max-width: 1100px) 32vw, 340px'
 const MAX_TILT = 7
 
 /** Tips toward the mouse. Never on touch, where a scroll would set it off. */
-function Tilt({ className, children }: { className?: string; children: ReactNode }) {
+function Tilt({ children }: { children: ReactNode }) {
   const still = useReducedMotion()
   const [tilt, setTilt] = useState('')
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -30,7 +30,6 @@ function Tilt({ className, children }: { className?: string; children: ReactNode
     <div
       onPointerMove={onMove}
       onPointerLeave={() => setTilt('')}
-      className={className}
       style={{ transform: tilt, transition: `transform 500ms ${MOTION.ease}` }}
     >
       {children}

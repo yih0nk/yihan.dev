@@ -5,9 +5,6 @@ import matter from "gray-matter";
 // taxonomy lives in blogMeta, which has no fs, so client components can import it
 import { CATEGORIES, type PostCategory } from "./blogMeta";
 
-export { CATEGORIES, CATEGORY_DESCRIPTIONS } from "./blogMeta";
-export type { PostCategory } from "./blogMeta";
-
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
 
 

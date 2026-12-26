@@ -47,7 +47,6 @@ function unkind(text: string): boolean {
 
 const tidy = (s: unknown) =>
   String(s ?? "")
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
