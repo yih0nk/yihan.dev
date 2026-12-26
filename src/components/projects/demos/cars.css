@@ -1,0 +1,80 @@
+/* the ride-hailing opening: two companies setting prices over Manhattan */
+
+.pg.wk-robotaxi-simulation {
+  --st: #07090f;
+}
+.pg.wk-robotaxi-simulation .ctl {
+  width: 470px;
+  bottom: 40px;
+}
+.pg.wk-robotaxi-simulation #say {
+  min-height: 40px;
+  color: #fff;
+  font-size: 14px;
+}
+.pg.wk-robotaxi-simulation .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  margin: 12px 0 18px;
+}
+.pg.wk-robotaxi-simulation .co b {
+  display: block;
+  font: 400 62px/1 var(--font-display);
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.pg.wk-robotaxi-simulation .co > span {
+  color: #fff;
+}
+.pg.wk-robotaxi-simulation .co input {
+  margin: 8px 0 4px;
+}
+.pg.wk-robotaxi-simulation .co p span {
+  color: #fff;
+}
+.pg.wk-robotaxi-simulation .stage h1 {
+  font-size: 76px;
+  line-height: .94;
+}
+.pg.wk-robotaxi-simulation .ttl {
+  width: 470px;
+}
+@media (max-width: 767px) {
+  .pg.wk-robotaxi-simulation .stage h1 {
+    font-size: 46px;
+  }
+  .pg.wk-robotaxi-simulation .ttl,
+  .pg.wk-robotaxi-simulation .ctl {
+    width: auto;
+  }
+  .pg.wk-robotaxi-simulation .ctl {
+    bottom: 0;
+  }
+  .pg.wk-robotaxi-simulation .stage.full,
+  .pg.wk-robotaxi-simulation .stage.full > .wrap {
+    height: 780px;
+  }
+  .pg.wk-robotaxi-simulation .co b {
+    font-size: 46px;
+  }
+  .pg.wk-robotaxi-simulation .co > span {
+    font-size: 11.5px;
+  }
+  .pg.wk-robotaxi-simulation .two {
+    gap: 22px;
+    margin: 8px 0 10px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .pg.wk-robotaxi-simulation .stage.full .ctl {
+    width: 400px;
+  }
+  .pg.wk-robotaxi-simulation .stage.full .ttl {
+    width: 300px;
+  }
+  .pg.wk-robotaxi-simulation .stage.full h1 {
+    font-size: 60px;
+  }
+}
