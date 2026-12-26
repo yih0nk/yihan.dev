@@ -30,6 +30,7 @@ export const projects: Project[] = [
     image: "/images/projects/halo-launch.jpg",
     video: "/videos/halo-scrubber.mp4",
     links: [
+      { label: "GitHub", href: "https://github.com/yih0nk/halo" },
       { label: "Writeup", href: "https://yihanhon-halo-scrubber.static.hf.space" },
       { label: "Model", href: "https://huggingface.co/yihanhon/halo-scrubber-4b" },
       { label: "Data", href: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data" },
