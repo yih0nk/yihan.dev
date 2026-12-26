@@ -320,7 +320,7 @@ type WinKind = IconId | 'project' | 'calc' | 'notes' | 'alarm' | 'control' | 'ma
 const around = (s: { w: number; h: number }) => ({ w: s.w + 2, h: s.h + TB + 2 })
 const SPEC: Record<WinKind, Rect & { title: string }> = {
   about: { title: 'about', x: 22, y: 30, w: 340, h: 234 },
-  projects: { title: 'projects', x: 44, y: 54, w: 392, h: 150 },
+  projects: { title: 'projects', x: 44, y: 54, ...around({ w: 390, h: 21 + 17 * projects.length }) },
   guests: { title: 'guest book', x: 40, y: 30, ...around(GUEST_SIZE) },
   paint: { title: 'paint', x: 12, y: 26, w: 442, h: 296 },
   piano: { title: 'piano', x: 28, y: 150, ...around(PIANO_SIZE) },
