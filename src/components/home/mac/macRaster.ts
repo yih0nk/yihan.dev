@@ -143,7 +143,9 @@ export function font(): Map<string, Glyph> {
   FONT = m
   return m
 }
-export const glyph = (ch: string) => font().get(ch) ?? font().get(ch.toLowerCase()) ?? font().get('?')!
+// long dashes and curly quotes have no drawing of their own, so they borrow the plain ones
+const PLAIN: Record<string, string> = { '–': '-', '—': '-', '‘': "'", '’': "'", '“': '"', '”': '"' }
+export const glyph = (ch: string) => font().get(PLAIN[ch] ?? ch) ?? font().get(ch.toLowerCase()) ?? font().get('?')!
 
 /** Width of a run of system type, in pixels. */
 export function tw(s: string, bold = false): number {
