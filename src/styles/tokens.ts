@@ -41,18 +41,11 @@ export type Theme = 'light' | 'dark'
 export const THEME_ATTR = 'data-theme'
 export const THEME_KEY = 'theme'
 
-/** px; 12 is the floor, mono labels stop being readable below it */
-export const TYPE = [12, 14, 16, 18, 24, 32, 48, 72, 112] as const
-
 export const LAYOUT = {
   /** w-full is required: mx-auto on a flex item cancels stretch, so the box shrinks to its content */
   container: 'w-full max-w-[1100px] mx-auto px-6',
-  section: 'py-24 md:py-32',
-  radius: '3px',
 } as const
 
 export const MOTION = {
-  ui: '200ms',
-  reveal: '900ms',
   ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
 } as const

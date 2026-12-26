@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 
 /* keep in step with src/styles/tokens.ts; light-dark() resolves against the used color-scheme */
 @theme {
@@ -14,21 +13,6 @@
   --font-display: var(--font-display-face), Georgia, serif;
   --font-body: var(--font-body-face), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* the scale, so text-* stops drifting to 36px and 20px */
-  --text-12: 12px;
-  --text-14: 14px;
-  --text-16: 16px;
-  --text-18: 18px;
-  --text-24: 24px;
-  --text-32: 32px;
-  --text-48: 48px;
-  --text-72: 72px;
-  --text-112: 112px;
-
-  --radius-token: 3px;
-
-  --ease-token: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -158,29 +142,5 @@ html.js-reveal [data-reveal]:not([data-revealed]) {
 .lk-arrow {
   display: inline-block;
   margin-left: 0.45em;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
-/* unlayered on purpose: it beats the typography plugin's layered greys without !important */
-.prose {
-  --tw-prose-body: var(--color-ink-soft);
-  --tw-prose-headings: var(--color-ink);
-  --tw-prose-lead: var(--color-muted);
-  --tw-prose-links: var(--color-ink);
-  --tw-prose-bold: var(--color-ink);
-  --tw-prose-counters: var(--color-muted);
-  --tw-prose-bullets: color-mix(in srgb, var(--color-ink) 25%, transparent);
-  --tw-prose-hr: var(--color-hairline);
-  --tw-prose-quotes: var(--color-ink);
-  --tw-prose-quote-borders: var(--color-hairline);
-  --tw-prose-captions: var(--color-muted);
-  --tw-prose-code: var(--color-ink);
-  --tw-prose-th-borders: var(--color-hairline);
-  --tw-prose-td-borders: var(--color-hairline);
 }
 

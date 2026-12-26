@@ -10,7 +10,6 @@
   /* links and marks: the site's blue, unless the page sets a colour of its own */
   --ac: var(--color-accent);
   --red: light-dark(#d9483b, #ff6b5e);
-  --grn: light-dark(#13803f, #3fd07a);
   width: 100%;
   overflow-x: clip;
   font-family: var(--font-body);
