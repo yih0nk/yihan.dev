@@ -107,10 +107,10 @@ export const projects: Project[] = [
     slug: "trove",
     title: "Trove",
     tagline:
-      "An all-in-one cafe operations platform that syncs POS sales live, orders from vendors on its own, and forecasts demand. 5+ paying cafes, and winner of the LavaLab Best Traction Award.",
+      "An all-in-one cafe operations platform that pulls in POS sales, forecasts demand, and fills in vendor orders for a person to approve. Used by 5+ cafes, and winner of the LavaLab Best Traction Award.",
     description: [
-      "Built in LavaLab, USC's premier startup incubator, Trove gives independent cafes a unified back-office: staff manage live inventory, communicate with vendors, and trigger purchase orders from a single React/Next.js/TypeScript interface backed by Supabase and PostgreSQL. A browser tooling agent handles the ordering flow autonomously end-to-end, removing the manual steps between a low-stock alert and a submitted order.",
-      "Sales sync live from Clover POS, and each sale deducts its ingredients by recipe, so stock levels stay current without anyone counting. That cut over-ordering by 70%. The ordering agent is built on Playwright and Azure OpenAI, and an XGBoost model forecasts the next 7 days of demand from sales history, so reorder quantities come from data rather than guesswork.",
+      "Built in LavaLab, USC's premier startup incubator, Trove gives independent cafes a unified back-office: staff manage live inventory, communicate with vendors, and trigger purchase orders from a single React/Next.js/TypeScript interface backed by Supabase and PostgreSQL. Once a person approves an order, a browser agent fills in the vendor's own order form and stops at the review page.",
+      "Sales come in from Clover POS every few minutes while the inventory page is open, and each sale deducts its ingredients by recipe, so stock levels stay current without anyone counting. An XGBoost model forecasts the next 7 days of demand from sales history, so reorder quantities come from data rather than guesswork. That cut over-ordering by 70%. The ordering agent is built on Playwright and Azure OpenAI.",
       "Trove won the Best Traction Award ($500) at the USC LavaLab Demo Day.",
     ],
     tags: [
@@ -128,7 +128,7 @@ export const projects: Project[] = [
       "Demand Forecasting",
     ],
     image: "/images/projects/trove.jpg",
-    links: [{ label: "Live Site", href: "https://usetrove.org" }],
+    links: [{ label: "Website", href: "https://usetrove.org" }],
   },
   {
     slug: "claude-code-wrapped",
