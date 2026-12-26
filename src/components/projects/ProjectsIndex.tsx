@@ -2,8 +2,6 @@
 
 import Link from 'next/link'
 
-import Swimmer from '@/components/decor/Swimmer'
-import { SHARK } from '@/components/decor/art/shark'
 import { getProject, projects, type Project } from '@/lib/projects'
 import { COLORS, FONTS, LAYOUT } from '@/styles/tokens'
 
@@ -49,23 +47,8 @@ function Lead({ project }: { project: Project }) {
 export default function ProjectsIndex() {
   const lead = getProject(LEAD)
   return (
-    <div className="relative w-full overflow-x-clip">
-      {/* each lane is the margin beside the 1100px column, shown only once it can hold a shark */}
-      <Swimmer
-        art={SHARK}
-        speed={46}
-        phase={0.08}
-        className="absolute left-0 top-[calc(var(--nav-h)+1rem)] bottom-24 z-0 hidden w-[calc((100%-1100px)/2)] min-[1560px]:block"
-      />
-      <Swimmer
-        art={SHARK}
-        headDown
-        speed={38}
-        phase={0.62}
-        className="absolute right-0 top-[calc(var(--nav-h)+1rem)] bottom-24 z-0 hidden w-[calc((100%-1100px)/2)] min-[1560px]:block"
-      />
-
-      <header className={`${LAYOUT.container} relative z-[1] pt-[calc(var(--nav-h)+5rem)]`}>
+    <div className="w-full">
+      <header className={`${LAYOUT.container} pt-[calc(var(--nav-h)+5rem)]`}>
         <h1 className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl" style={{ fontFamily: FONTS.display }}>
           work
         </h1>
@@ -77,7 +60,7 @@ export default function ProjectsIndex() {
       </header>
 
       {/* one lead, then the rest as small rows; on a phone the lead is a row like the others */}
-      <section className={`${LAYOUT.container} relative z-[1] mt-6 md:mt-11`}>
+      <section className={`${LAYOUT.container} mt-6 md:mt-11`}>
         {lead && <Lead project={lead} />}
         <div className="md:mt-[38px] md:grid md:grid-cols-2 md:gap-x-14 md:gap-y-1">
           {projects.map((project) => (
@@ -86,7 +69,7 @@ export default function ProjectsIndex() {
         </div>
       </section>
 
-      <section className={`${LAYOUT.container} relative z-[1] pb-24 pt-[54px] md:pb-32 md:pt-[84px]`}>
+      <section className={`${LAYOUT.container} pb-24 pt-[54px] md:pb-32 md:pt-[84px]`}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <p className="text-base leading-relaxed" style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
             Smaller experiments and the things that never made it this far are all on GitHub.
