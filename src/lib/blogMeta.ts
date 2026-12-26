@@ -14,9 +14,9 @@
  * read belongs here; anything that touches the disk stays in mdx.ts.
  */
 
-export type PostCategory = "life" | "music" | "film" | "tech";
+export type PostCategory = "life" | "media" | "engineering";
 
-export const CATEGORIES: readonly PostCategory[] = ["life", "music", "film", "tech"];
+export const CATEGORIES: readonly PostCategory[] = ["life", "media", "engineering"];
 
 /**
  * One line per category, shown when that category is the only one selected.
@@ -29,9 +29,8 @@ export const CATEGORIES: readonly PostCategory[] = ["life", "music", "film", "te
  */
 export const CATEGORY_DESCRIPTIONS: Record<PostCategory, string> = {
   life: "figuring it out",
-  music: "what is that melody",
-  film: "letterbox alternative",
-  tech: "code and rabbit holes",
+  media: "",
+  engineering: "code and rabbit holes",
 };
 
 const MONTHS = [

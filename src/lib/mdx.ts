@@ -160,7 +160,7 @@ export function getPostBySlug(slug: string): Post | null {
  *
  * welcome.mdx is counted too, not just the category directories: getPostBySlug
  * answers "welcome" from the root file before looking in any category, so a
- * tech/welcome.mdx would be unreachable at any URL with no error anywhere.
+ * engineering/welcome.mdx would be unreachable at any URL with no error anywhere.
  *
  * generateStaticParams throws on a non-empty result. It has to fail at build
  * time — at runtime a collision looks like a post that renders.

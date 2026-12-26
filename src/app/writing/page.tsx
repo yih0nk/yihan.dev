@@ -8,7 +8,7 @@ import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
 
 export const metadata: Metadata = {
   title: "Writing",
-  description: "Things Yihan wanted to remember, written down: life, music, film, tech.",
+  description: "Things Yihan wanted to remember, written down: life, media, engineering.",
   alternates: { canonical: "/writing" },
 };
 

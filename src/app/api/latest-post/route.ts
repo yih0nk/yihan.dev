@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getPostsByCategory, type PostCategory } from "@/lib/mdx";
+import { CATEGORIES } from "@/lib/blogMeta";
+import { getPostsByCategory } from "@/lib/mdx";
 
 /**
  * Newest post across every category.
@@ -8,8 +9,6 @@ import { getPostsByCategory, type PostCategory } from "@/lib/mdx";
  * that consumes this is factual by construction and updates the moment a post
  * is committed.
  */
-const CATEGORIES: PostCategory[] = ["life", "music", "film", "tech"];
-
 export async function GET() {
   const posts = CATEGORIES.flatMap((c) => getPostsByCategory(c));
   if (!posts.length) return NextResponse.json({ post: null });

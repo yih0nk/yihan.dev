@@ -1,5 +1,6 @@
 import { generateAgentDoc } from "@/lib/agentContent";
-import { getPostsByCategory, type PostCategory } from "@/lib/mdx";
+import { CATEGORIES, type PostCategory } from "@/lib/blogMeta";
+import { getPostsByCategory } from "@/lib/mdx";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -22,7 +23,11 @@ import { SITE_URL } from "@/lib/site";
  */
 
 const BASE = SITE_URL;
-const CATEGORIES: PostCategory[] = ["tech", "life", "music", "film"];
+// engineering leads; the rest keep blogMeta's order
+const ORDERED: PostCategory[] = [
+  "engineering",
+  ...CATEGORIES.filter((c) => c !== "engineering"),
+];
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
@@ -47,7 +52,7 @@ function postLines(): string {
   // redirect, which is a worse answer than the real one, and the kind of rot
   // that goes unnoticed because nobody reads this file by hand. The category is
   // still named after the colon, which was always the useful part of it.
-  const rows = CATEGORIES.flatMap((category) =>
+  const rows = ORDERED.flatMap((category) =>
     getPostsByCategory(category).map((post) => ({
       day: isoDay(post.date),
       line: `- [${post.title}](${BASE}/writing/${post.slug}): ${category}`,
@@ -87,7 +92,7 @@ function body(): string {
 - [Home](${BASE}/): who he is, what he is working on, and his experience
 - [Work](${BASE}/work): personal projects, written up as case studies
 - [Play](${BASE}/play): music, art, photography, badminton
-- [Writing](${BASE}/writing): writing on tech, life, music and film
+- [Writing](${BASE}/writing): writing on engineering, life and media
 
 ## Writing
 

@@ -24,7 +24,7 @@ import { COLORS, FONTS, MOTION } from '@/styles/tokens'
  *
  * ── empty categories are not offered ────────────────────────────────────────
  * A tag with no posts behind it is a promise the page cannot keep, which is
- * exactly what the old tiles did with music and film. The caller passes counts
+ * exactly what two of the old category tiles did. The caller passes counts
  * and anything at zero never renders. That means the tag row shrinks as the
  * blog grows into it, which is the right direction for it to move.
  */
