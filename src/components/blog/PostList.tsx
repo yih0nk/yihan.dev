@@ -31,7 +31,7 @@ function Row({ post, pinned }: { post: PostMeta; pinned?: boolean }) {
         {post.excerpt && <span>{post.excerpt}</span>}
       </span>
       {art && (
-        <span className={post.opener?.cut ? 'th cut' : 'th'} style={{ background: post.opener?.color }}>
+        <span className={post.opener?.cut ? 'th cut' : 'th'} style={post.opener?.cut ? undefined : { background: post.opener?.color }}>
           <Image src={art} alt="" width={216} height={144} sizes="108px" />
         </span>
       )}
