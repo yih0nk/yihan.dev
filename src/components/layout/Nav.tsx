@@ -50,6 +50,15 @@ import { REEL_SETTLED } from "@/components/home/reelEvent";
  * page is about piano, sax, painting, photographs and badminton, and none of
  * those are a hobby to the person doing them.
  */
+// project and post pages open on a dark band, so the bar starts out white there
+const DARK_TOP = /^\/(work|writing)\/[^/]+$/;
+const ON_DARK = {
+  "--color-ink": "#fff",
+  "--color-ink-soft": "rgba(255,255,255,0.86)",
+  "--color-muted": "rgba(255,255,255,0.72)",
+  "--color-hairline": "rgba(255,255,255,0.14)",
+} as React.CSSProperties;
+
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Work" },
@@ -61,6 +70,7 @@ export default function Nav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [band, setBand] = useState<{ path: string; over: boolean } | null>(null);
 
   /**
    * The homepage opens on the hero, a machine that boots up as you arrive — a
@@ -83,11 +93,23 @@ export default function Nav() {
   const [resolved, setResolved] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+      const top = document.querySelector("[data-dark-top]");
+      const over = !!top && top.getBoundingClientRect().bottom > 32;
+      setBand((was) => (was?.path === pathname && was.over === over ? was : { path: pathname, over }));
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [pathname]);
+
+  // until the page is measured, go by the address so the first frame is already right
+  const onDark = band?.path === pathname ? band.over : DARK_TOP.test(pathname);
 
   useEffect(() => {
     const onSettled = () => setResolved(true);
@@ -117,11 +139,15 @@ export default function Nav() {
           !scrolled && "bg-transparent",
           hidden && "pointer-events-none -translate-y-2 opacity-0",
         )}
-        style={
-          scrolled
-            ? { backgroundColor: `color-mix(in srgb, ${COLORS.bg} 95%, transparent)`, borderBottom: `1px solid ${COLORS.hairline}` }
-            : undefined
-        }
+        style={{
+          ...(onDark ? ON_DARK : null),
+          ...(scrolled
+            ? {
+                backgroundColor: onDark ? "rgba(13,14,16,0.86)" : `color-mix(in srgb, ${COLORS.bg} 95%, transparent)`,
+                borderBottom: `1px solid ${COLORS.hairline}`,
+              }
+            : null),
+        }}
       >
         <nav className="mx-auto flex h-[var(--nav-h)] max-w-[1100px] items-center justify-between px-6">
           <Link href="/" className="group flex items-center gap-2">
