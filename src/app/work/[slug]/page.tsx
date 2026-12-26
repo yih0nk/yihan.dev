@@ -1,37 +1,28 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
-import ProjectVideo from "@/components/projects/ProjectVideo";
+import Cols, { Fact } from "@/components/pages/Cols";
+import NextRow from "@/components/pages/NextRow";
+import { DEMOS } from "@/components/projects/demos";
+import { FIGURES } from "@/components/projects/figures";
+import { writeupSections } from "@/components/projects/Writeup";
 import JsonLd from "@/components/seo/JsonLd";
 import { getProject, projects, type Project } from "@/lib/projects";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
+import { getWriteup } from "@/lib/writeups";
+import "@/styles/pages.css";
 
-/**
- * A project, set on the same system as the index it comes from.
- *
- * This page used to open with a back link, then a bordered screenshot, then the
- * title — so the first thing on a page about a project was a piece of chrome and
- * the second was a picture, and the name of the thing came third. It also set
- * that name at 48px in the mono face, which is the metadata face; Instrument
- * Serif appeared nowhere on it. Thirteen elements carried a border and the stack
- * was nineteen bordered pills, which made the loudest thing on the page the
- * least important information on it.
- *
- * The order now matches the index: a mono rule with the entry's number in it,
- * the title in the display face, the summary, the links, and only then the
- * picture. Hierarchy is size and space; the only rules are hairlines.
- *
- * Everything runs the container's full 1052px — rule, title, picture, prose and
- * stack on one edge. The prose was set to the 68ch reading measure for a while
- * and it read as a narrow column stranded beside a wide picture; one width down
- * the page is the calmer page.
- *
- * The cost is measured and real: full lines run 102 to 114 characters against
- * the ~68 that is comfortable to read. It holds here because no project runs
- * past three paragraphs. If one ever does, this is the first thing to revisit.
- */
+/** A project: a dark band with a small working demo, then facts and contents beside the write-up. */
+
+// small pictures for the "next" row where the cover would not read at 160px
+const THUMBS: Record<string, string> = { "halo-scrubber": "/images/projects/halo-thumb.jpg" };
+
+// credit that has to sit under a write-up
+const NOTES: Record<string, string> = {
+  holobench:
+    "LEGO models from the LDraw library: X-wing by Daniel Goerner, mini AT-AT and mini shuttle by Evert-Jan Boer (CC BY 2.0). LEGO doesn’t sponsor or endorse this.",
+};
+
+const pageLine = (project: Project) => project.pageLine ?? project.line;
 
 /**
  * The project as structured data: source code where there is a public repo,
@@ -107,130 +98,52 @@ export default async function ProjectDetailPage({
   const project = getProject(slug);
   if (!project) notFound();
 
-  const n = projects.findIndex((p) => p.slug === slug) + 1;
-  const pad = (v: number) => String(v).padStart(2, "0");
+  const Demo = DEMOS[slug];
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  const sections = writeupSections(getWriteup(slug), FIGURES[slug] ?? {});
+
+  const rail = (
+    <>
+      {project.made && (
+        <Fact label="made">
+          <p style={{ whiteSpace: "pre-line" }}>{project.made}</p>
+        </Fact>
+      )}
+      {project.madeFor && (
+        <Fact label="for">
+          <p>{project.madeFor}</p>
+        </Fact>
+      )}
+      {project.links && project.links.length > 0 && (
+        <Fact label="open it">
+          {project.links.map((link) => (
+            <a key={link.href} className="ln" href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label.toLowerCase()} →
+            </a>
+          ))}
+        </Fact>
+      )}
+      <Fact label="tech">
+        <p className="st">{project.tags.slice(0, 6).join(", ")}</p>
+      </Fact>
+    </>
+  );
 
   return (
-    <div className={`${LAYOUT.container} pt-[calc(var(--nav-h)+5rem)] pb-24 md:pb-32`}>
+    <div className={`pg wk-${slug}`}>
       <JsonLd data={projectLd(project)} />
-      {/* The index's header rule, carrying the way back and the entry number. */}
-      <div
-        className="flex items-baseline justify-between gap-6 border-b pb-3 text-[12px] uppercase tracking-[0.18em]"
-        style={{
-          fontFamily: FONTS.mono,
-          color: COLORS.muted,
-          borderColor: COLORS.hairline,
-        }}
-      >
-        <Link href="/work" className="hover:underline underline-offset-4">
-          ← work
-        </Link>
-        <span>
-          {pad(n)} / {pad(projects.length)}
-        </span>
+      <Demo title={project.title} line={pageLine(project)} />
+      <div className="wrap read">
+        <Cols rail={rail} sections={sections} end={NOTES[slug] && <p className="note">{NOTES[slug]}</p>} />
+        <NextRow
+          back={{ href: "/work", label: "all work" }}
+          kicker="next"
+          href={`/work/${next.slug}`}
+          title={next.title}
+          line={pageLine(next)}
+          image={THUMBS[next.slug] ?? next.image}
+        />
       </div>
-
-      <header className="mt-10 md:mt-14">
-        <h1
-          className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl"
-          style={{ fontFamily: FONTS.display }}
-        >
-          {project.title}
-        </h1>
-
-        <p
-          className="mt-5 text-base leading-relaxed md:mt-6 md:text-lg"
-          style={{ fontFamily: FONTS.body, color: COLORS.muted }}
-        >
-          {project.tagline}
-        </p>
-
-        {/*
-          Links were bordered buttons that inverted to solid black on hover.
-          One accent, interaction only — so they are text, and the accent is
-          the only thing marking them.
-        */}
-        {project.links && project.links.length > 0 && (
-          <ul className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-            {project.links.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-baseline gap-1.5 text-[12px] tracking-[0.08em] underline-offset-4 hover:underline"
-                  style={{ fontFamily: FONTS.mono, color: COLORS.accent }}
-                >
-                  {link.label.toLowerCase()}
-                  <span aria-hidden>→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </header>
-
-      {/*
-        The picture is no longer in a box: a border around a screenshot that
-        already has its own edges is an outline drawn on an outline. A hairline
-        above and below places it in the column instead.
-
-        Capped at 640px and left-aligned with the prose. At the full 1052px a
-        4:3 cover ran ~790px tall and pushed the writing below the fold; at
-        640 it is ~480px and reads as a figure, not a banner. A side-by-side
-        layout was tried and rejected.
-      */}
-      {project.video && (
-        <ProjectVideo src={project.video} label={`${project.title} launch video`} />
-      )}
-      {project.image && !project.video && (
-        <figure
-          className="mt-12 max-w-[640px] border-y py-px md:mt-16"
-          style={{ borderColor: COLORS.hairline }}
-        >
-          <Image
-            src={project.image}
-            alt={`${project.title} screenshot`}
-            width={1100}
-            height={619}
-            sizes="(min-width: 700px) 640px, 100vw"
-            className="h-auto w-full"
-          />
-        </figure>
-      )}
-
-      <div
-        className="mt-12 space-y-6 text-base leading-relaxed md:mt-16 md:text-lg"
-        style={{ fontFamily: FONTS.body, color: COLORS.inkSoft }}
-      >
-        {project.description.map((para, i) => (
-          <p key={i}>{para}</p>
-        ))}
-      </div>
-
-      {/*
-        The stack was nineteen bordered pills. It is metadata about the entry,
-        so it is set as metadata: one mono line, separated rather than boxed.
-      */}
-      {project.tags.length > 0 && (
-        <section
-          className="mt-16 border-t pt-6 md:mt-20"
-          style={{ borderColor: COLORS.hairline }}
-        >
-          <h2
-            className="text-[12px] uppercase tracking-[0.18em]"
-            style={{ fontFamily: FONTS.mono, color: COLORS.muted }}
-          >
-            stack
-          </h2>
-          <p
-            className="mt-4 text-[14px] leading-loose tracking-[0.02em]"
-            style={{ fontFamily: FONTS.mono, color: COLORS.inkSoft }}
-          >
-            {project.tags.join("  ·  ")}
-          </p>
-        </section>
-      )}
     </div>
   );
 }
