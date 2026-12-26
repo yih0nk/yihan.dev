@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { CATEGORIES } from "@/lib/blogMeta";
-import { getPostsByCategory } from "@/lib/mdx";
+import { getPostsByCategory, sortDate } from "@/lib/mdx";
 
 /**
  * Newest post across every category.
@@ -15,7 +15,7 @@ export async function GET() {
 
   const newest = posts
     .filter((p) => p.date)
-    .sort((a, b) => +new Date(b.date) - +new Date(a.date))[0];
+    .sort((a, b) => +new Date(sortDate(b)) - +new Date(sortDate(a)))[0];
 
   if (!newest) return NextResponse.json({ post: null });
 
@@ -25,6 +25,7 @@ export async function GET() {
       category: newest.category,
       slug: newest.slug,
       date: newest.date,
+      updated: newest.updated,
       excerpt: newest.excerpt,
       // flat, like every post URL; the category form only works via a 308
       href: `/writing/${newest.slug}`,

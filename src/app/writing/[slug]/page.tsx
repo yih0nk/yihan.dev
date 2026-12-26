@@ -129,11 +129,10 @@ export default async function PostPage({
    * stays alongside the fields, so the two are still one entity for anything
    * that does follow references.
    *
-   * `dateModified` is the publication date, not the file mtime. mtime changes
-   * when a typo is fixed, when the repo is re-cloned, and on every CI checkout,
-   * so it would report the post as freshly updated on builds that changed
-   * nothing about it. There is no edit-date field in the frontmatter; until
-   * there is, the honest answer is that the post is unchanged since publication.
+   * `dateModified` is `updated` when set, else the publication date — never
+   * the file mtime. mtime changes when a typo is fixed, when the repo is
+   * re-cloned, and on every CI checkout, so it would report the post as
+   * freshly updated on builds that changed nothing about it.
    */
   const postLd = {
     "@context": "https://schema.org",
@@ -142,7 +141,7 @@ export default async function PostPage({
     description: post.excerpt || undefined,
     url: `${SITE_URL}/writing/${slug}`,
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/writing/${slug}` },
-    ...(post.date ? { datePublished: post.date, dateModified: post.date } : {}),
+    ...(post.date ? { datePublished: post.date, dateModified: post.updated || post.date } : {}),
     ...(post.image ? { image: `${SITE_URL}${post.image}` } : {}),
     author: {
       "@type": "Person",
@@ -190,6 +189,7 @@ export default async function PostPage({
         >
           {post.date && formatPostDate(post.date)}
           {post.date && "  ·  "}
+          {post.updated && `updated ${formatPostDate(post.updated)}  ·  `}
           {readingTime(post.content)} min read
         </p>
       </header>

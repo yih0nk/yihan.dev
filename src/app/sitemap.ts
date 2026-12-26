@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/site";
-import { getAllPosts, getWelcomePost } from "@/lib/mdx";
+import { getAllPosts, getWelcomePost, sortDate } from "@/lib/mdx";
 import { projects } from "@/lib/projects";
 
 /**
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getAllPosts(),
   ].map((post) => ({
     url: `${SITE_URL}/writing/${post.slug}`,
-    ...(post.date ? { lastModified: new Date(post.date) } : {}),
+    ...(sortDate(post) ? { lastModified: new Date(sortDate(post)) } : {}),
   }));
 
   return [...staticRoutes, ...projectRoutes, ...postRoutes];

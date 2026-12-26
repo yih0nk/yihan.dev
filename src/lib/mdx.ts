@@ -17,9 +17,15 @@ export interface PostMeta {
   slug: string;
   title: string;
   date: string;
+  updated?: string;
   excerpt: string;
   category: PostCategory | "welcome";
   image?: string;
+}
+
+/** The date a post sorts by: `updated` when set, otherwise `date`. */
+export function sortDate(post: Pick<PostMeta, "date" | "updated">): string {
+  return post.updated || post.date;
 }
 
 /**
@@ -55,6 +61,11 @@ function isoDate(value: unknown): string {
   return value ? String(value) : "";
 }
 
+/** Optional `updated:` frontmatter, normalised like `date`; absent stays absent. */
+function updatedField(value: unknown): { updated?: string } {
+  const updated = isoDate(value);
+  return updated ? { updated } : {};
+}
 
 
 /**
@@ -67,7 +78,7 @@ function isoDate(value: unknown): string {
  */
 export function getAllPosts(): PostMeta[] {
   return CATEGORIES.flatMap((c) => getPostsByCategory(c)).sort((a, b) =>
-    a.date < b.date ? 1 : -1,
+    sortDate(a) < sortDate(b) ? 1 : -1,
   );
 }
 
@@ -97,6 +108,7 @@ export function getPostsByCategory(category: PostCategory): PostMeta[] {
         slug,
         title: data.title ?? slug,
         date: isoDate(data.date),
+        ...updatedField(data.updated),
         excerpt: data.excerpt ?? "",
         category,
         image: data.image,
@@ -104,7 +116,7 @@ export function getPostsByCategory(category: PostCategory): PostMeta[] {
       };
     })
     .filter((p) => !p.draft)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => (sortDate(a) < sortDate(b) ? 1 : -1));
 }
 
 /** Slugs are file names: lowercase words and dashes, never a path. */
@@ -120,6 +132,7 @@ export function getPost(category: PostCategory, slug: string): Post | null {
     slug,
     title: data.title ?? slug,
     date: isoDate(data.date),
+    ...updatedField(data.updated),
     excerpt: data.excerpt ?? "",
     category,
     image: data.image,
@@ -181,6 +194,7 @@ export function getWelcomePost(): Post | null {
     slug: "welcome",
     title: data.title ?? "welcome to my thought dumps.",
     date: isoDate(data.date),
+    ...updatedField(data.updated),
     excerpt: data.excerpt ?? "",
     category: "welcome",
     image: data.image,

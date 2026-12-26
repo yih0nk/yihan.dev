@@ -180,6 +180,12 @@ export default function PostList({
                   style={{ fontFamily: FONTS.mono, color: COLORS.muted }}
                 >
                   {formatDate(post.date)}
+                  {post.updated && (
+                    <>
+                      <span aria-hidden>{'  ·  '}</span>
+                      updated {formatDate(post.updated)}
+                    </>
+                  )}
                   <span aria-hidden>{'  ·  '}</span>
                   <span className="uppercase tracking-[0.18em]">{post.category}</span>
                 </p>
