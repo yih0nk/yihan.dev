@@ -2,10 +2,12 @@ import type { ComponentType } from 'react'
 
 import AlignDemo from './AlignDemo'
 import ScrubDemo from './ScrubDemo'
+import SkyDemo from './SkyDemo'
 import type { DemoProps } from './stage'
 
 /** The interactive opening of each project page, by project slug. */
 export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'halo-scrubber': ScrubDemo,
   'fast-mafft': AlignDemo,
+  universe: SkyDemo,
 }

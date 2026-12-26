@@ -1,0 +1,9 @@
+/* the Universe opening: a sky to find planets in */
+
+.pg.wk-universe {
+  --st: #030409;
+}
+.pg.wk-universe #cs {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
