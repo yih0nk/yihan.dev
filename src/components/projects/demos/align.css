@@ -1,0 +1,55 @@
+/* the fast-mafft opening: two aligners racing on the same sequences */
+
+.pg.wk-fast-mafft {
+  --st: #07090c;
+}
+.pg.wk-fast-mafft .demo {
+  width: 640px;
+}
+.pg.wk-fast-mafft .lane {
+  margin-bottom: 20px;
+}
+.pg.wk-fast-mafft .lane .row {
+  font: 14px var(--font-mono);
+  color: #c9ccd2;
+  margin-bottom: 9px;
+  justify-content: flex-start;
+  align-items: baseline;
+}
+.pg.wk-fast-mafft .lane b {
+  font: 400 38px/1 var(--font-display);
+  color: #fff;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pg.wk-fast-mafft .stt {
+  color: #8f949c;
+}
+.pg.wk-fast-mafft .stt.ok {
+  color: #5fd08a;
+}
+.pg.wk-fast-mafft .lane canvas {
+  width: 100%;
+  height: clamp(130px,calc(44svh - 196px),182px);
+  display: block;
+}
+.pg.wk-fast-mafft .stage h1 {
+  font-size: 100px;
+}
+.pg.wk-fast-mafft .ttl {
+  width: 360px;
+}
+@media (max-width: 767px) {
+  .pg.wk-fast-mafft .demo {
+    width: auto;
+  }
+  .pg.wk-fast-mafft .lane canvas {
+    height: 140px;
+  }
+  .pg.wk-fast-mafft .stage h1 {
+    font-size: 60px;
+  }
+  .pg.wk-fast-mafft .ttl {
+    width: auto;
+  }
+}
