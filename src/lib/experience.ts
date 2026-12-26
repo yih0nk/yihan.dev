@@ -61,7 +61,7 @@ export const ROLES: Role[] = [
     location: "Los Angeles, CA",
     from: [2026, 1],
     to: [2026, 4],
-    line: "Trained competing robotaxi fleets with PPO to price and route against each other across 75 Manhattan zones.",
+    line: "Trained competing robotaxi fleets with PPO to set prices against each other across 70 Manhattan zones.",
   },
   {
     org: "Triple J Canada Consulting",

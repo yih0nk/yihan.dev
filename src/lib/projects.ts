@@ -165,11 +165,11 @@ export const projects: Project[] = [
     slug: "robotaxi-simulation",
     title: "Multi Agent RL Simulation",
     tagline:
-      "Simulating competitive ride-hailing on a real Manhattan road network, where two companies learn pricing and routing strategies through multi-agent RL.",
+      "Simulating competitive ride-hailing across Manhattan's taxi zones, where two companies learn to set prices through multi-agent RL.",
     description: [
-      "A research project at USC's SIAS Lab modeling two competing ride-hailing companies, each operating a mixed fleet of human-driven and autonomous vehicles (800 vehicles in all) across 75 Manhattan taxi zones. Companies learn zone-level pricing and routing strategies via Independent Proximal Policy Optimization (IPPO) while competing for the same customer pool.",
-      "The simulation is closed-loop: customer demand drives traffic, traffic affects routing, routing affects congestion, and congestion feeds back into the next decision. Customers choose between companies using a logit utility model based on price, wait time, and travel time.",
-      "The environment runs on SUMO with Python controlling the simulation step-by-step at 1-second resolution, using real TLC trip data from Manhattan. I integrated zonal decision-making with road-level traffic-flow models, ensuring consistency between aggregate fleet actions and link-level congestion dynamics.",
+      "A research project at USC's SIAS Lab modeling two competing ride-hailing companies, each operating a mixed fleet of human-driven and autonomous vehicles (800 vehicles in all) across 70 Manhattan taxi zones. Companies learn zone-level prices via Independent Proximal Policy Optimization (IPPO) while competing for the same customer pool.",
+      "Every 15 minutes each company sets a price multiplier for every zone and each kind of car. Customers choose between the companies and car types using a logit utility model based on price, wait time, and travel time.",
+      "Traffic can run on SUMO, with Python stepping a Manhattan road network of 27,935 segments one second at a time, and demand can come from New York's public taxi trip records. The one saved training run so far used a simpler traffic model and generated demand, and in it the two companies split riders about 50/50.",
     ],
     tags: [
       "Python",
@@ -179,7 +179,6 @@ export const projects: Project[] = [
       "TraCI",
       "Multi-Agent RL",
       "Traffic Simulation",
-      "Real TLC Data",
     ],
     image: "/images/projects/robotaxi-simulation.jpg",
     links: [
