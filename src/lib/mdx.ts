@@ -31,7 +31,7 @@ export interface PostOpener {
   art?: string;     // the picture in the band, when it is not `image`
   alt?: string;     // what the picture shows
   cut?: boolean;    // the picture is a cut-out that leans in from the right
-  accent?: string;  // link colour on this post in dark mode
+  accent?: string;  // link colour on the dark page, when the band's own hue is not the one wanted
 }
 
 /** The date a post sorts by: `updated` when set, otherwise `date`. */

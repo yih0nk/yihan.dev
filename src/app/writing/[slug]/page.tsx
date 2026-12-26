@@ -196,7 +196,10 @@ export default async function PostPage({
   );
 
   return (
-    <div className="pg post" style={{ "--post-accent": post.opener?.accent } as CSSProperties}>
+    <div
+      className={post.opener?.color || post.opener?.accent ? "pg post own" : "pg post"}
+      style={{ "--post-band": post.opener?.color, "--post-accent": post.opener?.accent } as CSSProperties}
+    >
       <JsonLd data={postLd} />
       <Opener post={post} />
       <div className="wrap read">

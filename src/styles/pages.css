@@ -527,8 +527,13 @@
   right: 24px;
   max-width: 760px;
 }
-.pg.post {
-  --ac: light-dark(var(--color-accent), var(--post-accent, var(--color-accent)));
+
+/* a post's links take the hue of its band: a light tint on the dark page, a deep one on the light page */
+.pg.post.own {
+  --ac: light-dark(
+    oklch(from var(--post-accent, var(--post-band)) 0.48 0.13 h),
+    var(--post-accent, oklch(from var(--post-band) 0.82 0.12 h))
+  );
 }
 
 /* the page title on the list pages */
