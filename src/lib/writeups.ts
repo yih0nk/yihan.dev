@@ -46,3 +46,23 @@ export function parseWriteup(source: string): WriteupSection[] {
 export function getWriteup(slug: string): WriteupSection[] {
   return parseWriteup(fs.readFileSync(path.join(DIR, `${slug}.md`), "utf8"));
 }
+
+/** A write-up as plain markdown for /llms.txt; figures are pictures, so they are left out. */
+export function writeupText(slug: string): string {
+  const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  return getWriteup(slug)
+    .flatMap((section) => [
+      section.title ? `#### ${section.title}` : "",
+      ...section.blocks.flatMap((block) => {
+        if (block.kind === "text") return [block.text];
+        if (block.kind === "code") return [["```", block.code, "```"].join("\n"), block.caption];
+        if (block.kind === "table") {
+          const lines = [row(block.head), row(block.head.map(() => "---")), ...block.rows.map(row)];
+          return [lines.join("\n"), block.caption];
+        }
+        return [];
+      }),
+    ])
+    .filter(Boolean)
+    .join("\n\n");
+}
