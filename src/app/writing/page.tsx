@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import PostList from "@/components/blog/PostList";
 import PaperPlanes from "@/components/decor/PaperPlanes";
-import { getAllPosts, getCategoryCounts, getWelcomePost } from "@/lib/mdx";
-import { COLORS, FONTS, LAYOUT } from "@/styles/tokens";
+import { getAllPosts, getCategoryCounts, getWelcomePost, type PostMeta } from "@/lib/mdx";
+import "@/styles/pages.css";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -12,82 +11,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/writing" },
 };
 
-/**
- * The writing index shows the writing.
- *
- * It used to show five bordered, rounded tiles and no posts: one pinned welcome
- * card and a 2x2 of category doors, two of which opened onto nothing. With
- * three posts across four categories the taxonomy was bigger than the thing it
- * organised, and a visitor's most likely first click landed on an empty page.
- *
- * The h1 was 48px of Source Code Pro and Instrument Serif appeared nowhere.
- * `rounded-sm` appeared on all five tiles and nowhere else on the site. The
- * "start here" label was 10px, the smallest type anywhere and below the 12px
- * floor tokens.ts calls hard.
- *
- * Welcome stays pinned, above the rule, because it is the one post that is
- * about the blog rather than in it — it does not belong in a reverse-chronology
- * that will eventually push it off the bottom.
- */
-export default function WritingPage() {
+/** The pinned post without its body, which the list does not need. */
+function pinned(): PostMeta | null {
   const welcome = getWelcomePost();
-  const posts = getAllPosts();
-  const counts = getCategoryCounts();
+  if (!welcome) return null;
+  const { content, ...meta } = welcome;
+  void content;
+  return meta;
+}
 
+/** The writing index: the welcome post pinned on top, then every post, newest first. */
+export default function WritingPage() {
   return (
-    <div className={`${LAYOUT.container} pt-[calc(var(--nav-h)+5rem)] pb-24 md:pb-32`}>
-      <header>
-        <h1
-          className="text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl"
-          style={{ fontFamily: FONTS.display }}
-        >
-          writing
-        </h1>
-        <p
-          className="mt-5 text-base leading-relaxed md:mt-6 md:text-lg"
-          style={{ fontFamily: FONTS.body, color: COLORS.muted }}
-        >
-          Things I wanted to remember, written down. Mostly late at night.
-        </p>
-      </header>
-
-      {/* Pinned. Not a card — a rule and a label, the way every other
-          promoted thing on this site is marked. */}
-      {welcome && (
-        <Link
-          href="/writing/welcome"
-          className="group mt-14 block border-t pt-6 md:mt-16"
-          style={{ borderColor: COLORS.hairline }}
-        >
-          <span
-            className="text-[12px] uppercase tracking-[0.18em]"
-            style={{ fontFamily: FONTS.mono, color: COLORS.muted }}
-          >
-            start here
-          </span>
-          <h2
-            className="mt-3 text-[32px] leading-none tracking-[-0.01em] group-hover:underline underline-offset-4"
-            style={{ fontFamily: FONTS.display }}
-          >
-            {welcome.title}
-          </h2>
-          {welcome.excerpt && (
-            <p
-              className="mt-3 text-base leading-relaxed"
-              style={{ fontFamily: FONTS.body, color: COLORS.muted }}
-            >
-              {welcome.excerpt}
-            </p>
-          )}
-        </Link>
-      )}
-
-      <section
-        className="mt-16 border-t pt-8 md:mt-20"
-        style={{ borderColor: COLORS.hairline }}
-      >
-        <PostList posts={posts} counts={counts} />
-      </section>
+    <div className="pg">
+      <div className="wrap hd wl">
+        <h1>writing</h1>
+        <p>Things I wanted to remember, written down. Mostly late at night.</p>
+        <PostList welcome={pinned()} posts={getAllPosts()} counts={getCategoryCounts()} />
+      </div>
 
       {/* paper planes gliding in the margins; grab one and throw it */}
       <PaperPlanes />
