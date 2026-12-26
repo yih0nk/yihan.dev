@@ -1,12 +1,9 @@
-import { readFile } from "fs/promises";
-import path from "path";
-
 import { ImageResponse } from "next/og";
 
 import { getAllPosts, getPostBySlug, getWelcomePost } from "@/lib/mdx";
 import { formatPostDate } from "@/lib/blogMeta";
-import { publicImageSize } from "@/lib/imageSize";
 import { OG_FONT, ogFonts } from "@/lib/og/fonts";
+import { ogPicture } from "@/lib/og/picture";
 import { SITE_NAME } from "@/lib/site";
 import { COLORS_LIGHT } from "@/styles/tokens";
 
@@ -72,22 +69,6 @@ function titleSizeBeside(title: string): number {
   return 104;
 }
 
-/** The most room a picture gets on the card. */
-const PICTURE = { width: 500, height: 430 };
-
-/** A picture under /public as a data URL at the size it is drawn, since Satori cannot read a path. */
-async function picture(src: string) {
-  const size = publicImageSize(src);
-  if (!size) return null;
-  const data = await readFile(path.join(process.cwd(), "public", src));
-  const fit = Math.min(PICTURE.width / size.width, PICTURE.height / size.height);
-  return {
-    url: `data:image/${/\.png$/i.test(src) ? "png" : "jpeg"};base64,${data.toString("base64")}`,
-    width: Math.round(size.width * fit),
-    height: Math.round(size.height * fit),
-  };
-}
-
 export default async function Image({
   params,
 }: {
@@ -105,7 +86,7 @@ export default async function Image({
   // a post with no band of its own keeps the plain card
   const opener = post?.opener ?? {};
   const art = opener.art ?? post?.image;
-  const shown = art ? await picture(art) : null;
+  const shown = art ? await ogPicture(art) : null;
   const ink = opener.color ? (opener.ink ?? "#ffffff") : COLORS_LIGHT.ink;
   const small = {
     display: "flex",
