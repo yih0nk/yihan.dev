@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react'
 
+import ScrubDemo from './ScrubDemo'
 import type { DemoProps } from './stage'
 
 /** The interactive opening of each project page, by project slug. */
-export const DEMOS: Record<string, ComponentType<DemoProps>> = {}
+export const DEMOS: Record<string, ComponentType<DemoProps>> = {
+  'halo-scrubber': ScrubDemo,
+}

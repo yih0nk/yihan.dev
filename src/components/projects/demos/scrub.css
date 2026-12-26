@@ -1,0 +1,119 @@
+/* the Halo Scrubber opening: an email you scrub by dragging a line down it */
+
+.pg.wk-halo-scrubber {
+  --st: #000;
+}
+.pg.wk-halo-scrubber #doc {
+  position: relative;
+  background: #fbfbfd;
+  color: #17181b;
+  border-radius: 10px;
+  font: clamp(20px,2.05vw,32px)/1.95 var(--font-mono);
+  flex: 1;
+  user-select: none;
+  cursor: ns-resize;
+}
+.pg.wk-halo-scrubber .bar {
+  height: 36px;
+  background: #ececef;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  font: 12px var(--font-body);
+  color: #6b6d73;
+}
+.pg.wk-halo-scrubber .bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 9px;
+}
+.pg.wk-halo-scrubber .bar span {
+  margin: 0 auto;
+  transform: translateX(-25px);
+}
+.pg.wk-halo-scrubber #doc pre {
+  font: inherit;
+  padding: clamp(16px,3.2svh,34px) 40px 26px;
+  white-space: pre-wrap;
+}
+.pg.wk-halo-scrubber .stage h1 {
+  font-size: 104px;
+}
+.pg.wk-halo-scrubber .r {
+  background: #ffdcd8;
+  color: #a3150a;
+  box-shadow: 0 2px 0 #e8574b;
+  padding: 1px 2px;
+}
+.pg.wk-halo-scrubber .g {
+  background: #d5f5e0;
+  color: #0f6b34;
+  box-shadow: 0 2px 0 #28b765;
+  padding: 1px 2px;
+  animation: scrub-pop .25s;
+}
+.pg.wk-halo-scrubber .k {
+  box-shadow: 0 2px 0 #2d8fd5;
+  animation: scrub-pop .25s;
+}
+@keyframes scrub-pop {
+  from {
+    opacity: .2;
+  }
+}
+.pg.wk-halo-scrubber .scan {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  height: 30px;
+  margin-top: -14px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.pg.wk-halo-scrubber .scan:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 2px;
+  background: #3fd07a;
+  box-shadow: 0 0 26px 4px rgba(63,208,122,.55);
+}
+.pg.wk-halo-scrubber .scan:after {
+  content: "drag";
+  position: absolute;
+  right: -6px;
+  top: 2px;
+  font: 12px/26px var(--font-mono);
+  background: #3fd07a;
+  color: #04130a;
+  padding: 0 11px;
+  border-radius: 14px;
+}
+@media (max-width: 1099px) {
+  .pg.wk-halo-scrubber #doc {
+    flex: none;
+  }
+}
+@media (max-width: 767px) {
+  .pg.wk-halo-scrubber .stage h1 {
+    font-size: 60px;
+  }
+  .pg.wk-halo-scrubber #doc {
+    font-size: 12px;
+    line-height: 2.1;
+  }
+  .pg.wk-halo-scrubber #doc pre {
+    padding: 14px 16px 18px;
+  }
+  .pg.wk-halo-scrubber .scan {
+    left: -6px;
+    right: -6px;
+  }
+  .pg.wk-halo-scrubber .scan:after {
+    top: -13px;
+  }
+}
