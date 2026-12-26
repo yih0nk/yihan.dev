@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/writing/[slug]/opengraph-image": ["./src/lib/og/fonts/**"],
   },
+  async headers() {
+    return [
+      // demo data and the Wrapped story page are parts of project pages, not pages to list in search
+      { source: "/demos/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
+  },
   async redirects() {
     return [
       // /agent.md and /agent.txt were two routes emitting one document — the
