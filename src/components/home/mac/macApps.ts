@@ -1,18 +1,6 @@
 import type { Piano } from './macPiano'
 import { PATS, TOOL_SPR, type Raster, type Rect, type Spr, buildIcon, folderOutline, fromRows, glyph, inRect, outlined, tw, wrapPx } from './macRaster'
 
-/**
- * The Classic's applications and desk accessories: paint, the piano, the guest
- * book, and the calculator, note pad, alarm clock and control panel.
- *
- * Each is an `App`: it draws itself into its window's content rectangle and
- * takes the pointer and the keyboard in content-local pixels. MacHero's window
- * manager owns the windows, the menus and the clock; an app only knows its
- * own content, plus what `AppCtx` hands it (the time, sounds, preferences, the
- * shared clipboard). Every control drawn here does something: there is no
- * greyed-out furniture anywhere on this desktop.
- */
-
 // ── shared ────────────────────────────────────────────────────────────────
 export type Bits = { w: number; h: number; d: Uint8Array }
 export type Clip = { text: string | null; bits: Bits | null }
@@ -23,7 +11,6 @@ export type Prefs = {
   volume: number
   /** How many times a chosen menu item blinks. */
   blinks: number
-  /** Insertion point blink rate. */
   caret: 'slow' | 'fast'
 }
 export const DEFAULT_PREFS: Prefs = { pattern: [...PATS[2]], volume: 5, blinks: 2, caret: 'slow' }
@@ -39,7 +26,7 @@ export interface AppCtx {
   prefs: Prefs
   setPrefs(p: Partial<Prefs>): void
   clip: Clip
-  /** The piano, once sound has been unlocked by a gesture. */
+  /** null until a gesture has unlocked sound */
   piano(): Piano | null
   /** Redraw the desktop (for something that arrives later, like the network). */
   dirty(): void
@@ -51,7 +38,7 @@ export interface App {
   /** `held` is true while the button is down after a `down` in this app. */
   move?(x: number, y: number, held: boolean): void
   up?(x: number, y: number): void
-  /** A key while this app's window is in front. True if it was taken. */
+  /** returns true if the key was taken */
   key?(key: string): boolean
   keyUp?(key: string): boolean
   cursor?(x: number, y: number): CursorName | null
@@ -59,7 +46,6 @@ export interface App {
   busy?(): boolean
   can?(op: EditOp): boolean
   edit?(op: EditOp): void
-  /** Its window closed. */
   closed?(): void
   /** The text field being typed into, if any: a phone's keyboard is brought up for it. */
   textField?(): { value: string; max: number } | null
@@ -100,7 +86,6 @@ export const savePrefs = (p: Prefs) => store.set('yh:mac-prefs', p)
 /** Whether the system font can draw a character (anything else is not typed at all). */
 const typeable = (ch: string) => ch === ' ' || ch === '\n' || glyph(ch) !== glyph('\u0000') || ch === '?'
 
-/** A push button: rounded corners, centred label, inverted while held. */
 export function button(R: Raster, r: Rect, label: string, held = false, bold = false) {
   R.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, held ? 1 : 0)
   R.rect(r.x + 2, r.y, r.w - 4, 1, 1)
@@ -113,7 +98,6 @@ export function button(R: Raster, r: Rect, label: string, held = false, bold = f
   R.px(r.x + r.w - 2, r.y + r.h - 2, 1)
   R.text(label, r.x + Math.round((r.w - tw(label, bold)) / 2), r.y + Math.floor((r.h - 9) / 2), held ? 0 : 1, bold)
 }
-/** A round radio button, filled when chosen. */
 function radio(R: Raster, x: number, y: number, on: boolean) {
   const ring = ['..###..', '.#...#.', '#.....#', '#.....#', '#.....#', '.#...#.', '..###..']
   ring.forEach((row, j) => [...row].forEach((ch, i) => ch === '#' && R.px(x + i, y + j, 1)))
@@ -122,7 +106,6 @@ function radio(R: Raster, x: number, y: number, on: boolean) {
 
 export const ARROW_L = fromRows(['...#', '..##', '.###', '####', '.###', '..##', '...#'])
 export const ARROW_R = fromRows(['#...', '##..', '###.', '####', '###.', '##..', '#...'])
-/** An arrow in a small square button. */
 function arrowBtn(R: Raster, r: Rect, s: Spr, held: boolean) {
   R.rect(r.x, r.y, r.w, r.h, held ? 1 : 0)
   R.frame(r.x, r.y, r.w, r.h)
@@ -133,7 +116,7 @@ function arrowBtn(R: Raster, r: Rect, s: Spr, held: boolean) {
 export const IBEAM = outlined(['##.##', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '##.##'])
 const SELECT_SPR = fromRows(['#.#.#.#.#.#.', '...........#', '#...........', '...........#', '#...........', '...........#', '#...........', '.#.#.#.#.#.#'])
 
-/** A paper dart, nose to the left, for the screensaver. White body, ink edge. */
+/** a paper dart for the screensaver, nose to the left */
 export const PLANE = buildIcon(26, 13, (p) => {
   p.line(0, 6, 25, 0)
   p.line(0, 6, 25, 12)
@@ -142,7 +125,6 @@ export const PLANE = buildIcon(26, 13, (p) => {
   p.line(0, 6, 20, 6)
   p.line(3, 6, 25, 3)
 })
-/** The alarm clock, small, for the menu bar while it rings. */
 export const BELL = fromRows(['#.....#', '.#####.', '#.....#', '#..#..#', '#..##.#', '#.....#', '.#####.', '#.....#'])
 
 export const MORE_ICONS = {
@@ -224,11 +206,6 @@ const PAL = (i: number): Rect => ({ x: 4 + (i % 2) * 21, y: 4 + Math.floor(i / 2
 const PATR = (i: number): Rect => ({ x: PCX + i * 24, y: PCY + DH + 9, w: 22, h: 17 })
 const PAT_IN_HAND: Rect = { x: 4, y: 68, w: 41, h: 26 }
 
-/**
- * Paint, one bit, with the period's tools: the marquee (drag out a selection,
- * drag it to move the pixels, cut, copy and paste it), pencil, brush, spray
- * and eraser, and a patterned ink chosen from the strip below the page.
- */
 export class Paint implements App {
   doc: Uint8Array = new Uint8Array(DW * DH)
   private undoDoc: Uint8Array | null = null
@@ -279,7 +256,7 @@ export class Paint implements App {
   drop() {
     const s = this.sel
     if (s?.bits) {
-      // opaque, as the marquee always was: its white covers what it lands on
+      // opaque: the selection's white covers what it lands on
       for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) this.setPx(s.x + i, s.y + j, s.bits.d[j * s.w + i])
     }
     this.sel = null
@@ -381,7 +358,7 @@ export class Paint implements App {
     }
     this.drop()
     this.snapshot()
-    // the pencil draws white when it starts on black, as it always did
+    // the pencil draws white when it starts on black
     this.stroke = { x: dx, y: dy, ink: this.doc[dy * DW + dx] ? 0 : 1 }
     if (this.tool === 'spray') this.spray(dx, dy)
     else this.stamp(dx, dy)
@@ -486,7 +463,7 @@ const KX = 8
 const KY = 20
 const WHITES = 15 // two octaves and the top C
 const WHITE_STEPS = [0, 2, 4, 5, 7, 9, 11]
-/** Letters on the home row play the white keys, the row above the black ones, as on any software piano. */
+/** home row plays the white keys, the row above the black ones */
 const KEYMAP: Record<string, number> = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, ';': 16, "'": 17 }
 export const PIANO_SIZE = { w: KX * 2 + WHITES * WK + 1, h: KY + WH + 22 }
 
@@ -561,7 +538,6 @@ export class PianoApp implements App {
   }
   move(x: number, y: number, held: boolean) {
     if (!held || this.mouseNote < 0) return
-    // a glissando: drag along the keys
     const m = this.noteAt(x, y)
     if (m === this.mouseNote) return
     this.off(this.mouseNote)
@@ -643,13 +619,7 @@ const ago = (ms: number) => {
 /** What the system font can draw; anything else in a stored note shows as nothing. */
 const drawable = (s: string) => [...s].filter((ch) => typeable(ch) && ch !== '\n').join('')
 
-/**
- * The guest book: leave your name and a line, and it stays on the wall for
- * everyone who opens the machine after you. The wall lives on the server
- * (/api/guestbook), which also does the moderation; this only checks what it
- * can say instantly (an empty field, a note too long) and shows the server's
- * reason when a note does not go up.
- */
+/** the server (/api/guestbook) stores and moderates; this checks only empty fields and length */
 export class GuestBook implements App {
   private notes: GNote[] = []
   private state: 'loading' | 'ready' | 'offline' = 'loading'
@@ -669,7 +639,6 @@ export class GuestBook implements App {
   private phase = () => Math.floor(this.ctx.wall() / (this.ctx.prefs.caret === 'fast' ? 280 : 560))
   constructor(private ctx: AppCtx) {}
 
-  /** Fetch the wall (on open, and again if it has been a while). */
   load() {
     if (this.ctx.wall() - this.loadedAt < 20_000 && this.state === 'ready') return
     this.loadedAt = this.ctx.wall()
@@ -687,7 +656,6 @@ export class GuestBook implements App {
       })
   }
   private lines = (n: GNote) => wrapPx(drawable(n.note), G.list.w - 8)
-  /** Lay the notes into pages that fit the list. */
   private paginate() {
     this.pages = []
     let cur: number[] = []
@@ -784,7 +752,6 @@ export class GuestBook implements App {
         y += 5
       }
     }
-    // the pager, only when there is more than a page (nothing here that cannot be clicked)
     const at = (r: Rect) => ({ x: c.x + r.x, y: c.y + r.y, w: r.w, h: r.h })
     if (this.pages.length > 1) {
       if (this.page < this.pages.length - 1) arrowBtn(R, at(G.older), ARROW_L, this.held === G.older)
@@ -796,7 +763,7 @@ export class GuestBook implements App {
     for (let x = c.x + 8; x < c.x + GUEST_SIZE.w - 8; x += 2) R.px(x, c.y + 137, 1)
     R.text('name', c.x + 10, c.y + G.name.y + 3, 1, true)
     this.box(R, c, G.name, this.name, this.field === 'name', false)
-    // optional, and private: it goes to Yihan, never onto the wall
+    // email is optional and private: it goes to the owner, never onto the wall
     R.text('email', c.x + 180, c.y + G.email.y + 3, 1, true)
     this.box(R, c, G.email, this.email, this.field === 'email', false)
     if (!this.email && this.field !== 'email') R.text('optional', c.x + G.email.x + 4, c.y + G.email.y + 3)
@@ -920,7 +887,6 @@ const calcRect = (q: (typeof CALC_KEYS)[number]): Rect => ({
 })
 export const CALC_SIZE = { w: CX0 * 2 + 4 * CK + 3 * CG, h: CY0 + 5 * (CK + CG - 4) + 4 }
 
-/** The four-function calculator, immediate execution, the keys clickable and typeable. */
 export class Calculator implements App {
   private entry = '0'
   private acc: number | null = null
@@ -1070,12 +1036,6 @@ function layout(t: string, maxW: number): Line[] {
   return lines
 }
 
-/**
- * The note pad: eight pages that remember what was typed on them (in this
- * browser), turned by the dog-ear at the bottom corner. Click to place the
- * insertion point, drag to select; typing, cut, copy, paste, clear and undo
- * all work on the page.
- */
 export class NotePad implements App {
   private pages: string[]
   private page = 0
@@ -1110,7 +1070,6 @@ export class NotePad implements App {
     if (force || now - this.lastType > 900) this.undoState = { page: this.page, text: this.text, caret: this.caret }
     this.lastType = force ? -1e9 : now
   }
-  /** Replace the selection with `s`, if the page still fits. */
   private replace(s: string, force = false) {
     const [a, b] = this.selRange()
     const next = this.text.slice(0, a) + s + this.text.slice(b)
@@ -1183,7 +1142,6 @@ export class NotePad implements App {
     }
     const p = this.hit(x, y)
     if (dbl) {
-      // a double click takes the word
       const t = this.text
       let a = p
       let b = p
@@ -1281,11 +1239,6 @@ const AL = {
 const clock12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12}`
 const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`)
 
-/**
- * The alarm clock: the time where you are, to the second, and an alarm you
- * set with the arrows and switch on. When it goes off the menu bar's star
- * trades places with a bell and the machine chimes, until you look.
- */
 export class AlarmClock implements App {
   set: AlarmSet
   ringing = false
@@ -1315,7 +1268,6 @@ export class AlarmClock implements App {
       this.ctx.sfx('chime')
     }
   }
-  /** Looked at: the ringing stops. */
   hush() {
     this.ringing = false
   }
@@ -1372,12 +1324,6 @@ const CP = {
 const blinkRadio = (i: number): Rect => ({ x: 136 + i * 30, y: 70, w: 26, h: 10 })
 const caretRadio = (i: number): Rect => ({ x: 136 + i * 46, y: 110, w: 42, h: 10 })
 
-/**
- * The control panel: the desktop pattern (edit it in fat bits, or step through
- * the presets), the speaker volume, how many times a chosen menu item blinks,
- * and how fast the insertion point does. Everything takes effect at once and
- * is remembered.
- */
 export class ControlPanel implements App {
   private held: Rect | null = null
   private painting: number | null = null // the bit being laid while dragging in fat bits
@@ -1397,7 +1343,6 @@ export class ControlPanel implements App {
   draw(R: Raster, c: Rect) {
     const at = (r: Rect) => ({ x: c.x + r.x, y: c.y + r.y, w: r.w, h: r.h })
     R.text('desktop pattern', c.x + 10, c.y + 7)
-    // fat bits
     const f = at(CP.fat)
     R.frame(f.x - 1, f.y - 1, f.w + 2, f.h + 2)
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) R.rect(f.x + x * 7, f.y + y * 7, 6, 6, this.bit(x, y))
@@ -1409,7 +1354,6 @@ export class ControlPanel implements App {
     R.text('click the bits to draw', c.x + 10, c.y + 106)
     R.text('or step through the set', c.x + 10, c.y + 118)
     for (let y = c.y + 8; y < c.y + CONTROL_SIZE.h - 8; y += 2) R.px(c.x + 124, y, 1)
-    // volume
     R.text('speaker volume', c.x + 136, c.y + 7)
     const s = at(CP.slider)
     R.rect(s.x, s.y + 6, s.w, 2, 1)
@@ -1422,21 +1366,19 @@ export class ControlPanel implements App {
     R.rect(kx - 3, s.y, 7, 9, 0)
     R.frame(kx - 3, s.y, 7, 9)
     R.rect(kx - 1, s.y + 2, 3, 5, 1)
-    // menu blinking
     R.text('menu blinking', c.x + 136, c.y + 56)
     for (let i = 0; i < 3; i++) {
       const r = at(blinkRadio(i))
       radio(R, r.x, r.y + 1, this.ctx.prefs.blinks === i + 1)
       R.text(String(i + 1), r.x + 10, r.y)
     }
-    // insertion point
     R.text('insertion point blinking', c.x + 136, c.y + 96)
     ;(['slow', 'fast'] as const).forEach((v, i) => {
       const r = at(caretRadio(i))
       radio(R, r.x, r.y + 1, this.ctx.prefs.caret === v)
       R.text(v, r.x + 10, r.y)
     })
-    // the bar of the insertion point, blinking at the chosen rate, beside the radios
+    // a sample insertion point, blinking at the chosen rate
     this.shownPhase = this.phase()
     if (this.shownPhase % 2 === 0) R.rect(c.x + 236, c.y + 109, 1, 11, 1)
   }
@@ -1489,5 +1431,4 @@ export class ControlPanel implements App {
   }
 }
 
-/** The folder sprite, re-exported for MacHero's list view and windows. */
 export const FOLDER_ICON = () => buildIcon(32, 32, folderOutline)

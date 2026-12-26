@@ -4,28 +4,6 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-/**
- * The studio kit: everything that makes an object on the homepage look shot
- * rather than rendered, shared by whatever sits in the hero (the Classic Mac
- * today; it was written for the CRT that came before it).
- *
- * Plastic parts are lofts of rounded rectangles: every ring has the same
- * points in the same order (corner arcs plus subdivided straight edges), so a
- * profile drawn as a filleted polyline in (inset, depth) becomes one smooth
- * surface with no seams to shade wrong. The compact keyboard (case, sculpted
- * caps, the rows' heights and angles) is built the same way.
- *
- * Fine detail that geometry would make expensive is shaded instead: the
- * plastics carry an "orange peel" of analytic gradient noise that tilts the
- * normal (and the clearcoat's), faded out once a bump is smaller than a pixel;
- * vents, slots and recesses are decals that ray-march a pocket behind the
- * surface, so they read as cut from any angle.
- *
- * Then the light: a softbox studio as a PMREM environment, and a post chain
- * (multisampled half-float target, ground-truth AO, restrained bloom, and a
- * NaN scrub for Metal) that the frame goes through on its way to the canvas.
- */
-
 // ── keyboard ──────────────────────────────────────────────────────────────
 export const U = 0.066 // one key unit
 export const KB_W = 1.1
@@ -40,19 +18,14 @@ export const WELL_D = 5 * U + 0.016
 export const CAP_H = 0.03
 export const CAP_Y = KB_FLOOR + 0.0055 + CAP_H / 2 // skirts just clear of the plate
 export const TRAVEL = 0.012
-/** Sculpted rows, number row first: the tops tilt toward the typist at the back and away at the front. */
+/** one per row, number row first */
 export const ROW_TILT = [0.15, 0.075, 0.0, -0.055, -0.085]
 export const ROW_LIFT = [0.0042, 0.0022, 0.0, 0.0008, 0.0014]
 
 // ── lofting ───────────────────────────────────────────────────────────────
 export type P2 = [number, number]
 
-/**
- * A rounded rectangle as a closed ring, counter-clockwise from the top right:
- * corner arcs of `segC` steps and straight edges cut into `nx` (top, bottom)
- * and `ny` (sides) spans. Same counts, same point order, so any two rings can
- * be stitched or blended.
- */
+/** a closed ring, counter-clockwise from the top right; same counts and order, so rings stitch */
 export function rrRing(w: number, h: number, r: number, cy = 0, segC = 10, nx = 1, ny = 1): P2[] {
   r = Math.max(0, Math.min(r, w / 2 - 1e-6, h / 2 - 1e-6))
   const hw = Math.max(0, w / 2 - r)
@@ -83,7 +56,7 @@ export function rrRing(w: number, h: number, r: number, cy = 0, segC = 10, nx = 
 
 export const mixRing = (a: P2[], b: P2[], s: number): P2[] => a.map(([x, y], i) => [x + (b[i][0] - x) * s, y + (b[i][1] - y) * s])
 
-/** A ring placed in 3D: in the xy plane at depth `h` (or, `up`, flat in xz at height `h`, its +y toward the back). */
+/** a ring in 3D: in xy at depth h, or (up) flat in xz at height h with +y toward the back */
 export function lift(ring: P2[], h: number | ((x: number, y: number, i: number) => number), up = false): number[] {
   const out: number[] = []
   ring.forEach(([x, y], i) => {
@@ -94,7 +67,7 @@ export function lift(ring: P2[], h: number | ((x: number, y: number, i: number) 
   return out
 }
 
-/** Stitch rings (equal counts) into one indexed, smooth-shaded surface; it faces the side the rings advance toward. */
+/** rings need equal counts; the surface faces the side the rings advance toward */
 export function stitch(rings: number[][]): THREE.BufferGeometry {
   const n = rings[0].length / 3
   const pos = new Float32Array(rings.length * n * 3)
@@ -113,7 +86,7 @@ export function stitch(rings: number[][]): THREE.BufferGeometry {
   return g
 }
 
-/** A polyline of [u, v, radius] with its corners rounded off (quadratic arcs between the tangent points). */
+/** pts are [u, v, corner radius]; corners are rounded with quadratic arcs */
 export function fillet(pts: [number, number, number][], steps = 6): P2[] {
   const out: P2[] = []
   const push = (u: number, v: number) => {
@@ -142,7 +115,6 @@ export function fillet(pts: [number, number, number][], steps = 6): P2[] {
   return out
 }
 
-/** Weld coincident vertices and recompute normals, so bevels shade smooth instead of faceted. */
 export function smooth(g: THREE.BufferGeometry): THREE.BufferGeometry {
   g.deleteAttribute('normal')
   g.deleteAttribute('uv')
@@ -152,7 +124,7 @@ export function smooth(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return m
 }
 
-/** Orient a flat (xy, facing +z) part onto a surface, its +y as close to `up` as the surface allows. */
+/** puts a flat part (xy, facing +z) on a surface, its +y as near to up as the surface allows */
 export function placeOn(o: THREE.Object3D, pos: THREE.Vector3, n: THREE.Vector3, up = new THREE.Vector3(0, 1, 0), lift = 0.0006) {
   const z = n.clone().normalize()
   const x = new THREE.Vector3().crossVectors(up, z).normalize()
@@ -162,11 +134,7 @@ export function placeOn(o: THREE.Object3D, pos: THREE.Vector3, n: THREE.Vector3,
   return o
 }
 
-/**
- * A keycap of `w` units, centred on its middle: walls drafted in toward a
- * rounded top edge, and a dish (spherical on a 1u cap, a long trough on the
- * wide ones) pressed into the top.
- */
+/** w is in key units; the cap is centred on its middle */
 export function keycapGeometry(w: number): THREE.BufferGeometry {
   const bw = w * U - 0.0105
   const bd = U - 0.0105
@@ -202,7 +170,6 @@ export function keycapGeometry(w: number): THREE.BufferGeometry {
   return stitch(rings)
 }
 
-/** The keyboard case: underside, walls with a small step and a chamfer, the deck, and a well rolled down to the plate. */
 export function caseGeometry(): THREE.BufferGeometry {
   const C = 10
   const NX = 30
@@ -240,7 +207,7 @@ export function caseGeometry(): THREE.BufferGeometry {
 }
 
 // ── textures ──────────────────────────────────────────────────────────────
-/** A soft blurred rounded rectangle on a canvas (drawn off-canvas with the shadow offset back: ctx.filter is not in every Safari). */
+/** blurs with an offset shadow of an off-canvas shape: ctx.filter is not in every Safari */
 function blurRect(c: HTMLCanvasElement, pw: number, ph: number, r: number, blur: number, color: string) {
   const x = c.getContext('2d')!
   x.shadowColor = color
@@ -252,7 +219,6 @@ function blurRect(c: HTMLCanvasElement, pw: number, ph: number, r: number, blur:
   x.fill()
 }
 
-/** A soft blurred rounded rectangle, for baked contact shadows. */
 export function shadowTexture(w: number, h: number, r: number, blur: number): THREE.CanvasTexture {
   const S = 256
   const c = document.createElement('canvas')
@@ -264,13 +230,6 @@ export function shadowTexture(w: number, h: number, r: number, blur: number): TH
 }
 
 // ── the studio ────────────────────────────────────────────────────────────
-/**
- * A product photographer's studio as a PMREM environment: a grey room that
- * darkens toward the ceiling (a pale desk bounces light from below), and
- * feathered softboxes (a big key high on the left, a fill strip, a rim strip
- * behind on the right, a long overhead strip) whose highlights roll across
- * the curved bevels instead of clipping.
- */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
   const scene = new THREE.Scene()
   const room = new THREE.SphereGeometry(14, 48, 24)
@@ -279,8 +238,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / 14
     const z = p.getZ(i) / 14
-    // the photographer's side is flagged off dark, so the tube reflects a dim
-    // room and the softboxes rather than a grey wall
+    // the camera's side of the room goes dark, so the tube reflects softboxes, not a grey wall
     const front = Math.min(1, Math.max(0, (z - 0.05) / 0.75))
     const v = (y < 0 ? 0.44 + 0.12 * -y : 0.44 - 0.26 * y) * (1 - 0.62 * front * front * (3 - 2 * front))
     col.set([v, v * 0.985, v * 0.96], i * 3)
@@ -307,8 +265,8 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
     mesh.lookAt(0, 0.3, 0)
     scene.add(mesh)
   }
-  card(3.8, 2.8, -4.6, 4.6, 4.2, 13) // key, high on the left: the same side as the shadow-casting sun
-  card(6.0, 2.2, 0.6, 5.6, 5.2, 2.6) // a broad diffuser high over the camera: a soft band across the top of the glass
+  card(3.8, 2.8, -4.6, 4.6, 4.2, 13) // key, high on the left: the side the shadows are cast from
+  card(6.0, 2.2, 0.6, 5.6, 5.2, 2.6) // a broad diffuser high over the camera
   card(1.6, 4.4, 5.8, 1.6, 3.0, 2.4, 0xf3f6ff) // fill strip on the right
   card(1.2, 5.2, 3.8, 3.0, -5.6, 7.5, 0xf6f8ff) // rim strip behind on the right
   card(5.4, 1.3, 0.3, 7.6, -0.6, 3.2) // overhead strip
@@ -379,11 +337,7 @@ const PEEL_ROUGH = /* glsl */ `
 
 export type Peel = { f: number; k: number; r: number }
 
-/**
- * Inject the orange peel into a standard/physical material's shader source:
- * `f` bumps per unit, `k` how far they tilt the normal, `r` how much they vary
- * the roughness. Call from onBeforeCompile; `uniforms` stays live.
- */
+/** f: bumps per unit, k: normal tilt, r: roughness variation. Call from onBeforeCompile. */
 export function injectPeel(sh: THREE.WebGLProgramParametersWithUniforms, peel: { uPeelF: { value: number }; uPeelK: { value: number }; uPeelR: { value: number } }) {
   Object.assign(sh.uniforms, peel)
   sh.vertexShader = sh.vertexShader
@@ -404,7 +358,7 @@ export function injectPeel(sh: THREE.WebGLProgramParametersWithUniforms, peel: {
 
 export const peelUniforms = (p: Peel) => ({ uPeelF: { value: p.f }, uPeelK: { value: p.k }, uPeelR: { value: p.r } })
 
-/** A plastic with the peel already wired in. `key` keeps differently-patched programs apart in three's cache. */
+/** key keeps differently patched programs apart in three's program cache */
 export function peeled<M extends THREE.MeshStandardMaterial>(m: M, p: Peel, key: string): M {
   const u = peelUniforms(p)
   m.onBeforeCompile = (sh) => injectPeel(sh, u)
@@ -412,13 +366,7 @@ export function peeled<M extends THREE.MeshStandardMaterial>(m: M, p: Peel, key:
   return m
 }
 
-/**
- * A grid of holes cut into a flat face, as a decal laid just over it. Each
- * pixel inside a hole marches the view ray into a pocket `depth` deep: if it
- * meets a wall first, the wall shades by its angle to the light (from `light`,
- * in the decal's plane) and darkens with depth; otherwise it lands on a
- * near-black floor. Outside the holes the decal is transparent.
- */
+/** a decal that ray-marches a pocket depth deep; light is a direction in the decal's plane */
 export type Holes = {
   round: boolean
   pitch: [number, number]
@@ -429,7 +377,7 @@ export type Holes = {
   mask?: number // keep only holes whose centre lies within this radius
   light?: [number, number]
   floor?: number
-  /** 0 leaves the floor see-through: only the walls draw, for a shallow recess in a lit face. */
+  /** 0 leaves the floor see-through: only the walls draw */
   floorAlpha?: number
 }
 export function holeMaterial(h: Holes): THREE.MeshLambertMaterial {
@@ -510,10 +458,7 @@ varying vec3 vHV;`,
 
 // ── post ──────────────────────────────────────────────────────────────────
 const SCRUB = /* glsl */ `
-// Inf/NaN from any shader upstream (Metal returns NaN for pow() of a negative
-// base where software renderers don't): test the bits, since fast-math can
-// fold isnan() away. Bloom blurs one bad pixel across the whole frame, so the
-// scene is scrubbed before it reaches bloom and again before it reaches the canvas.
+// Inf/NaN by bit test (fast-math folds isnan() away): bloom would smear one bad pixel everywhere
 bool badf(float x) { return (floatBitsToUint(x) & 0x7f800000u) == 0x7f800000u; }
 vec4 scrub(vec4 v) { return (badf(v.x) || badf(v.y) || badf(v.z) || badf(v.w)) ? vec4(0.0) : clamp(v, 0.0, 64.0); }
 `
@@ -554,16 +499,7 @@ export type Post = {
   aoOn: boolean
 }
 
-/**
- * The frame: the scene into a multisampled half-float target (transparent
- * where there is no computer, so the name shows through); ground-truth AO at
- * half or full resolution; a restrained bloom (high threshold, so only the
- * phosphor and the LEDs glow) built from a half-size copy; then one pass to
- * the canvas that applies the AO (a multiply on the computer, black coverage
- * on the see-through desk), adds the bloom, and tone maps. Everything at full
- * resolution is touched as few times as possible: at DPR 2 the frame is
- * memory-bound, not shader-bound.
- */
+/** touch full-resolution targets as little as possible: at DPR 2 the frame is memory-bound */
 export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, samples: number): Post {
   const rtScene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples })
   const rtHalf = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false })

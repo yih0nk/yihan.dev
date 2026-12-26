@@ -2,19 +2,9 @@ import type { CSSProperties } from 'react'
 
 import { COLORS, FONTS } from '@/styles/tokens'
 
-/**
- * What the Classic hero and its name share: the words, the one metadata
- * style, how a canvas finds the site's real faces, and the few lines of WebGL
- * plumbing the painted name runs on.
- */
-
 export const NAME = 'yihan hong'
 export const TAGLINE = 'engineer, and a few other things.'
-/**
- * The note in the Classic's about window, in his words: a greeting, then a
- * paragraph per line. All lowercase on purpose, and only what the one-bit
- * font can draw (plain letters and punctuation, no em dashes).
- */
+/** the about window's note: lowercase, and only glyphs the one-bit font has (no em dashes) */
 export const ABOUT_GREETING = 'hey! you found me :)'
 export const ABOUT_NOTE = [
   "i'm yihan, a cs + computer engineering student at usc.",
@@ -51,11 +41,7 @@ export const META: CSSProperties = {
   lineHeight: 1,
 }
 
-/**
- * The real family list behind a next/font variable. next/font hashes the family
- * name, so a canvas asked for "Instrument Serif" by name silently draws Georgia.
- * Reading the variable off <html> gives the hashed name that is actually loaded.
- */
+/** next/font hashes the family name: asked for it by name, a canvas silently draws the fallback */
 export function resolveFace(kind: 'display' | 'mono' | 'body'): string {
   const fallback = FONTS[kind]
   if (typeof document === 'undefined') return fallback
@@ -127,7 +113,7 @@ export function uploadCanvas(gl: WebGLRenderingContext, tex: WebGLTexture, src: 
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 }
 
-/** Can this browser run the machine at all? Without WebGL2: the name in type, and no machine. */
+/** false without WebGL2: the name is then set in type and there is no machine */
 export function canRunWebGL2(): boolean {
   try {
     return !!document.createElement('canvas').getContext('webgl2')

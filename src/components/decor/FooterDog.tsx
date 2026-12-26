@@ -7,39 +7,14 @@ import { COLORS_DARK, FONTS, MOTION } from '@/styles/tokens'
 
 import { DOG } from './art/dog'
 
-/**
- * The golden retriever that sits in the footer.
- *
- * Tone comes from two places at once: the glyph (light `;:` through dense `&@`)
- * and the glyph's ink. At 6px the glyph shapes alone all read as the same grey,
- * so every cell also gets its own ink strength from its density: the light fur
- * fades back and the dark patches (eye, ear, nose) stand out.
- *
- * The fur is always moving at the level of the characters: a band of denser
- * fur sweeps through it diagonally like wind, and random interior cells jump
- * two to four places up or down the ramp and drift back. Both get stronger on
- * hover, when a thought bubble comes up over its head. The outline never
- * changes and the box never moves: the drawing is a fixed grid of cells, only
- * interior cells (inked on all four sides) are ever touched, and nothing is
- * re-centred.
- *
- * The shimmer runs on rAF, so it stops in a background tab on its own, and it
- * also stops while the footer is off-screen. Under prefers-reduced-motion the
- * fur stays still and the bubble just fades in.
- */
-
 const RAMP = ' .,:;irsXA253hMHGS#9B&@'
 const FONT_PX = 6
 const LINE_H = 5
-/**
- * Resting shimmer, and the livelier one on hover: ms between ticks, random
- * cells nudged per tick, and how strong the passing ripple is (ramp steps).
- */
+/** tick: ms between ticks; nudges: random cells per tick; ripple: strength in ramp steps */
 const IDLE = { tick: 60, nudges: 14, ripple: 3 }
 const AWAKE = { tick: 45, nudges: 34, ripple: 5 }
 /** Chance a nudged cell settles back to its own glyph each tick. */
 const SETTLE = 0.18
-/** The ripple: a diagonal band that sweeps through the fur, like wind. */
 const RIPPLE_K = 0.55
 const RIPPLE_SPEED = 3.2
 
@@ -47,46 +22,25 @@ const ROWS = DOG.split('\n')
 const COLS = Math.max(...ROWS.map((r) => r.length))
 const BASE = ROWS.map((r) => [...r.padEnd(COLS)].map((ch) => Math.max(0, RAMP.indexOf(ch))))
 
-/**
- * Ink strength (alpha) for a ramp index: light fur ~22%, the densest cells ~96% in the
- * light theme; 26 to 78% in the dark one, where the tones are inverted (see
- * DARK_FLOOR) and the brightest cells are the pale fur.
- */
+/** ink alpha for a ramp index */
 const alpha = (d: number, dark: boolean) => {
   const t = (d / (RAMP.length - 1)) ** 1.3
   return (dark ? 26 + 52 * t : 22 + 74 * t) / 100
 }
 
-/**
- * The drawing is dark ink on white at heart. With light ink, dense would mean
- * bright and the dog would read as a photo negative, its shadows glowing. So in
- * the dark theme the interior is drawn inverted, pale fur bright and shadow
- * dim, with a floor of `A` so the shaded side of the head never drops into the
- * page. Edge cells keep their own light glyphs, or the outline becomes a rim.
- */
+/** dark theme: interior tones are inverted, floored at A so shadow never sinks into the page */
 const DARK_FLOOR = RAMP.indexOf('A')
 
-/**
- * Glyphs can spill past their 5px row (the face is 6px); the canvas keeps this
- * much room above and below the grid so the top and bottom rows are not cut.
- */
+/** px above and below the grid: 6px glyphs spill past their 5px rows */
 const PAD = 2
 
-/**
- * It is drawn on a canvas, not as a grid of text. As 1,064 spans, every tick
- * of the shimmer re-laid out and repainted the whole block: a steady 60ms of
- * main-thread work each second the footer was on screen, which is what a
- * scroll competes with. Each tone is drawn once into a strip of glyphs, and a
- * tick is one clear and a copy per inked cell.
- */
+/** a canvas, not a grid of spans: 1,064 spans re-laid out the whole block on every shimmer tick */
 export default function FooterDog({ className = '' }: { className?: string }) {
   const artRef = useRef<HTMLCanvasElement | null>(null)
   const [awake, setAwake] = useState(false)
   const awakeRef = useRef(false)
   awakeRef.current = awake
 
-  // The tones depend on the theme (see DARK_FLOOR), so every cell is
-  // repainted when it changes.
   const colors = useThemeColors()
   const dark = colors.bg === COLORS_DARK.bg
   const inkColor = colors.ink
@@ -100,8 +54,7 @@ export default function FooterDog({ className = '' }: { className?: string }) {
     const inked = (r: number, c: number) => r >= 0 && r < BASE.length && c >= 0 && c < COLS && BASE[r][c] > 0
     const baseAt = (i: number) => BASE[Math.floor(i / COLS)][i % COLS]
     const inverted = (d: number) => Math.max(DARK_FLOOR, top + 1 - d)
-    // interior only: a cell at the silhouette's edge that changes reads as the
-    // outline breaking, not as fur
+    // interior only: a changing edge cell reads as the outline breaking, not as fur
     const interior: number[] = []
     BASE.forEach((row, r) =>
       row.forEach((d, c) => {
@@ -115,7 +68,6 @@ export default function FooterDog({ className = '' }: { className?: string }) {
     for (let i = 0; i < grid.length; i++) grid[i] = baseAt(i)
     for (const i of interior) grid[i] = toneAt(i)
 
-    // ── drawing ───────────────────────────────────────────────────────────
     const strip = document.createElement('canvas')
     const sctx = strip.getContext('2d')
     let ready = false
@@ -221,23 +173,15 @@ export default function FooterDog({ className = '' }: { className?: string }) {
     }
   }, [dark, inkColor])
 
-  // The bubble grows out of the head: the small circle first, then the larger
-  // one, then the bubble itself, each easing up from a little below and a
-  // little smaller. On the way out they all go at once.
+  // staggered in by delay (small circle, larger one, bubble); out, they all go at once
   const bit = (delay: number) => ({
-    // Tailwind 4's translate-y-* and scale-* set the standalone `translate`
-    // and `scale` properties, not `transform`
+    // Tailwind 4's translate-y-* and scale-* set the standalone translate and scale, not transform
     transitionProperty: 'opacity, translate, scale',
     transitionDuration: '420ms',
     transitionTimingFunction: MOTION.ease,
     transitionDelay: awake ? `${delay}ms` : '0ms',
   })
-/**
- * The bubble rises and fades; it does NOT scale. A scaled-up element is
- * rasterised at its small size and stretched, so the text came in blurry and
- * only sharpened when the transition ended. The dots have no text, so they keep
- * their grow.
- */
+  // the bubble does not scale: scaled text is rasterised small and stretched, so it blurs
   const shown = awake ? 'opacity-100' : 'opacity-0 motion-safe:translate-y-1'
   const shownDot = awake ? 'opacity-100' : 'opacity-0 motion-safe:translate-y-1 motion-safe:scale-90'
   const dot = { border: '1px solid var(--color-hairline)', background: 'var(--color-bg)' }
@@ -266,7 +210,6 @@ export default function FooterDog({ className = '' }: { className?: string }) {
         >
           welcome to yihan&apos;s website :&apos;)
         </p>
-        {/* the trail of little thought circles, down toward the head */}
         <span className={`mr-10 mt-1 block h-[6px] w-[6px] rounded-full ${shownDot}`} style={{ ...bit(70), ...dot }} />
         <span className={`mr-8 mt-0.5 block h-[4px] w-[4px] rounded-full ${shownDot}`} style={{ ...bit(0), ...dot }} />
       </div>
@@ -276,8 +219,7 @@ export default function FooterDog({ className = '' }: { className?: string }) {
         className="block"
         style={{
           overflowAnchor: 'none',
-          // the box is the grid's (COLS ch by ROWS lines, as the text was), with
-          // PAD more above and below for the glyphs that spill out of it
+          // the grid's box, plus PAD above and below for glyphs that spill out
           width: `${COLS}ch`,
           height: `${BASE.length * LINE_H + 2 * PAD}px`,
           margin: `-${PAD}px 0`,

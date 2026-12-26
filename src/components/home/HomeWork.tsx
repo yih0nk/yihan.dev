@@ -9,27 +9,12 @@ import { COLORS, FONTS } from '@/styles/tokens'
 
 import { RAMP, type Day, useContributions, useReducedMotion } from './live'
 
-/**
- * The work, under the about: the flagship projects with the way into the
- * rest, then a year of commits.
- *
- * The graph is the last year up to today, the way GitHub draws it: 53 weeks,
- * newest on the right, ending in this week. It used to be a 30-day block
- * squeezed into the about's live column; a year needs the width of the page,
- * so it has its own section. A calendar year was tried and dropped: it spent a
- * quarter of the width on empty months still to come.
- *
- * The GitHub ramp is the one saturated colour on the site and stays quarantined
- * here. The empty-day cell is drawn from --color-ink rather than GitHub's light
- * grey, so it works in the dark theme too.
- */
-
 const { ink: INK, muted: MUTED, hairline: HAIRLINE } = COLORS
 const MONO = FONTS.mono
 const LABEL = 'text-[12px] uppercase leading-none tracking-[0.2em]'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Enough days to cover the rolling year out of the route's answer. */
+/** days asked of the route: enough to cover the rolling year */
 const FETCH_SPAN = 400
 /** 53 weeks: the current week plus the 52 before it. */
 const WEEKS = 53
@@ -45,11 +30,7 @@ interface Cell {
   hidden: boolean
 }
 
-/**
- * Sunday-first weeks, the last one holding today. Days after today in this
- * week, and days older than a year in the first, stay hidden, so the drawn
- * cells are exactly the last 365 days.
- */
+/** Sunday-first weeks, the last one holding today; days outside the last 365 are hidden */
 function yearWindow(today: string): { cells: Cell[]; monthCols: { month: number; col: number }[] } {
   const t = new Date(`${today}T00:00:00Z`)
   const start = new Date(t)
@@ -63,8 +44,7 @@ function yearWindow(today: string): { cells: Cell[]; monthCols: { month: number;
     d.setUTCDate(start.getUTCDate() + i)
     const date = iso(d)
     const hidden = d > t || d < oldest
-    // a month is labelled at the week its 1st falls in, unless that crowds the
-    // label before it (the partial month at the far left)
+    // a month is labelled at the week its 1st falls in, unless that crowds the label before it
     if (!hidden && d.getUTCDate() === 1) {
       const col = Math.floor(i / 7)
       const prev = monthCols[monthCols.length - 1]
@@ -79,19 +59,14 @@ function YearGraph() {
   const still = useReducedMotion()
   const { days } = useContributions(FETCH_SPAN)
 
-  // Today in the reader's own timezone, read after mount: the server's clock
-  // is UTC and can already be on tomorrow, which would render one more day as
-  // "past" than the browser does and mismatch on hydration. Until then nothing
-  // is marked as ahead; the data isn't here yet either.
+  // read after mount in the reader's timezone: the server's UTC date can differ and break hydration
   const [today, setToday] = useState<string | null>(null)
   useEffect(() => {
     const now = new Date()
     const pad = (n: number) => (n < 10 ? `0${n}` : String(n))
     setToday(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`)
   }, [])
-  // Until today is known (the first render, on the server and the client
-  // alike) the grid is the same 53 x 7 of blank cells, so nothing shifts or
-  // mismatches when the dates arrive.
+  // until today is known the grid is 53 x 7 blank cells, so nothing shifts when the dates arrive
   const win = today ? yearWindow(today) : null
   const cells: Cell[] = win ? win.cells : Array.from({ length: WEEKS * 7 }, () => ({ date: '', hidden: false }))
   const byDate = new Map<string, Day>(days.map((d) => [d.date, d]))
@@ -100,8 +75,7 @@ function YearGraph() {
 
   const gap = 'clamp(1px, 0.28vw, 3px)'
 
-  // the hovered day: an outline on its square and a label above it, centred
-  // on the square but clamped to the graph's width so it never runs off a phone
+  // the hovered day's label is centred on its square but clamped to the graph's width
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const tipRef = useRef<HTMLSpanElement | null>(null)
   const [hover, setHover] = useState<{ i: number; x: number; y: number; w: number; text: string } | null>(null)
@@ -231,9 +205,6 @@ export default function HomeWork() {
   return (
     <section className="w-full pb-12 md:pb-14" aria-label="what I've been building">
       <div className="mx-auto max-w-[1100px] px-6">
-        {/* Projects first: they say what he does, the graph only says how often.
-            No heading over the two, just a label on one and the total on the
-            other. The rule separates them from the about. */}
         <div className="border-t pt-10" style={{ borderColor: HAIRLINE }}>
           <span className={`${LABEL} block`} style={{ fontFamily: MONO, color: MUTED }}>
             some cool stuff i built:

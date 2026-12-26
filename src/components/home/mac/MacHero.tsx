@@ -126,47 +126,6 @@ import { heroLayout } from './NameLayer'
 import { ABOUT_GREETING, ABOUT_NOTE, MACHINE_BLURB, MACHINE_TRIES, META, NAME, TAGLINE, hexToRgb, loadFace } from './shared'
 import { SETTLE, makeStill } from './still'
 
-/**
- * 08 — Classic. A compact all-in-one in the spirit of the mid-eighties
- * machines, shot like a product photograph, running a one-bit desktop you can
- * actually use. A homage, not a replica: the badge says YH, and the type is
- * either drawn here or rasterised from the site's own faces.
- *
- * The machine is built from two workshops. macKit lofts the case the way
- * crtKit lofts the CRT's: the front piece is one surface that rolls from the
- * sides onto the face, into the tube opening and down a deep sculpted slope
- * onto the tilted, bulged glass; the rear housing narrows toward the back. The
- * floppy slot and its recess, the eject pinhole, the ridges across the lower
- * front, the carry handle and the vents are decals that ray-march a pocket
- * behind the surface. The keyboard is crtKit's sculpted compact board; the
- * mouse is a lofted one-button brick. Everything is lit in crtKit's softbox
- * studio, with soft (VSM) shadows redrawn only when something moves, and goes
- * through its post chain: MSAA, ground-truth AO in every seam, a bloom kept to
- * a whisper (none at all over a white page), and the NaN scrub Metal needs.
- *
- * The screen is a real 512×342 one-bit framebuffer drawn by macRaster: a
- * hand-drawn 10px bitmap font, display type thresholded from Instrument Serif,
- * flood-filled icons and 8×8 patterns. It is pixel-doubled into a canvas and
- * becomes the glass's emissive term: barrel, scanlines sized to the on-screen
- * pixel height, vignette, and a power-on that opens the raster from a dot to a
- * line, steady (no flicker, no rolling band).
- *
- * Pointer to screen: the ray is intersected with the bulged glass in its own
- * space, and the shader's barrel mapping, run forward from that glass uv, gives
- * the logical pixel under the pointer, so the one-bit cursor sits exactly under
- * the hidden real one. The mouse on the desk follows that cursor, and its
- * button goes down with every click. The first click on the glass leans the
- * camera in: two solved poses (the product shot, and the tube nearly square
- * on) with a lens shift, and the camera springs between them.
- *
- * The desktop is a window manager over the apps in macApps (paint, the piano,
- * the guest book, and the calculator, note pad, alarm clock and control
- * panel): it owns the windows, the menus (an item that cannot apply is left
- * out, never greyed), the trash, the list view, the floppy that waits half out
- * of the slot and mounts when pushed in, File ▸ print, and the paper-plane
- * screensaver.
- */
-
 // ── screen ────────────────────────────────────────────────────────────────
 const MENU_H = 20
 const TB = 18 // window title bar; its bottom rule sits at y + TB
@@ -175,7 +134,7 @@ const BARREL = 0.03
 const IMG_W = GLASS_W * 0.93
 const IMG_H = (IMG_W * SH) / SW
 
-// ── on the desk: the keyboard (crtKit's) and the mouse (macKit's) ─────────
+// ── on the desk: keyboard and mouse ───────────────────────────────────────
 const KB_X = -0.06
 const KB_Z = 0.6
 const MS_X = 0.84
@@ -184,7 +143,6 @@ const MS_YAW = -0.12
 type KeyDef = { code: string; label: string; ch?: string; w: number; mod?: boolean; accent?: boolean }
 const kd = (code: string, label: string, ch?: string, w = 1, mod = false, accent = false): KeyDef => ({ code, label, ch, w, mod, accent })
 const letters = (s: string) => [...s].map((c) => kd(`Key${c.toUpperCase()}`, c.toUpperCase(), c))
-// the compact layout: no function row, no arrows, no keypad
 const LAYOUT: KeyDef[][] = [
   [kd('Backquote', '`', '`'), ...[...'1234567890'].map((d) => kd(`Digit${d}`, d, d)), kd('Minus', '-', '-'), kd('Equal', '=', '='), kd('Backspace', 'delete', undefined, 2, true)],
   [kd('Tab', 'tab', undefined, 1.5, true), ...letters('qwertyuiop'), kd('BracketLeft', '[', '['), kd('BracketRight', ']', ']'), kd('Backslash', '\\', '\\', 1.5)],
@@ -194,12 +152,6 @@ const LAYOUT: KeyDef[][] = [
 ]
 
 
-/**
- * Platinum in the light (a cool warm-grey, not the cream it was: next to a
- * white page and white polaroids the cream read yellow), graphite in the dark.
- * The keyboard is a shade off the case, as it always was: another tool,
- * another batch.
- */
 const LOOK = {
   light: {
     plastic: '#d8d6cf',
@@ -220,8 +172,7 @@ const LOOK = {
     soft: 9,
     gain: 0.92,
     spill: 0.04,
-    // none: bloom is additive light, and over a white page the transparent
-    // canvas composites it as a wide grey smudge round the machine
+    // 0: additive bloom composites as a grey smudge round the machine on a white page
     bloom: 0,
     exposure: 1,
     aoFloor: 0.6,
@@ -243,8 +194,7 @@ const LOOK = {
     key: 1.3,
     rim: 2.2,
     soft: 7,
-    // turned well down: on a near-black page a full-white tube glares, so the
-    // paper reads as a soft grey and stays under the bloom threshold
+    // low so a white screen stays under the bloom threshold on a near-black page
     gain: 0.46,
     spill: 0.06,
     bloom: 0.04,
@@ -253,7 +203,6 @@ const LOOK = {
   },
 }
 // ── geometry helpers ──────────────────────────────────────────────────────
-/** A tube whose path can change every frame without reallocating (the cords). */
 function makeCord(n: number, radius: number, radial: number, mat: THREE.Material) {
   const verts = (n + 1) * (radial + 1)
   const pos = new Float32Array(verts * 3)
@@ -263,7 +212,7 @@ function makeCord(n: number, radius: number, radial: number, mat: THREE.Material
     for (let j = 0; j < radial; j++) {
       const a = i * (radial + 1) + j
       const b = (i + 1) * (radial + 1) + j
-      // wound so the faces point out (the other way, the far wall's inside showed, black)
+      // wound so the faces point out; the other way the far wall's inside shows, black
       idx.push(a, a + 1, b, b, a + 1, b + 1)
     }
   }
@@ -272,7 +221,7 @@ function makeCord(n: number, radius: number, radial: number, mat: THREE.Material
   g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3))
   g.setIndex(idx)
   const mesh = new THREE.Mesh(g, mat)
-  // a soft (VSM) map cannot resolve a 3 mm tube: it would shadow itself black
+  // no receiveShadow: a soft (VSM) map cannot resolve a 3 mm tube and shadows it black
   mesh.castShadow = true
   mesh.frustumCulled = false
   const T = new THREE.Vector3()
@@ -316,7 +265,6 @@ function makeCord(n: number, radius: number, radial: number, mat: THREE.Material
 // ── the desktop's furniture ───────────────────────────────────────────────
 type IconId = BaseIconId | 'piano' | 'guests' | 'disk'
 type WinKind = IconId | 'project' | 'calc' | 'notes' | 'alarm' | 'control' | 'machine'
-/** A window around an app's content. */
 const around = (s: { w: number; h: number }) => ({ w: s.w + 2, h: s.h + TB + 2 })
 const SPEC: Record<WinKind, Rect & { title: string }> = {
   about: { title: 'about', x: 22, y: 30, w: 340, h: 234 },
@@ -334,7 +282,6 @@ const SPEC: Record<WinKind, Rect & { title: string }> = {
   control: { title: 'control panel', x: 90, y: 88, ...around(CONTROL_SIZE) },
   machine: { title: 'about this desktop', x: 96, y: 34, w: 300, h: 206 },
 }
-/** A project's window is as tall as its text needs: most projects have one link, some have four. */
 const projectHeight = (p: (typeof projects)[number]) => {
   const inner = SPEC.project.w - 2
   const lines = wrapPx(p.tagline, inner - 26).length + wrapPx(p.tags.slice(0, 6).join(' · '), inner - 70).length
@@ -358,7 +305,6 @@ const CONTACT_ROWS: [string, string, string][] = [
   ['x', short(X_URL), X_URL],
   ['instagram', short(INSTAGRAM_URL), INSTAGRAM_URL],
 ]
-/** What is on the floppy: the rest of the site. Opening one goes there. */
 const DISK_FILES: { label: string; path: string }[] = [
   { label: 'work', path: '/work' },
   { label: 'writing', path: '/writing' },
@@ -367,18 +313,12 @@ const DISK_FILES: { label: string; path: string }[] = [
 
 type Win = { id: string; kind: WinKind; title: string; x: number; y: number; w: number; h: number; z: number; slug?: string }
 type Link = Rect & { url: string; win: string }
-/** A menu item. `show` hides it when it cannot apply: nothing on this desktop is ever greyed out. */
+/** show() false hides the item; nothing on this desktop is ever greyed out */
 type Item = { label: string; act: () => void; show?: () => boolean; check?: () => boolean } | '-'
 type Menu = { title: string; x: number; w: number; items: Item[]; hidden?: boolean }
 type Plane = { x: number; y: number; v: number; ph: number }
 
-/**
- * The machine itself: the 3D scene and everything on its screen. It fills the
- * hero's box; the page around it (Home) owns the box, the heading and the
- * painted name, so those are up before this chunk has even arrived.
- * `onLean` says when the camera has leaned in, so the name can step aside.
- * `onReset` says the GPU was reset under it, and it needs mounting again.
- */
+/** onLean: the camera leaned in or stood back. onReset: the GPU was reset, mount this again. */
 export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean) => void; onReset?: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const onLeanRef = useRef(onLean ?? (() => {}))
@@ -404,8 +344,6 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     onLeanRef.current(leaned)
   }, [leaned])
 
-  // leaned in, the machine is the whole page: the page stops scrolling, and
-  // gets it back on standing back
   useEffect(() => {
     if (!leaned) return
     const root = document.documentElement
@@ -423,9 +361,7 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let disposed = false
 
-    // ── renderer, scene, light ──────────────────────────────────────────
-    // the frame runs through crtKit's post chain, which multisamples its own
-    // target, so the canvas itself needs no MSAA
+    // ── renderer, scene, light (canvas antialias off: the post chain multisamples) ──────
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
     renderer.setPixelRatio(dpr)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -455,16 +391,12 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     }
 
     const scene = new THREE.Scene()
-    // a product photographer's studio (crtKit): softboxes whose highlights roll across the bevels
     const envTex = studioEnvironment(renderer)
     scene.environment = envTex
 
     const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 40)
-    // MSAA half-float target, ground-truth AO in every seam, a restrained
-    // bloom (high threshold: only the phosphor), and the NaN scrub Metal needs
     const post = createPost(renderer, scene, camera, dpr > 1.5 ? 2 : 4)
-    // with no GPU (a software rasteriser) AO costs more than the rest of the
-    // frame together: leave it out there (?hq keeps it, to check the look headless)
+    // no AO on a software rasteriser, where it costs more than the rest of the frame; ?hq forces it
     {
       const ctx = renderer.getContext()
       const info = ctx.getExtension('WEBGL_debug_renderer_info')
@@ -475,9 +407,6 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     const light = window.matchMedia('(pointer: coarse)').matches
     if (light) post.aoOn = false
 
-    // a close soft spot up and to the left gives the faces a real falloff; the
-    // directional key casts the shadow, soft (VSM, blurred) and 2k; a cool rim
-    // separates the back edges from the page
     const spot = new THREE.SpotLight(0xffffff, 10, 0, 0.62, 1, 2)
     spot.position.set(-1.35, 2.3, 2.0)
     spot.target.position.set(0.25, 0.45, -0.3)
@@ -502,8 +431,6 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     scene.add(rim)
 
     // ── materials ───────────────────────────────────────────────────────
-    // textured ABS: an orange peel in the normal and the clearcoat (crtKit),
-    // the keyboard a little rougher and differently peeled
     const PEEL = { f: 520, k: 0.028, r: 0.16 }
     const plastic = peeled(new THREE.MeshPhysicalMaterial({ roughness: 0.48, clearcoat: 0.14, clearcoatRoughness: 0.32 }), PEEL, 'peel')
     const kbPlastic = peeled(new THREE.MeshPhysicalMaterial({ roughness: 0.52, clearcoat: 0.1, clearcoatRoughness: 0.36 }), { f: 640, k: 0.026, r: 0.2 }, 'peel')
@@ -513,12 +440,10 @@ export default function MacHero({ onLean, onReset }: { onLean?: (leaned: boolean
     const switchMat = new THREE.MeshStandardMaterial({ roughness: 0.45, color: '#2a2a2c' })
     const rubberMat = new THREE.MeshStandardMaterial({ roughness: 0.95, color: '#1c1c1e' })
     const badgeMat = new THREE.MeshStandardMaterial({ metalness: 0.2, roughness: 0.38 })
-    // dry, matte caps: their grain only a roughness at this distance
     const keyMat = new THREE.MeshStandardMaterial({ roughness: 0.6, color: 0xffffff })
     const cordMat = new THREE.MeshStandardMaterial({ roughness: 0.55 })
     const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 })
 
-    // the tube, as the glass's emissive term
     const crt = {
       uScreen: { value: null as THREE.Texture | null },
       uPower: { value: 0 },
@@ -559,8 +484,7 @@ vec2 sc = cc / open;
 vec2 iuv = sc * 0.5 + 0.5;
 float edge = sdRBox(sc, vec2(1.0), 0.04);
 float inside = (1.0 - smoothstep(-0.006, 0.006, edge)) * step(0.0001, pw);
-// sharp pixel edges when the tube is near; when it is far, the gradients are
-// widened a little so the one-pixel dither averages to grey instead of moire
+// sharp pixel edges up close; further off the gradients widen so the dither greys, not moires
 vec2 tp = iuv * uTex;
 vec2 fw = max(fwidth(tp), vec2(1e-4));
 vec2 sharp = (floor(tp) + 0.5 + clamp((fract(tp) - 0.5) / fw, -0.5, 0.5)) / uTex;
@@ -584,8 +508,7 @@ totalEmissiveRadiance = crt;
         )
     }
 
-    // the front piece: the case plastic, plus the tube's own light spilling up its
-    // slope (a real light in the recess would also put a hot spot on the glass)
+    // the hood's screen light is emissive (uSpill): a real light in the recess hot-spots the glass
     const spillU = { uSpill: { value: 0 } }
     const hoodPeel = peelUniforms(PEEL)
     const hoodMat = new THREE.MeshPhysicalMaterial({ roughness: 0.48, clearcoat: 0.14, clearcoatRoughness: 0.32 })
@@ -606,8 +529,7 @@ totalEmissiveRadiance = crt;
       return m
     }
 
-    // ── the case ────────────────────────────────────────────────────────
-    // `mac` pivots about the middle of the footprint (the swivel); `body` holds the parts
+    // ── the case: mac pivots about the footprint's middle (the swivel), body holds the parts ──
     const mac = new THREE.Group()
     mac.position.z = -CASE_D / 2
     scene.add(mac)
@@ -615,13 +537,10 @@ totalEmissiveRadiance = crt;
     body.position.z = CASE_D / 2
     mac.add(body)
 
-    // the front piece, one lofted surface (macKit): the roll, the face, the lip,
-    // and the deep slope down onto the glass
     const hood = shadowCast(new THREE.Mesh(hoodGeometry(), hoodMat))
     hood.position.y = HOOD_CY
     body.add(hood)
 
-    // the tube: tilted back a little, bulged
     const tube = new THREE.Group()
     tube.position.set(0, OPEN_CY, 0)
     body.add(tube)
@@ -636,21 +555,15 @@ totalEmissiveRadiance = crt;
     glass.receiveShadow = true
     tube.add(glass)
 
-    // the rear housing, narrowing and dropping toward the back; where it meets
-    // the front piece is the parting line
     const rear = shadowCast(new THREE.Mesh(rearGeometry(), plastic))
     rear.position.set(0, REAR_CY, REAR_Z)
     body.add(rear)
 
-    // the foot: a slab set in under the case, so the case stands on a shadow line
     const foot = shadowCast(new THREE.Mesh(new RoundedBoxGeometry(CASE_W - 0.1, FOOT_H + 0.012, CASE_D - 0.16, 3, 0.012), baseMat))
     foot.position.set(0, (FOOT_H + 0.012) / 2 - 0.004, -CASE_D / 2 - 0.01)
     body.add(foot)
 
-    // cut into the case: the floppy's recess and slot, the eject pinhole, the
-    // ridges across the lower front, the carry handle and the vents on top.
-    // Each is a decal that ray-marches a pocket behind the surface (crtKit
-    // holeMaterial), so it reads as cut from any angle with no geometry
+    // each cut is a decal that ray-marches a pocket behind the surface (holeMaterial), not geometry
     const cutMats: THREE.MeshLambertMaterial[] = []
     const cut = (h: Holes) => {
       const m = holeMaterial(h)
@@ -668,8 +581,7 @@ totalEmissiveRadiance = crt;
     const FRONT = new THREE.Vector3(0, 0, 1)
     const BACK = new THREE.Vector3(0, 0, -1)
     const onFace = (x: number, y: number) => ({ pos: new THREE.Vector3(x, y, 0), n: FRONT })
-    // the recess the slot sits in (walls only: its floor is the lit face), then
-    // the slot itself, dark all the way down, and the pinhole for a bent paperclip
+    // the slot's recess (walls only: its floor is the lit face), the slot, the eject pinhole
     decal(SLOT_W + 0.08, 0.1, cut({ round: false, pitch: [1, 1], count: [1, 1], size: [SLOT_W / 2 + 0.026, 0.036], corner: 0.032, depth: 0.007, floorAlpha: 0, light: [-0.35, 1] }), onFace(SLOT_X, SLOT_Y), undefined, 0.0004)
     decal(SLOT_W + 0.02, SLOT_H + 0.02, cut({ round: false, pitch: [1, 1], count: [1, 1], size: [SLOT_W / 2, SLOT_H / 2], corner: SLOT_H / 2 - 0.002, depth: 0.06, floor: 0.02, light: [-0.35, 1] }), onFace(SLOT_X, SLOT_Y), undefined, 0.0008)
     decal(0.02, 0.02, cut({ round: true, pitch: [1, 1], count: [1, 1], size: [0.0042, 0], depth: 0.014 }), onFace(SLOT_X + SLOT_W / 2 + 0.05, SLOT_Y), undefined, 0.0004)
@@ -683,8 +595,6 @@ totalEmissiveRadiance = crt;
     slotHit.position.set(SLOT_X, SLOT_Y, 0.002)
     body.add(slotHit)
 
-    // the floppy: it lives in the drive, out of sight, until it is ejected; the
-    // shutter end goes in first, the label end is what sticks out
     const DISK_IN = -DISK_L / 2 - 0.02
     const DISK_OUT = -DISK_L / 2 + 0.135
     const diskMat = new THREE.MeshPhysicalMaterial({ color: '#232427', roughness: 0.42, clearcoat: 0.2, clearcoatRoughness: 0.4 })
@@ -709,7 +619,6 @@ totalEmissiveRadiance = crt;
     diskLabel.position.set(0, DISK_T / 2 + 0.0004, DISK_L / 2 - DISK_L * 0.2)
     disk.add(diskLabel)
     const diskParts = new Set<THREE.Object3D>([diskShell, shutter, diskLabel])
-    /** The label, written by hand in the site's face on a ruled sticker. */
     const drawDiskLabel = (face: string) => {
       const c = labelCanvas.getContext('2d')!
       c.fillStyle = '#f4f1e8'
@@ -732,7 +641,6 @@ totalEmissiveRadiance = crt;
       labelTex.needsUpdate = true
     }
 
-    // the badge, where a maker's mark would sit
     const BADGE_X = -0.35
     const BADGE_Y = 0.2
     const badge = shadowCast(new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.044, 0.006, 2, 0.004), badgeMat))
@@ -749,8 +657,6 @@ totalEmissiveRadiance = crt;
     body.add(badgeInk)
 
     // ── keyboard ────────────────────────────────────────────────────────
-    // crtKit's: a stepped, chamfered case with a well for the plate, and
-    // sculpted caps whose rows each sit at their own height and angle
     const kb = new THREE.Group()
     kb.position.set(KB_X, 0, KB_Z)
     kb.rotation.x = KB_TILT
@@ -762,7 +668,6 @@ totalEmissiveRadiance = crt;
     well.position.set(0, KB_FLOOR + 0.0002, WELL_Z)
     well.receiveShadow = true
     kb.add(well)
-    // feet: flip-outs at the back to set the angle, rubber pads at the front
     for (const sx of [-0.46, 0.46]) {
       const back = shadowCast(new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.024, 0.026, 2, 0.004), rubberMat))
       back.position.set(sx, KB_BOT - 0.0105, -KB_D / 2 + 0.03)
@@ -861,7 +766,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const byCode = new Map(keys.map((k) => [k.def.code, k]))
     const byChar = new Map<string, Key>()
     for (const k of keys) if (k.def.ch) byChar.set(k.def.ch, k)
-    // the switches under the caps: dark housings that show in the gaps
     {
       const sw = new THREE.InstancedMesh(new RoundedBoxGeometry(0.044, 0.0064, 0.044, 1, 0.0018), switchMat, keys.length)
       keys.forEach((k, i) => sw.setMatrixAt(i, mtx.makeTranslation(k.x, KB_FLOOR + 0.0032, k.z)))
@@ -870,8 +774,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     }
 
     // ── mouse ───────────────────────────────────────────────────────────
-    // the one-button mouse (macKit): a crowned brick, its button the front third
-    // of the top with a dark seam round it
     const mouse = new THREE.Group()
     mouse.position.set(MS_X, 0, MS_Z)
     mouse.rotation.y = MS_YAW
@@ -896,7 +798,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const v3 = new THREE.Vector3()
     const updateCords = () => {
       scene.updateMatrixWorld(true)
-      // the mouse cord leaves the button end and runs back past the case to its rear
       const m0 = mouse.localToWorld(cv(0, 0.016, -MS_L / 2 - 0.004))
       const m1 = mouse.localToWorld(cv(0, 0.008, -MS_L / 2 - 0.09))
       const side0 = body.localToWorld(cv(0.6, 0.006, -0.22))
@@ -906,7 +807,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       const pts: THREE.Vector3[] = []
       for (let i = 0; i <= 90; i++) pts.push(path.getPointAt(i / 90))
       mouseCord.update(pts)
-      // the keyboard's coiled cord, from its back edge to the front of the case
       const k0 = kb.localToWorld(cv(-0.36, 0.03, -KB_D / 2 + 0.01))
       const k1 = body.localToWorld(cv(-0.28, 0.012, 0.004))
       const mid = k0.clone().lerp(k1, 0.5)
@@ -977,13 +877,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     let nameSpr: Spr | null = null
     let welcomeSpr: Spr | null = null
     let yhSpr: Spr | null = null
-    // for "about this desktop…": when you got here, how many windows you have opened, the site's visits
     const arrived = Date.now()
     let winsOpened = 0
     let visits: number | null = null
 
-    // ── state ───────────────────────────────────────────────────────────
-    // drawing on demand: the frame is only rendered when something on screen changed
+    // ── state (drawn on demand: a frame renders only when something on screen changed) ──
     let lastFrameSig = ''
     let renderAgain = true // asked for from outside the loop (a resize, the theme)
     let presented = false // the screen's texture changed this frame
@@ -1011,8 +909,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     let trashSel: IconId | null = null
     let diskSel = -1
     let mounted = false
-    // the floppy, waiting half out of the slot to be pushed in: t runs 0 (all the
-    // way in) to 1 (sticking out). A disk you can see is a disk you try
+    // t runs 0 (all the way in) to 1 (sticking out)
     const floppy = { state: 'out' as 'out' | 'in', t: 1, goal: 1 }
     let saver: { planes: Plane[] } | null = null
     let projSel = -1
@@ -1051,7 +948,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       control: new ControlPanel(appCtx),
     }
 
-    // input
     type Drag =
       | { k: 'win'; win: Win; dx: number; dy: number }
       | { k: 'icon'; id: IconId; dx: number; dy: number; x0: number; y0: number }
@@ -1075,7 +971,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     }
     const shownIcons = () => icons.filter((ic) => !trashed.has(ic.id) && !gone.has(ic.id) && (ic.id !== 'disk' || mounted))
     const labelOf = (id: IconId) => icons.find((q) => q.id === id)?.label ?? id
-    // the list view: a column of rows down the right, by name
     const LIST_X = 380
     const listed = () => shownIcons().sort((a, b) => a.label.localeCompare(b.label))
     const iconRect = (ic: (typeof icons)[number]): Rect =>
@@ -1120,7 +1015,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         R.spr(nameSpr, c.x + 16, y)
         y += nameSpr.h + 6
       }
-      // a note rather than a fact sheet: the greeting, then a paragraph at a time
       R.text(ABOUT_GREETING, c.x + 17, y, 1, true)
       y += 16
       for (const para of ABOUT_NOTE) {
@@ -1208,7 +1102,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         drawLink(w, `${fitPx(short(l.href), c.w - 84)} ↗`, l.href, c.x + 64, y)
         y += 14
       }
-      // every project has a write-up on the site, even one with nothing else to link
       drawLink(w, 'read more →', `/work/${p.slug}`, c.x + 13, y + 4)
     }
 
@@ -1220,7 +1113,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       })
     }
 
-    /** A list of rows (the trash, the floppy), the chosen one inverted, and a line of help under it. */
     const drawRows = (c: Rect, rows: { spr: Spr; label: string }[], chosen: number, help: string) => {
       rows.forEach((r, i) => {
         const y = c.y + 5 + i * 16
@@ -1292,7 +1184,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
 
     // ── the window manager ──────────────────────────────────────────────
     let zTop = 0
-    /** Bring forward. A window whose zoom rects finish late lands at the depth it was opened at, not on top. */
+    /** z is passed when a window's zoom finishes late: it lands at the depth it was opened at */
     const raise = (w: Win, z = ++zTop) => {
       w.z = z
       if (!wins.includes(w)) wins.push(w)
@@ -1342,7 +1234,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       const ic = icons.find((q) => q.id === id)
       openWin(id, undefined, ic ? (deskView === 'icon' ? { x: ic.x, y: ic.y, w: 32, h: 32 } : iconRect(ic)) : undefined)
     }
-    /** A desk accessory, zooming out of the star at the left of the menu bar. */
+    /** desk accessories zoom out of the star at the left of the menu bar */
     const openDA = (kind: WinKind) => openWin(kind, undefined, { x: 6, y: 1, w: 16, h: MENU_H - 2 })
     const closeWin = (w: Win) => {
       const i = wins.indexOf(w)
@@ -1366,7 +1258,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       fbDirty = true
     }
 
-    // the trash, and the floppy
     const throwAway = (id: IconId) => {
       if (id === 'trash') return
       if (id === 'disk') {
@@ -1404,7 +1295,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       sfx('eject')
       fbDirty = true
     }
-    /** Push the sticking-out disk home; once the drive has read it, it is on the desktop. */
     const pushDisk = () => {
       floppy.state = 'in'
       floppy.goal = 0
@@ -1417,15 +1307,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         fbDirty = true
       }, 650)
     }
-    /**
-     * Where a link on the screen goes. A page of this site is an in-app
-     * navigation, through the same cross-fade as any other link (a click on a
-     * throwaway anchor, which RouteTransitions catches), and the router
-     * directly where that is not running; it used to be a full page load that
-     * replayed the loader and rebooted the machine on the way back. Mail opens
-     * in place, since a new tab for mailto: is left behind empty. Anything
-     * else is another site, in a new tab.
-     */
+    /** site links click a throwaway anchor for RouteTransitions to catch, else router.push */
     const follow = (url: string) => {
       if (url.startsWith('/')) {
         const a = document.createElement('a')
@@ -1455,7 +1337,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       menuOpen = -1
       curShown = false
       saver = null
-      // a fresh start: whatever was thrown away is back
       trashed.clear()
       gone.clear()
       for (const ic of icons) [ic.x, ic.y] = ic.home
@@ -1467,7 +1348,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       offAt = wall
       power = 'off'
       for (const w of wins.slice()) apps[w.kind]?.closed?.()
-      // the drive lets the disk go on the way down
       if (mounted) ejectDisk()
       fbDirty = true
     }
@@ -1558,7 +1438,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         ],
       },
     ]
-    /** What a menu drops down right now: anything that cannot apply is left out, and so are stray separators. */
     const itemsOf = (m: Menu): Item[] => {
       const list: Item[] = []
       for (const it of m.items) {
@@ -1569,7 +1448,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       while (list.length && list[list.length - 1] === '-') list.pop()
       return list
     }
-    /** Lay out the bar. A menu with nothing in it right now is not on the bar at all. */
     const layoutBar = () => {
       let x = 10
       for (const m of menus) {
@@ -1617,7 +1495,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (m.hidden) return
         const hot = menuOpen === i
         if (hot) R.rect(m.x - 7, 1, m.w + 14, MENU_H - 2, 1)
-        // while the alarm rings, the star trades places with a bell
         if (m.title === '*') R.spr(alarm.ringing && Math.floor(wall / 500) % 2 ? BELL : STAR, m.x, 5, hot)
         else R.text(m.title, m.x, 5, hot ? 0 : 1, m.title === NAME)
       })
@@ -1637,7 +1514,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (it === '-') {
           for (let x = r.x + 1; x < r.x + r.w - 1; x += 2) R.px(x, y + 3, 1)
         } else {
-          // the chosen item blinks before it acts
           const off = blink && blink.it === it && Math.floor((wall - blink.at) / 60) % 2 === 1
           const hot = (menuHot === i || (blink && blink.it === it)) && !off
           if (hot) R.rect(r.x + 1, y, r.w - 2, h, 1)
@@ -1648,7 +1524,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       })
     }
 
-    /** The screen's own rounded corners, in black. */
     const corners = () => {
       ;[5, 3, 2, 1, 1].forEach((n, j) => {
         R.rect(0, j, n, 1, 1)
@@ -1689,7 +1564,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         }
       }
     }
-    /** Anyone back at the machine: the planes land. */
     const wake = () => {
       lastAct = wall
       if (!saver) return false
@@ -1745,7 +1619,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         return
       }
       if (saver) {
-        // white darts on black: the tube all but dark, and calm
         R.rect(0, 0, SW, SH, 1)
         for (const p of saver.planes) R.spr(PLANE, Math.round(p.x), Math.round(p.y + Math.sin(wall / 900 + p.ph) * 2))
         corners()
@@ -1763,7 +1636,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       corners()
     }
 
-    /** Which cursor, and where its hot spot is. */
+    /** the sprite, then its hot spot x and y */
     const CURSORS: Record<Exclude<CursorName, 'hidden'>, [Spr, number, number]> = {
       arrow: [ARROW, 1, 1],
       ibeam: [IBEAM, 3, 6],
@@ -1814,10 +1687,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       screenTex.needsUpdate = true
     }
 
-    /**
-     * File ▸ print: the front window as a one-bit printout, three dots to the
-     * pixel on warm paper, fed out from under the tube. Click it to keep it.
-     */
     const printFront = () => {
       const w = front()
       if (!w) return
@@ -1841,7 +1710,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       g.fillRect(0, 0, cv.width, cv.height)
       g.fillStyle = '#1e1d1b'
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (R.fb[y * SW + x]) g.fillRect((x - x0 + pad) * k, (y - y0 + pad) * k, k, k)
-      // a footer in the system font, the way the driver stamped one
+      // a footer in the system font
       let tx = pad
       const ty = y1 - y0 + pad + 6
       for (const chr of `printed from ${NAME}'s desktop`) {
@@ -1869,7 +1738,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const iconHit = (x: number, y: number) => shownIcons().find((q) => inRect(iconRect(q), x, y))
     const winAt = (x: number, y: number) => wins.slice().reverse().find((w) => inRect(w, x, y))
 
-    /** Pointer down at a logical pixel. `slop` is the double-click distance (bigger for fingers). */
+    /** x, y are logical pixels; slop is the double-click distance (bigger for fingers) */
     const wmDown = (x: number, y: number, slop = 4) => {
       cur.x = x
       cur.y = y
@@ -1881,7 +1750,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       const dbl = (wall - lastDown.t < 450 || rt - lastDown.rt < 450) && Math.abs(x - lastDown.x) <= slop && Math.abs(y - lastDown.y) <= slop
       lastDown = { t: dbl ? -1e9 : wall, rt: dbl ? -1e9 : rt, x, y }
       layoutBar()
-      // a menu pinned open takes the click
       if (menuOpen >= 0 && menuSticky) {
         const i = itemAt(menus[menuOpen], x, y)
         if (i >= 0) return activate(menuOpen, i)
@@ -1947,7 +1815,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         }
         return
       }
-      // the desktop
       const ic = iconHit(x, y)
       if (ic) {
         sel = ic.id
@@ -2012,7 +1879,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       } else if (drag?.k === 'icon' && iconDrag) {
         const id = drag.id
         const ic = icons.find((q) => q.id === id)
-        // let go over the trash: thrown away (the floppy, ejected)
         const bin = shownIcons().find((q) => q.id === 'trash')
         if (iconDrag.moved && id !== 'trash' && bin && inRect(iconRect(bin), x, y)) throwAway(id)
         else if (ic && iconDrag.moved && deskView === 'icon') {
@@ -2032,8 +1898,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       fbDirty = true
     }
 
-    // the keyboard on the desktop: the front app first; otherwise type to
-    // select an icon, return opens it
     let typed = ''
     let typedAt = 0
     const macKey = (key: string) => {
@@ -2044,7 +1908,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (key === 'Enter') {
         if (sel) openIcon(sel)
       } else if (key === 'Escape' && !wins.length) {
-        // nothing left to close: let go of the keyboard and stand back
         setFocus(false)
         lean(0)
       } else if (key === 'Escape' || key === 'Backspace') closeFront()
@@ -2064,12 +1927,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (frontApp()?.keyUp?.(key)) fbDirty = true
     }
 
-    // ── sound: synthesised, started on the first gesture. The keyboard is
-    // silent: clicks under every keystroke wore thin fast
+    // ── sound: synthesised, started on the first gesture ────────────────────
     let actx: AudioContext | null = null
     let master: GainNode | null = null
     let noise: AudioBuffer | null = null
-    /** The control panel's speaker volume, 0 to 7; 0 is silent. */
+    /** prefs.volume runs 0 to 7; 0 is silent */
     const setVolume = () => {
       if (master) master.gain.value = 0.62 * (prefs.volume / 7)
     }
@@ -2123,7 +1985,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       o.start(at)
       o.stop(at + dur + 0.02)
     }
-    /** A struck bell: a fundamental and two inharmonic partials, ringing down. */
     const bell = (at: number, f: number, gain: number) => {
       tone(at, 1.4, f, f, gain)
       tone(at, 0.9, f * 2.76, f * 2.76, gain * 0.3)
@@ -2141,27 +2002,23 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       else if (kind === 'chime') [0, 0.32, 0.64].forEach((d, i) => bell(t + d, i === 1 ? 990 : 1320, 0.16))
       else if (kind === 'solved') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(t + i * 0.11, f, 0.12))
       else if (kind === 'crunch') {
-        // the trash, emptied: paper crushed in a fist
         for (let i = 0; i < 14; i++) burst(t + i * 0.024 + Math.random() * 0.012, 0.05 + Math.random() * 0.05, 700 + Math.random() * 2600, 0.8, 0.22)
         burst(t + 0.05, 0.22, 380, 0.7, 0.18, 'lowpass')
       } else if (kind === 'eject') {
-        // the drive motor spins the disk out, then the latch lets go
         burst(t, 0.36, 260, 0.9, 0.26, 'lowpass')
         tone(t, 0.32, 95, 62, 0.14, 'triangle')
         burst(t + 0.3, 0.04, 1900, 1.6, 0.3)
         tone(t + 0.3, 0.06, 160, 80, 0.2)
       } else if (kind === 'insert') {
-        // pushed home: a slide, then the shutter and the clamp
         burst(t, 0.12, 900, 0.8, 0.14)
         burst(t + 0.12, 0.05, 2400, 2, 0.22)
         burst(t + 0.16, 0.12, 220, 0.8, 0.4, 'lowpass')
         tone(t + 0.16, 0.08, 120, 60, 0.24)
       } else if (kind === 'print') {
-        // the dot-matrix head, line after line
         for (let line = 0; line < 9; line++)
           for (let i = 0; i < 6; i++) burst(t + line * 0.21 + i * 0.026, 0.02, 1100 + (i % 2) * 300, 4, 0.12)
       } else {
-        // the floppy: the disk seats with a chunk, then the head seeks across it while it spins up
+        // the floppy: the disk seats, then the head seeks across it while it spins up
         burst(t, 0.14, 220, 0.8, 0.45, 'lowpass')
         tone(t, 0.1, 120, 55, 0.3)
         burst(t + 0.012, 0.035, 1600, 1.4, 0.18)
@@ -2225,7 +2082,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (caseParts.has(hit.object)) return { kind: 'case' as const }
       return { kind: 'body' as const }
     }
-    // the ray against the bulged glass, in the glass's own space (it works off the edges too, for drags)
+    // the ray against the bulged glass, in glass space; works off the edges too, for drags
     const gInv = new THREE.Matrix4()
     const lray = new THREE.Ray()
     const gp = new THREE.Vector3()
@@ -2248,8 +2105,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       return [(cx * 0.5 + 0.5) * SW, (1 - (cy * 0.5 + 0.5)) * SH]
     }
 
-    // ?macdebug: a logical screen pixel to page coordinates, for the headless
-    // capture tools (docs/hero-tools/capmac.py) to click things on the desktop
+    // ?macdebug (dev only): hooks the headless capture tools use (docs/hero-tools/capmac.py)
     if (process.env.NODE_ENV !== 'production' && new URLSearchParams(window.location.search).has('macdebug')) {
       ;(window as unknown as { __macDebug?: unknown }).__macDebug = {
         px: (x: number, y: number) => {
@@ -2282,9 +2138,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
     }
 
-    // a phone has no keys to route: when a text field on the desktop takes a
-    // tap, a hidden input is focused so the phone's keyboard comes up, and what
-    // is typed into it is handed to the field (16px, or iOS zooms the page)
+    // a hidden input brings up a phone's keyboard; font-size 16px, or iOS zooms the page
     const proxy = document.createElement('input')
     proxy.type = 'text'
     proxy.autocomplete = 'off'
@@ -2310,11 +2164,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     }
     proxy.addEventListener('input', onProxyInput)
     proxy.addEventListener('keydown', onProxyKey)
-    /**
-     * After a tap on the screen: a tap that landed in a text field gets the
-     * phone's keyboard. Only that: offering it for any tap while the guest book
-     * was in front threw the keyboard over the screen on the tap that leans in.
-     */
+    /** only a tap that landed in a text field gets the phone's keyboard, never any other tap */
     const offerKeyboard = () => {
       const app = frontApp()
       const f = app?.takeFieldTap?.() ? app.textField?.() : null
@@ -2344,7 +2194,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const hand = { x: NaN, y: NaN, travel: Infinity }
     const handStill = (e: PointerEvent) => e.clientX === hand.x && e.clientY === hand.y
     let camOver = false // overScreen as the camera sees it: a scroll never changes it
-    // when the machine was last really used
     let usedAt = -Infinity
     const used = (e: PointerEvent) => {
       if (e.type === 'pointermove' && (e.pointerType !== 'mouse' || handStill(e) || hand.travel < HAND_TRAVEL)) return
@@ -2380,7 +2229,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       camOver = overScreen
       lastClient = { x: e.clientX, y: e.clientY }
-      // wander off the machine for a moment and the camera stands back
       if (overScreen && screenLive()) {
         lastAct = wall
         wake()
@@ -2392,13 +2240,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       if (e.pointerType === 'mouse') canvas.style.cursor = !h ? 'default' : h.kind === 'screen' ? 'none' : h.kind === 'case' || (h.kind === 'slot' && floppy.state === 'in') ? 'grab' : 'pointer'
     }
-    /** A touch on the screen while standing back: it leans in only if it turns out to be a tap. */
     let tapToLean: { pid: number; x: number; y: number } | null = null
     const onDown = (e: PointerEvent) => {
       unlockAudio()
       const h = pick(e.clientX, e.clientY)
-      // a click off the machine lets go of the keyboard, but leaning in is only
-      // undone on purpose: the back button, or Escape on an empty desktop
+      // lets go of the keyboard only: leaning in is undone by the back button or Escape, not here
       if (!h) {
         setFocus(false)
         return
@@ -2413,8 +2259,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
           boot()
           return
         }
-        // Touch, standing back: this may be the start of a scroll, so nothing
-        // happens until the finger lifts without having moved (onUp).
+        // touch while standing back may be a scroll: lean only if the finger lifts unmoved (onUp)
         if (e.pointerType !== 'mouse' && view.goal === 0) {
           tapToLean = { pid: e.pointerId, x: e.clientX, y: e.clientY }
           return
@@ -2423,7 +2268,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         frontApp()?.takeFieldTap?.()
         let p = toScreen()
         if (!p) return
-        // the camera may still be leaning in from the first click: a quick second one is the same spot
+        // camera still leaning in from the first click: a quick second click is the same spot
         if (Math.abs(view.lv) > 0.05 && (wall - lastDown.t < 450 || performance.now() - lastDown.rt < 450)) p = [lastDown.x, lastDown.y]
         lean(1)
         screenPid = e.pointerId
@@ -2432,7 +2277,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         press(true)
         wmDown(p[0], p[1], e.pointerType === 'mouse' ? 4 : 10)
       } else if (h.kind === 'mouse') {
-        // pressing the desk mouse's button clicks wherever the cursor is
         mousePid = e.pointerId
         press(true)
         if (screenLive()) wmDown(cur.x, cur.y)
@@ -2441,7 +2285,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         const d = h.key.def
         macKey(d.code === 'Enter' || d.code === 'NumpadEnter' ? 'Enter' : d.code === 'Backspace' ? 'Backspace' : d.code === 'Tab' ? 'Tab' : (d.ch ?? ''))
       } else if (h.kind === 'floppy' || (h.kind === 'slot' && floppy.state === 'out')) {
-        // the disk sticking out of the slot goes home
         pushDisk()
       } else if (h.kind === 'case' || h.kind === 'slot') {
         swivel.dragging = true
@@ -2484,11 +2327,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       overScreen = false
       if (!handStill(e)) camOver = false
     }
-    /** Touch: only a drag that starts on something draggable on the screen keeps the page from scrolling. */
+    /** only a touch that starts on something draggable stops the page scrolling */
     const onTouchStart = (e: TouchEvent) => {
       const t = e.touches[0]
       if (!t || e.touches.length > 1) return
-      // standing back, every touch is free to scroll the page
       if (view.goal === 0) return
       const h = pick(t.clientX, t.clientY)
       if (h?.kind !== 'screen' || !screenLive()) return
@@ -2510,7 +2352,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       const t = e.target as HTMLElement | null
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
       unlockAudio()
-      // the caps go down whenever you type, focused or not
+      // the caps go down on any typing, focused or not
       const k = keyFor(e)
       if (k && !e.repeat) pressKey(k)
       // leaned in but the keyboard let go (a click off the machine): Escape still stands back
@@ -2543,10 +2385,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     canvas.addEventListener('pointerup', onUp)
     canvas.addEventListener('pointercancel', onUp)
     canvas.addEventListener('pointerleave', onLeave)
-    // touchstart is only listened for while leaned in (see lean). A blocking
-    // listener makes the browser wait for the main thread before every touch
-    // scroll that starts on the machine, which made the page stick near the top
-    // on phones even though, standing back, the handler never blocks anything.
+    // touchstart is added only while leaned in (see lean): a blocking listener stalls touch scrolls
 
     // ── camera framing: fit into the box the name never uses ────────────
     const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
@@ -2557,12 +2396,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     const CASE_PTS = box(-0.5, 0.5, 0, CASE_H, -CASE_D, 0.02)
     const KB_PTS = box(KB_X - KB_W / 2, KB_X + KB_W / 2, 0, 0.09, KB_Z - KB_D / 2, KB_Z + KB_D / 2)
     const MS_PTS = box(MS_X - 0.2, MS_X + 0.2, 0, MS_H, MS_Z - 0.2, MS_Z + 0.22) // with its travel
-    // two poses: the product shot, and leaning in, with the tube filling the same box
     type Pose = { az: number; el: number; dist: number; t: THREE.Vector3; ox: number; oy: number; lines: number }
     const shot: Pose = { az: 0.42, el: 0.17, dist: 5, t: new THREE.Vector3(0.1, 0.55, -0.15), ox: 0, oy: 0, lines: 120 }
     const near: Pose = { az: 0.14, el: 0.07, dist: 3, t: new THREE.Vector3(0, OPEN_CY, -0.06), ox: 0, oy: 0, lines: 300 }
     const view = { W: 1, H: 1, lean: 0, lv: 0, goal: 0 }
-    /** Lean in (1) or stand back (0); the page's overlays follow through React state. */
+    /** 1 leans in, 0 stands back */
     const lean = (g: 0 | 1) => {
       if (view.goal === g) return
       view.goal = g
@@ -2594,7 +2432,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       }
       return { x0, x1, y0, y1 }
     }
-    /** Find the distance that fits the points into the box, and the lens shift that centres them on it. */
+    /** bisects for the distance that fits pts into ob, then the lens shift that centres them */
     const solve = (pose: Pose, pts: THREE.Vector3[], ob: Rect, fill: number) => {
       const W = view.W
       const H = view.H
@@ -2621,7 +2459,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       pose.lines = Math.max(90, Math.min(SH, ((Math.abs(v3.y - y0) / 2) * H * dpr) / 3))
     }
     const ease = (x: number) => x * x * (3 - 2 * x)
-    /** Put the camera between the two poses, plus a little pointer parallax and drift when standing back. */
     const applyCam = (px = 0, py = 0) => {
       const e = ease(Math.max(0, Math.min(1, view.lean)))
       const az = shot.az + (near.az - shot.az) * e + px * (1 - e)
@@ -2633,12 +2470,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       camera.setViewOffset(view.W, view.H, shot.ox + (near.ox - shot.ox) * e, shot.oy + (near.oy - shot.oy) * e, view.W, view.H)
       camera.updateProjectionMatrix()
       crt.uLines.value = shot.lines + (near.lines - shot.lines) * e
-      // close up, any reflection sits right on the desktop and washes it out: fade the
-      // glass's env, clearcoat and specular all the way to nothing as it leans in
-      // even standing back, only a faint sheen: a hard softbox band across the
-      // top of the tube read as glare
+      // reflections fade to nothing as it leans in: close up they wash the desktop out
       const keep = (1 - e) * (1 - e)
-      // the lamps themselves never show in it: their highlight on a bulged tube was a hotspot
       glassMat.envMapIntensity = 0.1 * keep
       glassMat.clearcoat = 0
       glassMat.specularIntensity = 0.12 * keep
@@ -2656,13 +2489,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       camera.fov = L.portrait ? 26 : 21
       camera.clearViewOffset()
       camera.updateProjectionMatrix()
-      // a three-quarter view from the right, so the machine turns toward the name
       shot.az = L.portrait ? 0.3 : 0.42
       shot.el = L.portrait ? 0.2 : 0.17
       solve(shot, [...CASE_PTS, ...KB_PTS, ...MS_PTS], L.object, 0.9)
-      // leaning in: the opening and a little bezel, nearly square on (the tube tilts back, so does the eye)
+      // leaning in frames the tube's opening plus a little bezel (m)
       const m = 0.045
-      // leaning in fills the whole viewport, like the CRT's zoom: the name steps aside meanwhile
       solve(near, box(-OPEN_W / 2 - m, OPEN_W / 2 + m, OPEN_CY - OPEN_H / 2 - m, OPEN_CY + OPEN_H / 2 + m, -0.04, 0), { x: 0, y: 0, w: W, h: H }, L.portrait ? 0.98 : 0.92)
       applyCam()
       // resizing empties the canvas: fill it again before it is seen
@@ -2677,7 +2508,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     })
     io.observe(host)
 
-    // a GPU reset: the picture stands in until the GPU is back, then the machine is set up afresh
+    // on a GPU reset the still stands in, then onReset has the machine mounted afresh
     const onLost = () => {
       if (!shown) return
       still.show()
@@ -2769,7 +2600,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
     let raf = 0
     let cordKey = ''
     let lastShadowSig = ''
-    let stillK = 1 // how much pointer parallax and drift the camera takes (none while you work the screen)
+    let stillK = 1 // how much pointer parallax the camera takes; 0 while the pointer works the screen
     let ramp = 1 // the camera's follow, eased back in after a scroll
     const sim = (h: number) => {
       const kk = 1 - Math.exp(-h * 3.2 * ramp)
@@ -2780,7 +2611,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         k.v += (1400 * (want - k.d) - 52 * k.v) * h
         k.d += k.v * h
       }
-      // the desk mouse follows the cursor on a soft spring, yawing a touch as it goes
       const tx = (cur.x / SW - 0.5) * 0.26
       const tz = (cur.y / SH - 0.5) * 0.18
       ms.vx += (260 * (tx - ms.x) - 30 * ms.vx) * h
@@ -2790,13 +2620,12 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       ms.yaw += (-ms.vx * 0.25 - ms.yaw) * (1 - Math.exp(-h * 8))
       ms.bv += (1600 * ((ms.down ? 1 : 0) - ms.btn) - 60 * ms.bv) * h
       ms.btn += ms.bv * h
-      // leaning in and out: a critically damped spring, so the camera arrives without a bump
+      // 26 and 10.2 make a critically damped spring: the camera arrives without a bump
       if (reduced) view.lean = view.goal
       else {
         view.lv += (26 * (view.goal - view.lean) - 10.2 * view.lv) * h
         view.lean += view.lv * h
       }
-      // the case swivels on its foot and springs back, a little underdamped
       const k = swivel.dragging ? 160 : 70
       swivel.v += (k * (swivel.target - swivel.yaw) - (swivel.dragging ? 24 : 7) * swivel.v) * h
       swivel.yaw += swivel.v * h
@@ -2812,7 +2641,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       // while the page scrolls past, the machine is a picture and nothing in it moves
       const busy = !booted || focused || view.goal === 1 || view.lean > 1e-3 || swivel.dragging || !!drag || (usedAt > lastScrollAt() && now - usedAt < 2000)
       const hold = pageScrolling(now) || (shown && pastTop() && !busy)
-      // held, the camera and the moving parts stand still too, or they snap to where they got to in the next frame
+      // held, dt is 0 so the camera and parts stand still instead of snapping on the next frame
       const dt = hold ? 0 : Math.min(0.5, raw / 1000)
       if (pageScrolling(now)) {
         hand.travel = 0
@@ -2820,8 +2649,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         par.ty = par.y
       }
       ramp = hold ? 0 : ramp + (1 - ramp) * (1 - Math.exp(-dt * 1.5))
-      // wall time (not the clamped sim clock): a slow first frame must not hold the boot back.
-      // Once booted it stops with the rest, or the screensaver runs on unseen
+      // unclamped so a slow first frame cannot stall the boot; stops when held, once booted
       const wdt = hold && booted ? 0 : Math.min(4000, raw)
       wall += wdt
       acc += dt
@@ -2848,7 +2676,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
           booted = true
           lastAct = wall
           curShown = true
-          // the desktop is up: the homepage nav comes back, as it does when the reel settles
+          // the desktop is up: tells the page, which brings the nav back
           if (!settled) {
             settled = true
             window.dispatchEvent(new CustomEvent(REEL_SETTLED))
@@ -2883,7 +2711,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (clockText() !== clockShown || wins.some((w) => w.kind === 'alarm' || w.kind === 'machine')) fbDirty = true
       }
       if (alarm.ringing && Math.floor(wall / 500) !== Math.floor((wall - wdt) / 500)) fbDirty = true
-      // a minute with nobody at the machine, leaned in, and the paper planes come out
       if (saver && view.goal === 0) wake()
       if (saver) {
         stepSaver(dt)
@@ -2912,10 +2739,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
 
       // hold the camera still while the pointer works the screen, so the cursor stays under it
       if (view.goal === 1 || (hand.travel >= HAND_TRAVEL && !pastTop())) stillK += ((camOver || screenPid >= 0 ? 0 : 1) - stillK) * (1 - Math.exp(-dt * 6 * ramp))
-      // no idle drift: it kept the whole frame redrawing for a motion nobody saw
+      // no idle drift: it would keep every frame redrawing
       applyCam(par.x * 0.05 * stillK, par.y * 0.025 * stillK)
-      // while the camera leans in or out under a resting pointer, keep the cursor under it
-      // (not while the button is held: that would turn a click into a drag)
+      // cursor follows a resting pointer as the camera moves, but not mid-press: a click would drag
       if (Math.abs(view.lv) > 1e-3 && overScreen && lastClient && screenPid < 0) {
         rayFrom(lastClient.x, lastClient.y)
         const p = toScreen()
@@ -2929,9 +2755,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         lastShadowSig = shadowSig
         renderer.shadowMap.needsUpdate = true
       }
-      // the canvas draws only while something moves: the camera, the parts, the
-      // tube's light, the desktop. Once they have been still a moment, or the
-      // page scrolls, its picture takes over
+      // draws only while something moves; once still a moment, or on scroll, the picture takes over
       const c = camera.position
       const frameSig = `${c.x.toFixed(4)},${c.y.toFixed(4)},${c.z.toFixed(4)},${view.lean.toFixed(4)},${shadowSig},${crt.uPower.value.toFixed(3)}`
       const moved = presented || frameSig !== lastFrameSig
@@ -2948,7 +2772,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
         if (!live) still.hide()
         live = true
         if (!shown) {
-          // the first frame is up: fade the machine in
           shown = true
           shownAt = now
           canvas.style.opacity = '1'
@@ -2956,7 +2779,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       } else if (!hold && (live ? fadedIn && view.goal === 0 && now - renderedAt > SETTLE : renderAgain)) freeze()
     }
 
-    // ── assets: the faces, then the photographs ──────────────────────────
+    // ── assets: the faces ────────────────────────────────────────────────
     void Promise.all([loadFace('display'), loadFace('body', '500')]).then(([d, b]) => {
       if (disposed) return
       display = d
@@ -2970,8 +2793,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       boot()
     })
     updateCords()
-    // compile the scene's shaders in parallel where the browser can, so the
-    // first frame does not freeze the page while they build
+    // shaders compile in parallel where supported, so the first frame does not freeze the page
     renderer
       .compileAsync(scene, camera)
       .catch(() => {})
@@ -3043,8 +2865,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
           ))}
         </ul>
       </div>
-      {/* File ▸ print: the sheet feeds out from under the tube a line at a time.
-          Click it to keep it (a PNG); the cross puts it away */}
       {printout && (
         <figure
           key={printout.at}

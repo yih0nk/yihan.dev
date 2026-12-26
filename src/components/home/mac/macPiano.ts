@@ -1,19 +1,4 @@
-/**
- * A small felt piano for the Classic's Piano, synthesised (no samples to ship
- * or license). What makes it read as a piano rather than an organ:
- *
- *  - partials of a stiff string, stretched sharp as they climb (inharmonicity),
- *    each one decaying faster than the one below it;
- *  - two strings per note, a hair apart, so the tone beats and blooms;
- *  - a two-stage decay: a quick drop from the strike (the "prompt" sound),
- *    then a long, quiet aftersound;
- *  - a felt hammer: brightness that depends on how hard the note is played,
- *    closing down as the note rings, plus a short thump of filtered noise;
- *  - a damper on release, and a room: a convolution reverb from a generated
- *    impulse (stereo noise, decaying, darkening as it goes).
- *
- * Everything feeds one compressor, so a fistful of notes stays polite.
- */
+/** a felt piano for the Classic, synthesised: no samples to ship or license */
 
 export type Piano = {
   noteOn(midi: number, velocity?: number): void

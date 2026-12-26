@@ -1,22 +1,10 @@
 import { NAME } from './shared'
 
-/**
- * The Classic's one-bit library: the framebuffer and its raster ops, a
- * hand-drawn 10px system font, sprites and icons (flood-filled from their
- * outlines), 8×8 fill patterns, Atkinson dithering for photographs, and the
- * site's display face rasterised and thresholded to one bit. No three.js and
- * no DOM beyond scratch canvases: MacHero and its desk accessories draw with it.
- */
-
 /** The screen, in logical pixels. */
 export const SW = 512
 export const SH = 342
 
-// ── one bit ───────────────────────────────────────────────────────────────
-/**
- * The system font: 10 rows, caps on rows 1–7, x-height 3–7, descenders 8–9.
- * Each block is one row per line, glyphs separated by bars.
- */
+/** 10 rows per glyph: caps on rows 1-7, x-height 3-7, descenders 8-9; bars separate the glyphs */
 export const FONT_SRC: [string, string][] = [
   [
     'abcdefghijklm',
@@ -278,7 +266,7 @@ export class Raster {
       }
     }
   }
-  /** An opaque one-bit image (the contact sheet, the paint document). */
+  /** an opaque one-bit image (the paint document) */
   bits(d: Uint8Array, w: number, h: number, x: number, y: number) {
     const xa = Math.max(this.x0, x)
     const xb = Math.min(this.x1, x + w)
@@ -391,7 +379,7 @@ export type Pen = {
   fill: (x: number, y: number, w: number, h: number) => void
   paper: (x: number, y: number, w: number, h: number) => void
 }
-/** Draw an outline, then flood the outside: whatever the flood cannot reach is the icon's white body. */
+/** floods in from the border: whatever the flood cannot reach is the icon's white body */
 export function buildIcon(w: number, h: number, draw: (p: Pen) => void): Spr {
   const d = new Uint8Array(w * h)
   const dot = (x: number, y: number) => {
@@ -556,7 +544,7 @@ export const TOOL_SPR = {
 export type Tool = keyof typeof TOOL_SPR
 export const TOOLS: Tool[] = ['pencil', 'brush', 'spray', 'eraser']
 
-/** Atkinson error diffusion: three quarters of the error is passed on and the rest let go, which is the period look. */
+/** Atkinson error diffusion: 6/8 of the error is passed on, the rest dropped */
 export function atkinson(lum: Float32Array, w: number, h: number): Uint8Array {
   const e = Float32Array.from(lum)
   const out = new Uint8Array(w * h)
@@ -580,7 +568,7 @@ export function atkinson(lum: Float32Array, w: number, h: number): Uint8Array {
   return out
 }
 
-/** A photo cover-fitted into a landscape frame (portraits lie sideways, as on a roll), as luminance. */
+/** a photo's luminance, cover-fitted to a landscape frame; portraits are turned sideways */
 export function photoLum(img: HTMLImageElement, w: number, h: number): Float32Array {
   const c = document.createElement('canvas')
   c.width = w
@@ -608,8 +596,7 @@ export function photoLum(img: HTMLImageElement, w: number, h: number): Float32Ar
     lum[i] = l / 255
     hist[Math.min(255, l | 0)]++
   }
-  // levels, the way a printer would set them: some of these are night shots,
-  // and one bit has nothing to give a frame that lives in the bottom fifth
+  // stretch the levels between the 1% and 99% points: night shots sit in the bottom fifth
   let lo = 0
   let hi = 255
   for (let c = 0, i = 0; i < 256; i++) if ((c += hist[i]) > w * h * 0.01) { lo = i; break }
@@ -697,12 +684,7 @@ export function serifSpr(text: string, size: number, face: string, thicken = 0, 
   return { w: cw, h: ch, d }
 }
 
-/**
- * The name in brushy one-bit paint: the letters as a ragged mask, then dry
- * bristle streaks combed through them along the letterforms (the flow is the
- * blurred mask's gradient turned 90°, as in the impasto), and a little spray
- * where the brush skipped off the edge.
- */
+/** the name in one-bit paint: ragged letters, dry bristle streaks, a little spray off the edges */
 export function brushName(face: string, W: number, H: number): Uint8Array {
   const c = document.createElement('canvas')
   c.width = W

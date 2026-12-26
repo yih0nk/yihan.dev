@@ -8,44 +8,18 @@ import { COLORS_DARK } from '@/styles/tokens'
 import { FULLSCREEN_VS, loadFace, makeProgram, uploadCanvas } from './shared'
 import { SETTLE, makeStill } from './still'
 
-/**
- * The impasto engine, on its own: the name painted thick in oil on primed
- * linen, under a raking lamp that follows the pointer. ImpastoHero is this,
- * full screen and paintable; the CRT and the Mac use it as the name beside the
- * object, read-only.
- *
- * The paint is real geometry as far as the light is concerned. Every brush
- * stroke is laid twice, into a colour map and a height map, bristle by
- * bristle: grooves where the hairs dragged, ridges where paint was pushed
- * aside, a lump where the brush lifted. Strokes follow the letterforms (the
- * flow field is the gradient of the blurred glyph mask, turned 90°), so the
- * brushwork runs down stems and around bowls the way a hand would paint it.
- *
- * The shader lights that height field from a point lamp held low over the
- * canvas at the pointer: relief Lambert for the body, a tight Blinn highlight
- * for the oil's wet sheen, and a short ray-march across the height map toward
- * the lamp so every ridge throws a shadow. Bare canvas renders exactly the
- * page colour, so the layer can sit under anything.
- *
- * At rest it is a picture (./still); the canvas takes over while the lamp moves.
- */
-
 export type Box = { x: number; y: number; w: number; h: number }
 export type NameLayout = {
   lines: string[]
   box: Box
   align: 'left' | 'center'
-  /** Baseline to baseline, in em. Stacked lines need ~1.04 or a descender meets the ascender below. */
+  /** baseline to baseline, in em; stacked lines need ~1.04 or descenders meet ascenders */
   lh?: number
   /** Per line: paint it mostly blue, or mostly ink. */
   tint?: Array<'blue' | 'ink'>
 }
 
-/**
- * Fit lines of display type into a box: as large as the box allows, block
- * centred vertically. Shared by the painted name and the typeset one so the two
- * land on exactly the same baselines.
- */
+/** shared by the painted name and the typeset one, so both land on the same baselines */
 export function fitLines(ctx: CanvasRenderingContext2D, face: string, lines: string[], box: Box, lh = 0.84) {
   ctx.font = `400 100px ${face}`
   const widest = Math.max(...lines.map((l) => ctx.measureText(l).width)) / 100
@@ -69,8 +43,7 @@ uniform vec2 u_res;
 uniform vec3 u_light;
 uniform vec3 u_ground;
 uniform float u_dark;
-// 1: the whole canvas is primed linen (the standalone painting). 0: only the
-// paint sits on linen, and bare canvas is the page itself
+// 1: the whole canvas is primed linen; 0: only the paint is, and bare canvas is the page
 uniform float u_linenAll;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -78,8 +51,7 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
-// primed linen: warp and weft threads, over-under, slubby and uneven, mostly
-// buried under the gesso so it only shows when the light rakes across it
+// primed linen: warp and weft, mostly under the gesso, showing only in raking light
 float weave(vec2 p) {
   float f = 1.05;
   float slub = noise(p * vec2(0.03, 0.4)) * 0.8;
@@ -119,9 +91,7 @@ void main() {
   }
   shade = mix(u_dark > 0.5 ? 0.5 : 0.62, 1.0, shade);
 
-  // relief lighting: shade by how much a texel faces the lamp MORE or LESS
-  // than flat canvas would, so bare gesso stays exactly the page colour and
-  // only the paint and the weave pick up light and shadow
+  // shade by how a texel faces the lamp versus flat canvas, so bare gesso stays the page colour
   float diff = dot(N, L);
   float relief = diff - L.z;
   float fall = 1.0 / (1.0 + pow(dist / (0.7 * max(u_res.x, u_res.y)), 2.0));
@@ -163,14 +133,9 @@ export default function ImpastoCanvas({
   /** Where the name goes, in css px of the canvas, recomputed on every resize. */
   layout: (W: number, H: number) => NameLayout
   paintable?: boolean
-  /** How high the lamp hangs, as a fraction of the canvas's long side. Lower rakes harder. */
+  /** lamp height as a fraction of the canvas's long side; lower rakes harder */
   lampHeight?: number
-  /**
-   * Where the weave shows. 'full' is a whole primed canvas, for the standalone
-   * painting. 'paint' keeps it under the paint only, so bare canvas is exactly
-   * the page: for a layer whose edge meets plain page, where whole-canvas linen
-   * ends in a visible line (and a fading patch of it reads as a grey smudge).
-   */
+  /** 'full': the whole canvas is primed linen. 'paint': linen under the paint only. */
   linen?: 'full' | 'paint'
   className?: string
   style?: CSSProperties
@@ -237,9 +202,8 @@ export default function ImpastoCanvas({
         ? { ground: [17 / 255, 19 / 255, 21 / 255], paints: ['#e9e7e0', '#d7dce6', '#f4f1e8', '#6b93ff', '#aebbe0', '#4f7bff', '#9db8ff'] }
         : { ground: [1, 1, 1], paints: ['#15171d', '#1c2440', '#0f1116', '#2f6bff', '#34446e', '#1f4fd8', '#5b88ff'] }
     }
-    /** Which paint a stroke takes: mostly the dark body colour, some blue. */
+    /** r in 0..1 to a paint index: mostly the dark body colour, some blue */
     const pick = (r: number) => (r < 0.42 ? 0 : r < 0.68 ? 1 : r < 0.82 ? 2 : r < 0.93 ? 4 : 3)
-    /** A blue line: ultramarine body, accent and pale-blue strokes, a little navy for depth. */
     const pickBlue = (r: number) => (r < 0.34 ? 5 : r < 0.62 ? 3 : r < 0.78 ? 6 : r < 0.92 ? 1 : 4)
 
     const shade = (hex: string, k: number) => {
@@ -248,7 +212,7 @@ export default function ImpastoCanvas({
       return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`
     }
 
-    /** Lay one stroke into the colour and height maps, bristle by bristle. */
+    /** lays one stroke into the colour map (cx) and the height map (hx) */
     const lay = (s: Stroke, cx: CanvasRenderingContext2D, hx: CanvasRenderingContext2D) => {
       const rnd = mulberry(s.seed)
       const pts = s.pts
@@ -339,8 +303,7 @@ export default function ImpastoCanvas({
         m.fillText(text, ax, fit.baselines[i])
       })
       lampBox = { x: box.x, y: fit.top, w: Math.min(box.w, fit.width), h: fit.bottom - fit.top }
-      // ragged edges: blur the glyphs a touch and threshold against noise, so
-      // the letters keep their shape but end the way paint ends
+      // ragged edges: blur the glyphs a touch, then threshold against noise
       const soft0 = document.createElement('canvas')
       soft0.width = W
       soft0.height = Hp
@@ -434,8 +397,7 @@ export default function ImpastoCanvas({
       hx.fillRect(0, 0, W, Hp)
       cx.clearRect(0, 0, W, Hp)
       if (ragged) {
-        // the name on its own layers: a base coat, then brushwork, both cut to
-        // the ragged letterforms, then composited onto the canvas
+        // the name on its own layers: base coat, brushwork, both cut to the ragged letterforms
         const nc = document.createElement('canvas'), nh = document.createElement('canvas')
         nc.width = nh.width = W
         nc.height = nh.height = Hp
@@ -472,10 +434,7 @@ export default function ImpastoCanvas({
       Hp = canvas.height = Math.round(Hc * dpr)
       gl.viewport(0, 0, W, Hp)
       force = true
-      // Laid out at zero size (a hidden tab, a parent mid-mount): planning would
-      // throw on a 0×0 canvas, and on first load that throw landed before the
-      // frame loop started, so the name never drew at all. The observer calls
-      // back once there is a size.
+      // at zero size (hidden tab, parent mid-mount) planning would throw; the observer calls back
       if (!face || !W || !Hp) return
       userStrokes.length = 0
       plan()
@@ -533,8 +492,7 @@ export default function ImpastoCanvas({
       }
       painting = null
     }
-    // the lamp listens to the whole page: in a composed hero this canvas sits
-    // underneath other layers and never sees the pointer itself
+    // on window: in a composed hero this canvas sits under other layers and never sees the pointer
     window.addEventListener('pointermove', onMove, { passive: true })
     canvas.addEventListener('pointerdown', onDown)
     canvas.addEventListener('pointerup', onUp)
@@ -554,8 +512,7 @@ export default function ImpastoCanvas({
     const draw = (now: number) => {
       drawn = { x: lx, y: ly, d: isDark(), at: now }
       force = false
-      // only round the letters: bare canvas is the page colour, so nothing
-      // outside the name (and the room its shadows need) has to be shaded at all
+      // scissor to the name plus room for its shadows: bare canvas is already the page colour
       if (!paintable && lampBox) {
         const m = 56 * dpr
         gl.enable(gl.SCISSOR_TEST)
@@ -563,7 +520,7 @@ export default function ImpastoCanvas({
       } else gl.disable(gl.SCISSOR_TEST)
       const g = palette().ground
       gl.uniform2f(uRes, W, Hp)
-      // GL is bottom-up; the lamp hangs ~ a fifth of the screen above the canvas
+      // GL is bottom-up
       gl.uniform3f(uLight, lx, Hp - ly, Math.max(W, Hp) * lampHeight)
       gl.uniform3f(uGround, g[0], g[1], g[2])
       gl.uniform1f(uDark, isDark())

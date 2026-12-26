@@ -1,14 +1,7 @@
 /** How long a drawing holds still before its picture takes over, in ms. */
 export const SETTLE = 600
 
-/**
- * An ordinary picture of a WebGL canvas, shown whenever nothing in it moves.
- *
- * A canvas loses its drawing when it is resized or the GPU resets, and has to
- * be drawn again before anything shows. The picture is a plain 2D canvas kept
- * in memory (`willReadFrequently`), painted with the page like any image, so
- * the page can scroll and the toolbar can shrink with nothing to redraw.
- */
+/** a 2D picture of a WebGL canvas for when nothing moves: it survives resizes and GPU resets */
 export function makeStill(source: HTMLCanvasElement) {
   const el = document.createElement('canvas')
   el.setAttribute('aria-hidden', 'true')
@@ -31,7 +24,6 @@ export function makeStill(source: HTMLCanvasElement) {
       source.style.transition = 'none'
       source.style.opacity = '0'
     },
-    /** The live drawing is up. */
     hide() {
       source.style.opacity = '1'
       el.style.visibility = 'hidden'

@@ -1,14 +1,3 @@
-/**
- * ASCII sprites that rotate by changing their characters, not by tilting the
- * text. A shape is drawn with canvas at each angle step, the coverage of every
- * character cell is measured (4x4 supersampled), and the coverage becomes a
- * glyph on the same ramp the sharks use. The frames are built once, on the
- * client, so a moving sprite only swaps a precomputed string.
- *
- * `draw` paints the shape in white, nose pointing right (+x), centred on the
- * origin, in a coordinate space `size` px across.
- */
-
 export const RAMP = ' .:-=+*#%@'
 
 export type SpriteSpec = {
@@ -19,6 +8,7 @@ export type SpriteSpec = {
   lineH: number
   /** How many angle steps around the circle. */
   steps: number
+  /** paints the shape in white, nose right (+x), centred on the origin, size px across */
   draw: (ctx: CanvasRenderingContext2D, size: number) => void
 }
 
@@ -31,8 +21,7 @@ export function buildFrames({ cols, rows, charW, lineH, steps, draw }: SpriteSpe
   canvas.height = h
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return new Array(steps).fill('')
-  // the canvas is in cell-sample units; scale so the shape keeps its real
-  // proportions despite cells being taller than wide
+  // the canvas is in cell-sample units: scale so the shape keeps its proportions in tall cells
   const pxW = cols * charW
   const pxH = rows * lineH
   const size = Math.min(pxW, pxH)

@@ -4,21 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useThemeColors } from '@/lib/useThemeColors'
 import { RESTING_LABEL } from './tracks'
 
-/**
- * The record at small size.
- *
- * This is not the big vinyl scaled down. At ~180px the things that make the
- * large one convincing — a hundred and twenty individually stroked grooves, a
- * tonearm with a headshell and a counterweight, deadwax — land inside two or
- * three pixels each and turn into mud. So the compact record keeps only what
- * survives: the disc gradient, a sparse groove field, one moving sheen, the
- * coloured label, and a spindle. The tonearm is a single tapered line, because
- * at this size the arm reads as "record player" purely from its angle.
- *
- * It still turns at a true 33⅓, driven from wall-clock rather than accumulated
- * frames, so a throttled or briefly-backgrounded rAF cannot make it drift slow.
- */
-
 const TAU = Math.PI * 2
 
 export default function VinylCompact({
@@ -28,21 +13,15 @@ export default function VinylCompact({
   art = null,
   progress = 0,
 }: {
-  /** Label colour, rgb. Defaults to the resting grey when nothing is known. */
+  /** rgb; the resting grey when nothing is known */
   label?: [number, number, number]
   reduced: boolean
   size?: number
-  /** Album art URL, or null to leave the label its authored colour. */
   art?: string | null
-  /** 0..1 through the track. Positions the stylus; 0 parks it at the lead-in. */
+  /** 0..1 through the track */
   progress?: number
 }) {
-  /*
-   * Canvas cannot take a CSS variable, so the spindle needs the resolved value
-   * — but through a ref, not the effect deps. `theme.bg` in the dependency
-   * array rebuilt the whole canvas on every toggle, and `started` is captured
-   * there, so the record jumped back to angle zero mid-spin.
-   */
+  // theme is read through a ref, not the effect deps: a rebuild resets the spin to angle zero
   const theme = useThemeColors()
   const themeRef = useRef(theme)
   const repaintRef = useRef<(() => void) | null>(null)
@@ -54,8 +33,7 @@ export default function VinylCompact({
   // Read inside the loop so a track change never re-initialises the canvas.
   const targetRef = useRef<[number, number, number]>(label ?? RESTING_LABEL)
   const artRef = useRef<HTMLImageElement | null>(null)
-  // Read inside the loop, like the label colour: a position tick must not tear
-  // down and rebuild the canvas twice a second.
+  // a ref, like the label colour: a position tick must not rebuild the canvas
   const progressRef = useRef(0)
   /** Bumped when a cover finishes loading, to force a repaint while parked. */
   const [artLoaded, setArtLoaded] = useState(0)
@@ -68,15 +46,6 @@ export default function VinylCompact({
     progressRef.current = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0
   }, [progress])
 
-  /**
-   * Load the cover out of band. The draw loop reads `artRef` and does not care
-   * how it got there, so a slow or failed image simply leaves the label its
-   * colour — a missing cover is a supported state, not an error to render.
-   *
-   * `setArtLoaded` exists purely to repaint: the loop stops when the record is
-   * off-screen or the tab is hidden, so an image that finishes loading in that
-   * window would otherwise never reach the canvas.
-   */
   useEffect(() => {
     if (!art) {
       artRef.current = null
@@ -116,19 +85,7 @@ export default function VinylCompact({
     let W = 0
     let H = 0
 
-    /**
-     * Measure, then paint one frame immediately — before the loop and
-     * regardless of it. The record is an object on the page first and an
-     * animation second, and setting `canvas.width` above has just cleared it.
-     *
-     * A ResizeObserver rather than a rAF retry loop. The obvious shape here is
-     * "if clientWidth is 0, try again next frame", and it is quietly broken:
-     * rAF does not fire at all in a background tab, so a canvas that mounted
-     * before layout settled stayed at the HTML default 300×150 and never drew
-     * anything — a hole in the layout that only appeared for people who opened
-     * the page in a background tab. The observer fires on layout, which is the
-     * thing actually being waited for, and it covers resize too.
-     */
+    /** sized by a ResizeObserver, not a rAF retry: rAF never fires in a background tab */
     const build = () => {
       if (!alive) return
       const w = canvas.clientWidth
@@ -136,8 +93,7 @@ export default function VinylCompact({
       if (!w || !h) return
       const nw = Math.round(w * dpr)
       const nh = Math.round(h * dpr)
-      // Assigning width/height clears the canvas even when the value is
-      // unchanged, so skip the no-op and keep whatever is already drawn.
+      // assigning width/height clears the canvas even when unchanged, so skip the no-op
       if (nw === W && nh === H) return
       W = canvas.width = nw
       H = canvas.height = nh
@@ -149,16 +105,7 @@ export default function VinylCompact({
     let last = started
     let armEase = progressRef.current
 
-    /**
-     * The loop is gated on the record actually being watchable. An unconditional
-     * rAF here would keep repainting a 168px canvas for the whole life of the
-     * page — including while it is scrolled a screen and a half out of view, and
-     * including under prefers-reduced-motion, where every frame is identical to
-     * the last. Both are pure battery.
-     *
-     * `onScreen` starts false and the observer supplies the truth on its first
-     * callback, which fires immediately on observe.
-     */
+    /** starts false: the observer reports the truth on its first callback, right after observe */
     let onScreen = false
     let running = false
 
@@ -175,8 +122,7 @@ export default function VinylCompact({
     const start = () => {
       if (running || !alive) return
       running = true
-      // A gap in the loop is a gap in wall clock too; without this the disc
-      // would jump forward by however long it was parked.
+      // a gap in the loop is a gap in wall clock: without this the first dt spans the whole gap
       last = performance.now()
       raf = requestAnimationFrame(tick)
     }
@@ -208,8 +154,6 @@ export default function VinylCompact({
       // 33 1/3 rpm = 0.5556 rev/s, taken from wall clock
       const spin = reduced ? -0.35 : ((now - started) / 1000) * 0.5556 * TAU
 
-      // The arm chases the reported position instead of snapping to it, so a
-      // re-sync after a seek reads as the arm being moved rather than teleporting.
       armEase += (progressRef.current - armEase) * (1 - Math.exp(-dt * 2.6))
 
       ctx.clearRect(0, 0, W, H)
@@ -218,10 +162,7 @@ export default function VinylCompact({
       const cx = W * 0.5
       const cy = H * 0.5
       const R = S * 0.42
-      // 0.44 rather than the 0.38 a real 12" label measures. At 148px that was a
-      // 47px circle to hold a cover in, which reads as a coloured smudge rather
-      // than as artwork. This is as far as it can go: the groove field starts at
-      // 0.46R, and a label past that would sit on top of its own grooves.
+      // 0.44 is the ceiling: the groove field starts at 0.46R
       const LR = R * 0.44
 
       // contact shadow
@@ -250,7 +191,7 @@ export default function VinylCompact({
       ctx.fillStyle = body
       ctx.fill()
 
-      // grooves — a coarse field, spaced so they stay distinct at this size
+      // grooves
       ctx.save()
       ctx.rotate(spin)
       const step = Math.max(2.6 * dpr, R * 0.052)
@@ -264,7 +205,7 @@ export default function VinylCompact({
         ctx.stroke()
         band += 1
       }
-      // the sheen turns with the grooves, which is what sells the rotation
+      // the sheen, inside the rotation so it turns with the grooves
       const streak = ctx.createLinearGradient(-R, -R * 0.55, R, R * 0.55)
       streak.addColorStop(0, 'rgba(255,255,255,0)')
       streak.addColorStop(0.44, 'rgba(255,255,255,0.04)')
@@ -284,8 +225,7 @@ export default function VinylCompact({
       ctx.lineWidth = dpr
       ctx.stroke()
 
-      // label — the authored colour is the base, and stays the whole label when
-      // there is no art: nothing is playing, or a real cover has not arrived yet.
+      // label: the base colour, and the whole label when there is no art
       const cr = Math.round(rgb[0])
       const cg = Math.round(rgb[1])
       const cb = Math.round(rgb[2])
@@ -294,20 +234,7 @@ export default function VinylCompact({
       ctx.fillStyle = `rgb(${cr},${cg},${cb})`
       ctx.fill()
 
-      /**
-       * The cover, clipped to the label and turning with the record.
-       *
-       * Inside its own save/restore with the rotation applied, so the artwork
-       * turns with the disc the way a real label does — drawing it outside the
-       * rotation would leave a still picture on a spinning record, which is the
-       * one thing that would make the whole object read as fake.
-       *
-       * The canvas is knowingly tainted by this: the image is cross-origin from
-       * Spotify's CDN and `crossOrigin` is deliberately NOT set, because
-       * requesting CORS would fail closed if the CDN ever stopped sending the
-       * header, and nothing here reads pixels back — there is no getImageData
-       * in this component, so tainting costs nothing.
-       */
+      /** crossOrigin is left unset: the canvas is tainted, so never read pixels back here */
       const cover = artRef.current
       if (cover) {
         ctx.save()
@@ -328,9 +255,7 @@ export default function VinylCompact({
         ctx.restore()
       }
 
-      // The sheen is a highlight on paper, and paper is what it should read as.
-      // Over a photograph it is just a white wash across the middle of the cover
-      // and a dark ring around it, so it halves when there is art underneath.
+      // the paper sheen halves over a cover, where it reads as a white wash
       const paperLit = cover ? 0.08 : 0.16
       const paperEdge = cover ? 0.07 : 0.13
       const paper = ctx.createRadialGradient(-LR * 0.3, -LR * 0.34, LR * 0.05, 0, 0, LR)
@@ -358,19 +283,7 @@ export default function VinylCompact({
 
       ctx.restore()
 
-      /**
-       * The tonearm, tracking inward as the track plays.
-       *
-       * The stylus sits on a radius that runs from the lead-in at the rim to
-       * the run-out groove beside the label, and the arm is then SOLVED to
-       * reach it — law of cosines against the fixed pivot — rather than having
-       * both ends interpolated independently. Interpolating the tip is the
-       * obvious shortcut and it looks wrong immediately: the arm changes length
-       * as it sweeps, which no tonearm does.
-       *
-       * `armEase` lags the raw position slightly so a poll that re-syncs by a
-       * couple of seconds glides rather than jumping.
-       */
+      /** the arm is solved by the law of cosines from a fixed pivot, so its length never changes */
       const stylusR = R * (0.92 - 0.46 * armEase)
       const pvx = cx + R * 1.02
       const pvy = cy - R * 0.94
@@ -412,11 +325,7 @@ export default function VinylCompact({
       ctx.fill()
     }
 
-    // Wiring happens last: `build` paints immediately and both `build` and
-    // `tick` close over `draw`, which is only initialised at the end of this
-    // effect body. Calling any of them above this line would hit its dead zone.
-    // `artLoaded` is in the dependency list, so a cover arriving while the loop
-    // is parked still reaches the canvas through this one paint.
+    // wiring stays below draw: build and tick close over it and would hit its dead zone earlier
     repaintRef.current = () => draw(performance.now())
 
     const sizer = new ResizeObserver(build)
@@ -434,8 +343,6 @@ export default function VinylCompact({
       document.removeEventListener('visibilitychange', onVisibility)
       cancelAnimationFrame(raf)
     }
-    // `index` is read through targetRef inside the loop; it is listed only so the
-    // initial colour matches when the component mounts mid-rotation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, artLoaded])
 

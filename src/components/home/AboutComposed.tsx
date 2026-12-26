@@ -11,24 +11,9 @@ import { COLORS, FONTS } from '@/styles/tokens'
 import VinylCompact from './VinylCompact'
 import { shortDate, useElapsed, useLatestPost, useReducedMotion, useSpotify } from './live'
 
-/**
- * Everything below the reel, as one composition: the about, the experience
- * folded in from what used to be its own page, and a live column — what is
- * playing, what was written last, and a few photographs. The commit graph
- * moved to its own section below (HomeWork), where it has room for a year.
- *
- * Two kinds of interaction, kept apart. A row in the experience ledger opens a
- * small white badge on hover with what the role was; a solid underline in the
- * copy navigates. The copy itself carries no hover notes: they only restated
- * what the sentence around them already said.
- *
- * Hierarchy is size and space. Nothing here is a card; the only colour is one
- * accent for interaction.
- */
-
 const { ink: INK, muted: MUTED, bg: BG, hairline: HAIRLINE, accent: ACCENT } = COLORS
 const MONO = FONTS.mono
-/** Read through the property, so a wrapper can rebind the body face; FONTS.body is the floor. */
+/** read through the property so a wrapper can rebind the body face */
 const BODY = `var(--font-body, ${FONTS.body})`
 
 const LABEL = 'text-[12px] uppercase leading-none tracking-[0.2em]'
@@ -44,7 +29,6 @@ function timeOfDay(hour: number): string {
   return 'late night'
 }
 
-/** Friendly, deliberately coarse. */
 function relative(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000))
   if (s < 60) return 'just now'
@@ -66,11 +50,7 @@ interface Memory {
 }
 let loadMemory: Memory | null = null
 
-/**
- * Read the last visit, write this one, turn the gap into a sentence. Read and
- * write are guarded separately: Safari private mode gives a working getItem and
- * throws on setItem, and lumping them would greet a returning visitor cold.
- */
+/** read and write are guarded separately: Safari private mode reads fine but throws on setItem */
 function resolveMemory(): Memory {
   const now = Date.now()
   let previous: number | null = null
@@ -107,14 +87,12 @@ function span(r: Role): string {
 
 const cityOf = (loc: string) => loc.split(',')[0].trim()
 
-/** Snapshots for the "lately" strip, fanned left to right. */
 const LATELY = [
   { src: '/images/lately/market.jpg', alt: 'Yihan in a stone market hung with lanterns' },
   { src: '/images/lately/selfie.jpg', alt: 'A selfie outside at sunset' },
   { src: '/images/lately/matcha.jpg', alt: 'Yihan smiling in glasses, holding an iced matcha' },
 ]
 
-// ── clock ─────────────────────────────────────────────────────────────────────
 function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
   const m = Math.floor(total / 60)
@@ -138,7 +116,7 @@ export default function AboutComposed({
 }) {
   const still = useReducedMotion()
 
-  // greeting — starts null so the first client render matches the server byte
+  // null at first, so the first client render matches the server's markup
   const [memory, setMemory] = useState<Memory | null>(null)
   useEffect(() => {
     let alive = true
@@ -153,15 +131,12 @@ export default function AboutComposed({
     }
   }, [])
 
-  // the record — always real Spotify data, seeded from the server
   const { track: live } = useSpotify(nowPlaying)
   const elapsedMs = useElapsed(live)
   const progress = live?.durationMs && elapsedMs !== null ? elapsedMs / live.durationMs : 0
 
-  // the last post
   const { post } = useLatestPost()
 
-  // the shared badge
   const [badge, setBadge] = useState<BadgeState | null>(null)
   const openBadge = (e: MouseEvent | FocusEvent, label: string, text: string) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -215,7 +190,6 @@ export default function AboutComposed({
           </figure>
 
           <div data-reveal className="min-w-0" style={{ '--reveal-delay': '90ms' } as React.CSSProperties}>
-            {/* the whisper */}
             <div className="mb-6 min-h-8 sm:min-h-4">
               <span
                 className={`inline-flex items-start gap-2 text-[12px] leading-4 uppercase tracking-[0.14em] transition-opacity duration-700 ease-out motion-reduce:transition-none ${
@@ -272,9 +246,8 @@ export default function AboutComposed({
           </div>
         </div>
 
-        {/* ── experience (folded in) + the live column ──────────────────────── */}
+        {/* ── experience + the live column ────────────────────────────────── */}
         <div className="mt-20 grid grid-cols-1 items-start gap-x-12 gap-y-14 md:mt-24 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
-          {/* experience ledger — compact, capped narrower than the photograph */}
           <div data-reveal>
             <div className="flex items-center gap-4">
               <h2 className={`shrink-0 ${LABEL}`} style={{ fontFamily: MONO, color: MUTED }}>
@@ -314,13 +287,9 @@ export default function AboutComposed({
             </div>
           </div>
 
-          {/* live column: now playing + commits, then the photographs. Flows
-              top-down with one even gap — forcing it to the ledger's full height
-              only piled the slack into a single void between the two blocks. */}
+          {/* live column: not stretched to the ledger's height, or the slack pools into one gap */}
           <div className="flex flex-col gap-12">
             <div data-reveal className="grid grid-cols-1 items-start gap-x-10 gap-y-10 sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" style={{ '--reveal-delay': '90ms' } as React.CSSProperties}>
-              {/* now playing: the whole record is the way to the song on Spotify,
-                  and its title takes the accent on hover, as every link here does */}
               <a
                 href={live?.url}
                 target="_blank"
@@ -357,8 +326,6 @@ export default function AboutComposed({
                 </div>
               </a>
 
-              {/* last wrote: the newest post, the way "last played" is the
-                  newest song */}
               <div aria-hidden={!post} style={{ opacity: post ? 1 : 0, transition: fade }}>
                 <span className={LABEL} style={{ fontFamily: MONO, color: MUTED }}>
                   {post?.updated ? 'updated' : 'last wrote'}
@@ -385,7 +352,6 @@ export default function AboutComposed({
               </div>
             </div>
 
-            {/* lately: polaroids, wide across the column */}
             <div>
               <span className={`${LABEL} mb-4 block`} style={{ fontFamily: MONO, color: MUTED }}>
                 lately
@@ -426,7 +392,6 @@ export default function AboutComposed({
         </div>
       </div>
 
-      {/* the shared badge */}
       <div
         aria-hidden={badge === null}
         className="pointer-events-none fixed z-[9000] max-w-[290px] rounded-md border p-[13px_15px] text-[14px] leading-[1.55]"
@@ -452,7 +417,6 @@ export default function AboutComposed({
   )
 }
 
-/** A solid-underline link in the copy — navigates. */
 function NavTerm({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a

@@ -16,7 +16,7 @@ import { REEL_SETTLED } from './reelEvent'
 /** The machine (three.js and all) comes in its own chunk, after the page. */
 const MacHero = dynamic(() => import('./mac/MacHero'), { ssr: false })
 
-/** A GPU that will not compile a shader throws from the machine's effect; the page carries on without it. */
+/** catches the machine's effect throwing (a GPU that cannot compile a shader): the page goes on */
 class HeroGuard extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -30,11 +30,7 @@ class HeroGuard extends Component<{ children: ReactNode; onFail: () => void }, {
   }
 }
 
-/**
- * One screen tall, but steady: a browser toolbar that shrinks as the page
- * scrolls changes the height of the screen, and the hero must not resize (and
- * repaint everything in it) for that. A real resize of the window still counts.
- */
+/** one screen tall, but not resized when a shrinking browser toolbar changes the screen's height */
 function useSteadyHeight(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
@@ -63,13 +59,6 @@ function useSteadyHeight(ref: RefObject<HTMLElement | null>) {
   }, [ref])
 }
 
-/**
- * The first screen. The heading and the painted name are part of the page, so
- * they are up the moment it hydrates; the machine arrives after, in its own
- * chunk, and fades in. If this browser cannot run it (no WebGL2, or it
- * throws), the name is set in type instead and the page goes on, and the nav
- * comes back either way.
- */
 function Hero() {
   const ref = useRef<HTMLElement>(null)
   useSteadyHeight(ref)
@@ -96,26 +85,6 @@ function Hero() {
   )
 }
 
-/**
- * The homepage: three movements. The Classic (a compact all-in-one with a
- * working one-bit desktop, beside the name), the about (who, where, what's
- * playing, what was written last), then the work: the flagship projects
- * and the year's commit graph. The recruiter summary is not here; it only repeated
- * the about, so it lives on in /llms.txt and the Person schema alone.
- *
- * The arrangement this replaced stacked four sections, each carrying its own
- * `py-24 md:py-32`, so every seam double-padded — ~3,200px of scroll with two
- * gaps large enough to read as the page having ended. It was held together by
- * trimming negative margins onto the rules between sections, which worked, but
- * was four components each correct in isolation being nudged into agreement
- * from outside.
- *
- * Here the whole page below the hero is one component that owns its own
- * internal rhythm, so there are no seams to reconcile and no rules to trim. The
- * hero closes exactly at the fold, and AboutComposed's top padding is the
- * breath underneath it.
- */
-
 const { bg: BG, ink: INK } = COLORS
 const FALLBACK_FACE = FONTS.display
 
@@ -127,8 +96,7 @@ export default function Home({
   /** Resolved by the server so the record is never blank on first paint. */
   nowPlaying?: InitialNowPlaying | null
 }) {
-  // An empty string invalidates the whole `ctx.font` shorthand downstream, and
-  // the canvas would silently rasterize its type in 10px system sans.
+  // an empty string invalidates the ctx.font shorthand: the canvas would draw in 10px system sans
   const face = font.trim() ? font : FALLBACK_FACE
 
   return (
@@ -138,9 +106,6 @@ export default function Home({
       <AboutComposed font={face} nowPlaying={nowPlaying} />
       <HomeWork />
 
-      {/* The page exhales instead of stopping — but only a little. AboutComposed
-          already carries its own bottom padding, and stacking a tall spacer on
-          top of it left a quarter-screen of nothing under the live row. */}
       <div aria-hidden className="h-4 md:h-6" />
     </div>
   )

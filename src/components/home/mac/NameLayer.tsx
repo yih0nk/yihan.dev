@@ -7,39 +7,18 @@ import { COLORS, FONTS } from '@/styles/tokens'
 import ImpastoCanvas, { fitLines, type Box, type NameLayout } from './ImpastoCanvas'
 import { NAME, TAGLINE, loadFace } from './shared'
 
-/**
- * The name, always on, beside the hero's object (the Classic).
- *
- * The object can put its own copy of the name away (a window closes), so the
- * name also lives outside it, in a column the object never covers: left of it
- * on a wide screen, above it on a tall one. `heroLayout` hands out both boxes,
- * so the 3D framing and the name agree on where the line between them is.
- *
- * Two treatments, fitting the same box with `fitLines`: the impasto engine
- * (thick paint, its lamp following the pointer), which is the hero's, and
- * plain Instrument Serif, drawn on a 2D canvas, for a browser with no WebGL to
- * paint with.
- */
-
 export type NameMode = 'type' | 'paint'
 export type HeroLayout = NameLayout & { portrait: boolean; object: Box }
 
-/** The homepage's content column (`max-w-[1100px] px-6`, centred), which everything below the hero sits in. */
+/** px, matching the homepage's content column (max-w-[1100px] px-6) below the hero */
 const COLUMN = 1100
 const GUTTER = 24
 
 export function heroLayout(W: number, H: number): HeroLayout {
-  // the column's left edge: where the about photograph starts. The name hangs
-  // from it, so the hero and the page under it share one left edge instead of
-  // drifting apart as the screen widens
+  // the column's left edge: the name hangs from it, so the hero and the page share one left edge
   const left = Math.max(GUTTER, (W - COLUMN) / 2 + GUTTER)
   if (W / H >= 1.15) {
-    // landscape: the name stacked in a left column, the object to its right.
-    // The pair is sized from the page column (the object may run past its
-    // right edge by up to 30% of it, never past 98% of the screen, so on a wide
-    // screen the machine stays big rather than shrinking to fit 1100px), then
-    // centred on the screen as a whole: hung from the column's left edge, it
-    // sat visibly right of centre with the machine against the right edge
+    // landscape: sized from the page column, the object overrunning it by up to 30%, then centred
     const right = Math.min(W * 0.98, W - left + (W - 2 * left) * 0.3)
     const span = right - left
     const x0 = Math.max(GUTTER, (W - span) / 2)
@@ -129,10 +108,7 @@ export function NameLayer({ mode }: { mode: NameMode }) {
   return (
     <div ref={hostRef} aria-hidden className="pointer-events-none absolute inset-0">
       {mode === 'paint' ? (
-        // a higher lamp than the standalone painting: the pointer is usually over the
-        // object, far from the name, and a low lamp from there throws long shadows.
-        // The linen stays under the paint: across the whole hero it ended in a hard
-        // line at the fold, where the page below is plain white
+        // a higher lamp: from over the object, far from the name, a low one throws long shadows
         <ImpastoCanvas layout={heroLayout} lampHeight={0.3} linen="paint" className="absolute inset-0 h-full w-full" />
       ) : (
         <canvas ref={typeRef} className="absolute inset-0 h-full w-full" />

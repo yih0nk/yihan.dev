@@ -1,14 +1,4 @@
-/**
- * The golden retriever that sits in the footer (FooterDog), rebuilt from a piece of dense ASCII art
- * (private/ascii-sources/golden-retriever-ascii-reference.webp). The reference
- * was read as a grayscale photo: inked glyphs blurred into tone, cropped to the
- * dog, box-downsampled to 28 rows at a 0.72 cell aspect, then rank-equalised so
- * the whole ramp gets used. Ramp, light to dense: ` .,:;irsXA253hMHGS#9B&@`.
- *
- * Three cells by the eye (rows 9 and 10) came out blank, a hole enclosed by
- * the fur that read as a gap. They are filled with the average density of
- * their neighbours.
- */
+/** rebuilt from dense ASCII art (private/ascii-sources/golden-retriever-ascii-reference.webp) */
 export const DOG = `                    :;A;;;;:
                   :iisAssA3SSX:
                  :i;;;i;iiiXMH#5:

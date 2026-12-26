@@ -4,16 +4,7 @@ import { useEffect, useState } from 'react'
 
 import type { InitialNowPlaying } from '@/lib/spotify'
 
-/**
- * Shared plumbing for the two live readouts — the thirty-day contribution block
- * and the most recent post.
- *
- * This was lifted out of LiveFooterRow so the compact arrangement on the new
- * homepage does not fork it. The parsing here is deliberately paranoid: both
- * endpoints are narrowed field by field rather than cast, because a shape change
- * upstream should degrade to "no number claimed" rather than to a crash or, far
- * worse, a confidently wrong figure on the page.
- */
+/** responses are narrowed field by field, never cast: a changed shape must show no number */
 
 // ── the classic GitHub light ramp, verbatim ──────────────────────────────────
 export const RAMP = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
@@ -57,7 +48,7 @@ export function shortDate(iso: string): string {
   return `${MONTHS[Number(m[2]) - 1] ?? ''} ${Number(m[3])}`
 }
 
-/** today / yesterday / N days / N weeks / N months / N years — or nothing. */
+/** today, yesterday, N days/weeks/months/years ago, or null */
 export function relativeTime(iso: string): string | null {
   if (!iso) return null
   const then = new Date(iso)
@@ -77,12 +68,7 @@ export function relativeTime(iso: string): string | null {
   return `${years} year${years === 1 ? '' : 's'} ago`
 }
 
-/**
- * Narrow /api/contributions without trusting its shape, then keep only the last
- * `span` real days. GitHub pads the trailing week of its calendar with dates
- * that have not happened; those are dropped before the slice, or the window
- * would be short by however far into the week we are.
- */
+/** GitHub pads the trailing week with future dates: they are dropped before the slice to span */
 export function parseDays(raw: unknown, span: number): Day[] {
   if (typeof raw !== 'object' || raw === null) return []
   const body = raw as { days?: unknown }
@@ -117,7 +103,6 @@ export function buildCells(days: Day[], span: number): Cell[] {
   return cells
 }
 
-/** Narrow /api/latest-post. A post without a title or a destination is not a post. */
 export function parsePost(raw: unknown): LatestPost | null {
   if (typeof raw !== 'object' || raw === null) return null
   const candidate = (raw as { post?: unknown }).post
@@ -147,18 +132,14 @@ export function useReducedMotion(): boolean {
   return reduced
 }
 
-/**
- * Two retries, spaced — not a poll. `/api/contributions` says `ok: false` when
- * GitHub refused it, which is worth a second look; an honestly empty year is
- * accepted first time.
- */
+/** retry delays in ms after a refusal or failure; an empty year is accepted first time */
 const CONTRIB_BACKOFF = [1200, 4000]
 
 function refused(raw: unknown): boolean {
   return typeof raw === 'object' && raw !== null && (raw as { ok?: unknown }).ok === false
 }
 
-/** The thirty-day window. Null total means "not answered yet"; no number is shown. */
+/** total is null until answered, and no number is shown meanwhile */
 export function useContributions(span: number) {
   const [days, setDays] = useState<Day[]>([])
   const [total, setTotal] = useState<number | null>(null)
@@ -180,14 +161,12 @@ export function useContributions(span: number) {
           if (!alive) return
           const window30 = parseDays(raw, span)
           if (window30.length > 0) {
-            // Data is data even alongside `ok: false` — that is the route's last
-            // good answer, which beats a grey block.
+            // data alongside ok: false is the route's last good answer: use it
             setDays(window30)
             setTotal(window30.reduce((sum, d) => sum + d.count, 0))
             return
           }
           if (refused(raw)) again(n)
-          // Otherwise the grey block stays and no number is claimed.
         })
         .catch(() => {
           // An abort is an unmount, not a failure worth retrying.
@@ -212,25 +191,17 @@ export interface SpotifyTrack {
   artist: string
   url: string
   isPlaying: boolean
-  /** Album art, drawn onto the record's label. Null when Spotify has none. */
+  /** album art URL; null when Spotify has none */
   image: string | null
   /** Position when this answer was received, ms. */
   progressMs: number
   /** Track length, ms. Zero when Spotify does not report one. */
   durationMs: number
-  /**
-   * `performance.now()` for the moment `progressMs` was true: arrival, less how
-   * long the answer sat in a cache on the way here.
-   */
+  /** performance.now() at the moment progressMs was true: arrival less time spent in a cache */
   receivedAt: number
 }
 
-/**
- * Staleness of an answer in ms, from `Age` — readable because the request is
- * same-origin. A body reporting 1:12 that was made four seconds ago describes
- * 1:16, and calling it 1:12 puts the readout behind until the next poll yanks it
- * forward. Clamped: a huge age is a broken intermediary, better left alone.
- */
+/** staleness in ms from the Age header, readable because same-origin; clamped to 60 s */
 function cacheAgeMs(res: Response): number {
   const raw = res.headers.get('age')
   if (!raw) return 0
@@ -261,22 +232,7 @@ function seed(initial: InitialNowPlaying | null): SpotifyTrack | null {
   }
 }
 
-/**
- * The real "now playing", when it is configured.
- *
- * Polls every 10s. The position between polls is extrapolated locally by
- * `useElapsed` rather than fetched — a progress bar that needed a network round
- * trip per frame would be absurd, and Spotify's own position only changes at
- * one millisecond per millisecond. Each poll re-syncs, which is what makes
- * pausing, seeking and track changes correct themselves within one interval.
- *
- * Seeded from the server render, which is what removes the wait entirely: the
- * first paint already holds a real track, and the first poll only refreshes it.
- * A failed poll leaves the seed standing rather than blanking the record.
- *
- * `settled` latches on the first completed poll, success or failure: the
- * ten-second re-polls must not make the column flicker.
- */
+/** polls every 10 s, seeded from the server render; settled latches on the first completed poll */
 export function useSpotify(initial: InitialNowPlaying | null = null): {
   track: SpotifyTrack | null
   settled: boolean
@@ -289,8 +245,7 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
     const controller = new AbortController()
 
     const load = () => {
-      // `no-store` so the browser cannot hand back a position from an earlier
-      // poll; the edge cache may still help, and its age is measured not ignored.
+      // no-store: the browser must not hand back a position from an earlier poll
       fetch('/api/spotify/now-playing', { signal: controller.signal, cache: 'no-store' })
         .then((r) =>
           r.ok
@@ -299,9 +254,7 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
         )
         .then(({ raw, at }: { raw: unknown; at: number }) => {
           if (!alive) return
-          // Every path below this line is an answer, including the ones that
-          // produce no track: a refresh token Spotify has stopped accepting
-          // returns `{configured: true, track: null}`, which is a settled "no".
+          // every path below is an answer, including no track ({configured: true, track: null})
           setSettled(true)
           if (typeof raw !== 'object' || raw === null) return
           const body = raw as { configured?: unknown; track?: unknown }
@@ -324,16 +277,14 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
           })
         })
         .catch(() => {
-          // An aborted request is a unmount, not an answer — settling here would
-          // flash the column open on the way out.
+          // an abort is an unmount, not an answer: settling here would flash the column open
           if (alive && !controller.signal.aborted) setSettled(true)
         })
     }
 
     load()
     const id = window.setInterval(load, 10_000)
-    // Never let a hanging request strand the column in its blank reserved
-    // state, the same 4s backstop /api/latest-post gets.
+    // 4 s backstop: a hanging request must not strand the column in its blank reserved state
     const bail = window.setTimeout(() => {
       if (alive) setSettled(true)
     }, 4000)
@@ -349,7 +300,7 @@ export function useSpotify(initial: InitialNowPlaying | null = null): {
   return { track, settled }
 }
 
-/** `settled` goes true once we know the answer — including "there isn't one". */
+/** settled goes true once the answer is known, including that there is none */
 export function useLatestPost() {
   const [post, setPost] = useState<LatestPost | null>(null)
   const [settled, setSettled] = useState(false)
@@ -384,29 +335,13 @@ export function useLatestPost() {
   return { post, settled }
 }
 
-/**
- * The live position, extrapolated between polls.
- *
- * Ticks on a timer rather than rAF: this drives a text readout and a tonearm
- * angle, neither of which needs 60fps, and a 500ms tick is two orders of
- * magnitude cheaper. The record's own canvas loop is where per-frame work
- * belongs.
- *
- * A paused track does not advance — `isPlaying` is false and the position is
- * frozen wherever the last poll left it, which is what Spotify itself reports.
- *
- * Null means "no position worth claiming yet": there is no track, or a playing
- * one has not been ticked since mount. The server cannot know when its HTML will
- * be read, so a position it prints is already wrong by the time anyone sees it —
- * better to print none and let the first tick, milliseconds later, be right.
- */
+/** null means no position worth showing yet: no track, or a playing one not ticked since mount */
 export function useElapsed(track: SpotifyTrack | null): number | null {
   const [now, setNow] = useState<number | null>(null)
 
   useEffect(() => {
     if (!track || !track.isPlaying) return
-    // Re-base as the poll lands: until the next tick `now` predates `receivedAt`,
-    // the sum clamps at zero, and the clock stalls for half a second every poll.
+    // re-base as the poll lands, or now predates receivedAt and the clock stalls until the next tick
     setNow(performance.now())
     const id = window.setInterval(() => setNow(performance.now()), 500)
     return () => window.clearInterval(id)

@@ -7,10 +7,7 @@ import { siteShown } from '@/components/layout/FirstPage'
 import { TAGLINE } from '@/components/home/mac/shared'
 import { COLORS } from '@/styles/tokens'
 
-/**
- * The loader's own two faces, declared here so only the homepage loads them:
- * a warm serif for the name and a typewriter mono for the labels.
- */
+/** declared here so only the homepage loads these two faces */
 const serif = Young_Serif({ subsets: ['latin'], weight: '400', display: 'swap', fallback: ['Georgia', 'serif'] })
 const mono = Cutive_Mono({ subsets: ['latin'], weight: '400', display: 'swap', fallback: ['ui-monospace', 'Menlo', 'monospace'] })
 
@@ -25,29 +22,17 @@ const DOG = [
   { src: '/images/loader-dog-dark.png', ink: 'light-dark(transparent, var(--color-ink))' },
 ]
 
-/** How long it holds. The machine fades in on its own if it is not up by then. */
+/** ms the loader holds; the machine fades in on its own if it is not up by then */
 const HOLD = 1200
 const FADE = 500
 
-/**
- * The homepage on a full load: a window in the Classic's own language (striped
- * title bar, close box, hard shadow) holding the dog as a one-bit picture, the
- * name and a progress bar, held over the page for a beat while the
- * machine loads underneath, then faded off so the whole page arrives at once.
- * Nothing in it reacts to the pointer.
- *
- * It is in the server's HTML, so it covers the page from the first paint.
- * Arriving at the homepage from any other page of the site skips it (the
- * cross-fade does that job; see siteShown). Without JavaScript it never shows.
- */
+/** server-rendered, so it covers from the first paint; skipped on arrival from another page */
 export default function Loader() {
   const [phase, setPhase] = useState<'up' | 'fading' | 'gone'>(() => (siteShown() ? 'gone' : 'up'))
   const [timeUp, setTimeUp] = useState(false)
   const gone = phase === 'gone'
 
-  // The page under it stays put while it is up. Not by hiding its overflow:
-  // the scrollbar coming back narrows the page, the machine's canvas resizes,
-  // and the whole screen flashes. The ways in are blocked instead.
+  // block the scroll inputs, not overflow: the scrollbar coming back resizes the machine's canvas
   useEffect(() => {
     if (phase !== 'up') return
     const block = (e: Event) => e.preventDefault()
@@ -71,7 +56,7 @@ export default function Loader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // the full hold, always; and if the machine is still not up by then, it goes anyway
+  // always the full hold; it goes then whether or not the machine is up
   useEffect(() => {
     if (phase === 'up' && timeUp) setPhase('fading')
   }, [phase, timeUp])

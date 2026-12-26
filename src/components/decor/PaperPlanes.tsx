@@ -6,25 +6,7 @@ import { FONTS } from '@/styles/tokens'
 
 import { buildFrames, frameFor } from './asciiSprite'
 
-/**
- * ASCII paper planes gliding in both margins of /writing, in the same language as
- * the sharks and the footer dog. A plane turns by changing its characters, not
- * by tilting the text: see asciiSprite. Each drifts across its lane
- * and slowly down, bobbing, and wraps from the bottom back to the top. Grab
- * one and throw it: it flies with the flick, loses speed to drag, bounces off
- * the lane's edges, and settles back into its glide.
- *
- * Lanes are the margins beside the 1100px column, shown only at 1400px and
- * wider so a plane never crosses the posts. One rAF per lane; rAF stops in a
- * background tab on its own. Under prefers-reduced-motion the planes rest
- * where they start.
- */
-
-/**
- * Small cells, the same as the footer dog's, so the plane gets enough of them
- * to show its folds and shading: at 10px the whole dart was ~18 characters
- * across and the crease had nowhere to go.
- */
+/** small cells, as in the footer dog: enough of them to show the plane's folds and shading */
 const FONT_PX = 6
 /** Source Code Pro advances 0.6em. */
 const CHAR_W = FONT_PX * 0.6
@@ -34,14 +16,7 @@ const STEPS = 96
 /** The drawing box is this many times the plane's nominal size. */
 const BOX = 3
 
-/**
- * A classic dart seen side-on, nose right. Paper catches light unevenly, so
- * each surface is shaded in bands rather than filled flat: the wing lightest
- * at its top edge and darkening into the crease, the keel darkest right under
- * the crease and easing toward its tip. Then the folds on top: the centre
- * crease hardest, two lighter folds across the wing, the keel's own fold, and
- * the notch cut into the tail.
- */
+/** a dart seen side-on, nose right, shaded in bands with the folds drawn on top */
 const drawPlane = (ctx: CanvasRenderingContext2D, s: number) => {
   const P = (x: number, y: number) => [x * s, y * s]
   const nose = P(0.5, 0)
@@ -98,11 +73,11 @@ const dims = (size: number) => {
   return { cols: Math.ceil(px / CHAR_W), rows: Math.ceil(px / LINE_H) }
 }
 
-/** The dotted trail a thrown plane leaves: dots per plane, and how long each lasts. */
+/** the trail of a thrown plane: dots per plane, and seconds each one lasts */
 const TRAIL = 16
 const TRAIL_S = 0.9
 
-/** How long a throw can last before the plane eases back into its glide. */
+/** seconds a throw can last before the plane eases back into its glide */
 const THROW_S = 1.4
 
 type Seed = { size: number; fx: number; fy: number; dir: 1 | -1; cruise: number; phase: number }
@@ -131,10 +106,7 @@ function Lane({ side, seeds }: { side: 'left' | 'right'; seeds: Seed[] }) {
     })
     ro.observe(lane)
 
-    // one set of frames per plane size
-    // Two sets per size. Rotating a side-on plane past vertical turns it upside
-    // down, keel on top, so a plane heading left draws from a set mirrored
-    // across its own axis: it stays keel-down, the way a turned plane does.
+    // two sets per size: a plane heading left draws from a mirrored set, so it stays keel-down
     const framesBySize = new Map<number, { right: string[]; left: string[] }>()
     const mirrored = (ctx: CanvasRenderingContext2D, size: number) => {
       ctx.scale(1, -1)
@@ -235,10 +207,7 @@ function Lane({ side, seeds }: { side: 'left' | 'right'; seeds: Seed[] }) {
         for (const p of planes) {
           if (p.held) continue
           if (p.thrown) {
-            // drag, a little gravity, and lift that fades as it slows. Drag
-            // and gravity balance near 90px/s, so a speed test alone never
-            // ends the throw; it also ends after THROW_S, and the glide below
-            // eases it back to cruising from wherever it is.
+            // drag and gravity balance near 90px/s, so speed alone never ends a throw: THROW_S does
             p.flying += dt
             const speed = Math.hypot(p.vx, p.vy)
             const drag = Math.exp(-1.4 * dt)

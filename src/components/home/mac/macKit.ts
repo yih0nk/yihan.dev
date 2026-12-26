@@ -3,19 +3,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 import { fillet, lift, mixRing, rrRing, smooth, stitch, type P2 } from './studioKit'
 
-/**
- * The Classic's workshop: the compact all-in-one's case, lofted the way the
- * CRT's is (crtKit), plus its one-button mouse and the floppy that lives in
- * its slot. MacHero assembles the machine from these and keeps everything
- * that moves. The keyboard is crtKit's own: a fifteen-unit, five-row board is
- * already the compact layout this machine shipped with.
- *
- * Proportions follow the 1984 case: about 1 wide, 1.4 tall and 1.1 deep, the
- * tube high in the front with a deep sculpted bezel sloping down onto curved
- * glass, the floppy slot under it right of centre, the front piece and the rear
- * housing meeting at a parting line a fifth of the way back.
- */
-
 // ── the case (scene units: the case is 1 wide; z = 0 is the face) ─────────
 export const CASE_W = 1.0
 export const CASE_H = 1.38
@@ -55,18 +42,11 @@ export const REAR_CY = HOOD_CY - 0.004
 export const bulge = (x: number, y: number) =>
   Math.sqrt(Math.max(0, GLASS_R * GLASS_R - x * x - y * y)) - Math.sqrt(GLASS_R * GLASS_R - (GLASS_W / 2) ** 2 - (GLASS_H / 2) ** 2)
 
-/** Glass space to the tube group's space (the tube group sits at the opening's centre on the face). */
+/** glass space to the tube group's space; the group sits at the opening's centre on the face */
 export const glassPose = () =>
   new THREE.Matrix4().compose(new THREE.Vector3(0, 0, GLASS_Z), new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0, 0)), new THREE.Vector3(1, 1, 1))
 
-/**
- * The front piece in one surface, back to front: a turn-in where it meets the
- * rear housing (the parting line), the sides, a generous roll onto the face,
- * the flat face, a lip rolling into the tube opening, and the deep sculpted
- * slope whose inner edge lies ON the tilted, bulged glass, then tucks under it
- * so no seam shows. Centred on its own middle (HOOD_CY). `aSpill` runs 0 on
- * the face to 1 at the glass, for the phosphor's light on the slope.
- */
+/** the front piece in one surface, centred on HOOD_CY; aSpill is 0 on the face, 1 at the glass */
 export function hoodGeometry(): THREE.BufferGeometry {
   const C = 16
   const NX = 24
@@ -153,14 +133,10 @@ export const MS_L = 0.34
 export const MS_H = 0.082
 const MS_R = 0.034
 const MS_DROP = 0.014 // the button end sits lower than the palm end
-/** The top's height above the desk at (x, along), `along` running -1 at the palm to 1 at the button end. */
+/** the top's height above the desk; along runs -1 at the palm to 1 at the button end */
 export const mouseTop = (x: number, along: number) => MS_H - MS_DROP * (along * 0.5 + 0.5) - 0.006 * (x / (MS_W / 2)) ** 2
 
-/**
- * The body: a soap-bar brick, upright sides rolling over onto a top that is
- * crowned across and falls toward the button end. Lofted in the desk plane
- * (+z toward the user, so the button end is -z).
- */
+/** a soap-bar body lofted in the desk plane: +z is toward the user, so the button end is -z */
 export function mouseBodyGeometry(): THREE.BufferGeometry {
   const C = 10
   const NX = 8
@@ -189,11 +165,7 @@ export function mouseBodyGeometry(): THREE.BufferGeometry {
 export const BTN_L = MS_L * 0.34
 export const BTN_Z = -MS_L / 2 + BTN_L / 2 + 0.024
 
-/**
- * The button as a crowned cap that follows the body's top, standing a hair
- * proud of it; with `gap`, the same shape grown and sunk a little, for the dark
- * seam that shows round it. Mouse-local, like the body.
- */
+/** a crowned cap a hair proud of the body's top; gap grows and sinks it, for the dark seam */
 export function mouseButtonGeometry(gap = 0): THREE.BufferGeometry {
   const C = 8
   const NX = 10
@@ -220,8 +192,7 @@ export function mouseButtonGeometry(gap = 0): THREE.BufferGeometry {
   return stitch(rings)
 }
 
-// ── the floppy ────────────────────────────────────────────────────────────
-// a 3½" disk at this scale: 9 × 9.4 × 0.33 cm against a 24.6 cm case
+// ── the floppy: a 3½" disk at this scale, 9 × 9.4 × 0.33 cm against a 24.6 cm case ──
 export const DISK_W = 0.362
 export const DISK_L = 0.378
 export const DISK_T = 0.0134

@@ -4,28 +4,6 @@ import { useEffect, useRef } from 'react'
 
 import { FONTS } from '@/styles/tokens'
 
-/**
- * An ASCII animal that swims through its lane, head first.
- *
- * The parent positions the lane (a tall strip of whitespace, e.g. a page
- * margin). The swimmer:
- *   - travels in the direction its head points and never turns: it swims off
- *     one end of the lane, fading out, and comes back in from the other;
- *   - swims at the level of the characters, not the box. The drawing is held as
- *     a grid of densities and re-sampled every few frames along a gentle bend
- *     that grows toward the tail, so individual cells step denser or lighter as
- *     the body flexes — edges thin to `.` and thicken to `%` one cell at a time
- *     — and a few cells flicker on their own. The outline holds; the texture
- *     moves.
- *
- * `art` is drawn head-up. `headDown` flips the grid (rows reversed — the glyphs
- * themselves stay upright) and sends the swimmer down the lane instead.
- *
- * Travel is a transform per rAF frame; the characters are rewritten through a
- * ref about twenty times a second. rAF stops in background tabs on its own;
- * under prefers-reduced-motion the drawing rests at its starting point.
- */
-
 const RAMP = ' .:-=+*#%@'
 const LINE_H = 13
 /** Approximate advance of one character: 14px mono (~0.6em) + 0.5px spacing. */
@@ -36,32 +14,16 @@ const FADE = 70
 /** Columns of room on each side, so the tail can swing past the drawing's edge. */
 const PAD = 3
 
-/*
- * Swimming kinematics, after how sharks actually move (sub-carangiform
- * swimming): a lateral wave travels from head to tail at about one wavelength
- * per body length; its amplitude is small but not zero at the head (the head
- * yaws), dips to a quiet pivot about a fifth of the way back, then grows
- * steeply to the tail, which carries the largest excursion. Tail beat at
- * cruise is ~0.5–1 Hz. Pectoral fins mostly ride along with the body and make
- * pitch adjustments; here they get their own sweep, exaggerated a little so it
- * reads at ASCII resolution.
- */
 /** Tail-beat angular frequency, rad/s (~0.7 Hz). */
 const OMEGA = 4.4
 /** Phase lag along the body: 0.9 wavelengths from head to tail. */
 const WAVE = 2 * Math.PI * 0.9
-/**
- * Lateral amplitude in characters at fraction `w` of the way from head (0) to
- * tail (1). The thick body stays under half a character, so only its edge
- * cells change and no row ever jumps a whole column; the big excursion is
- * saved for the thin tail stalk and fin, where moving means a few cells, not a
- * block.
- */
+/** amplitude in characters at w, 0 (head) to 1 (tail); the body stays under half a character */
 const envelope = (w: number) => {
   const tail = Math.max(0, (w - 0.62) / 0.38)
   return 0.28 + 0.12 * w + 2.3 * tail * tail
 }
-/** The head turns about the neck rather than sliding: max angle, radians. */
+/** max head turn about the neck, radians */
 const HEAD_YAW = 0.07
 /** Where the neck is, as a fraction of body length from the head. */
 const NECK = 0.2
@@ -83,7 +45,7 @@ export default function Swimmer({
   headDown?: boolean
   /** Travel speed, px/s. */
   speed?: number
-  /** 0..1 — where along the lane this swimmer starts. */
+  /** 0..1: where along the lane this swimmer starts */
   phase?: number
 }) {
   const laneRef = useRef<HTMLDivElement | null>(null)
@@ -91,12 +53,9 @@ export default function Swimmer({
 
   const rows0 = art.split('\n')
   const rows = headDown ? [...rows0].reverse() : rows0
-  // the static first paint carries the same side padding the animation draws
-  // with, so the drawing doesn't hop sideways when the first frame lands
+  // padded like the animated frames, so the drawing does not hop sideways on the first frame
   const drawn = rows.map((r) => ' '.repeat(PAD) + r).join('\n')
-  // A fixed box, so the drawing's width never changes as the tail swings and
-  // the shark is never re-centred frame to frame (which read as the whole body
-  // jumping sideways).
+  // a fixed width, so the tail's swing never re-centres the drawing
   const cols = Math.max(...rows.map((r) => r.length)) + PAD * 2
 
   useEffect(() => {
@@ -143,9 +102,7 @@ export default function Swimmer({
       }
     }
 
-    // ── fins: whatever sticks out past the body's running width ─────────────
-    // Per row, the body's edges and centre; then a smoothed half-width over a
-    // window of rows, so the fins (sudden local widenings) stand proud of it.
+    // fins are whatever sticks out past the body's running (median) half-width
     const left = new Array<number>(n).fill(0)
     const right = new Array<number>(n).fill(-1)
     const centre = new Array<number>(n).fill(W / 2)
@@ -168,11 +125,7 @@ export default function Swimmer({
       win.sort((a, b) => a - b)
       return win[Math.floor(win.length / 2)]
     })
-    /**
-     * 0 on the body, rising to 1 at a fin's tip. Pectoral/front fins only: the
-     * tail fork also "sticks out", but it already rides the body wave, and
-     * sweeping its lobes between rows made cells pop.
-     */
+    /** 0 on the body to 1 at a fin's tip; front fins only, the tail already rides the body wave */
     const finness = (r: number, c: number) => {
       if (tailness[r] > 0.72) return 0
       const span = half(r) - bodyHalf[r]
@@ -194,14 +147,10 @@ export default function Swimmer({
       return top * (1 - fr) + bot * fr
     }
 
-    // row masses, to keep the body's centre of mass still (the wave bends the
-    // shark; it must not carry it sideways)
+    // row masses, to keep the centre of mass still: the wave must not carry the body sideways
     const rowMass = D.map((row) => row.reduce((a, b) => a + b, 0))
     const totalMass = rowMass.reduce((a, b) => a + b, 0) || 1
-    // the neck: the row the head turns about. Nearest to NECK rather than the
-    // first row past it: with headDown the rows run tail to head, so "first
-    // row past NECK" was the tail tip, and the head swung about the far end of
-    // the body (~6 chars of sway instead of ~1).
+    // the row nearest NECK, not the first past it: with headDown the rows run tail to head
     let neckRow = 0
     tailness.forEach((w, r) => {
       if (Math.abs(w - NECK) < Math.abs(tailness[neckRow] - NECK)) neckRow = r
@@ -231,8 +180,7 @@ export default function Swimmer({
           let rs = r
           let cs = oc - bodyDx
           if (w < NECK) {
-            // head: rotate about the neck, in pixel space so rows (13px) and
-            // columns (~9px) turn together
+            // rotate about the neck in pixel space: rows are 13px, columns ~9px
             const px = (cs - pc) * CHAR_W
             const py = (rs - pr) * LINE_H
             cs = pc + (px * cosY + py * sinY) / CHAR_W
@@ -246,8 +194,7 @@ export default function Swimmer({
             cs -= FIN_FLARE * f * side * Math.sin(beat * 1.25 + Math.PI / 2)
           }
           let d = sample(rs, cs)
-          // flicker the interior only, and never down to a blank — at an edge
-          // (or in a two-cell tail row) a vanishing cell reads as a glitch
+          // flicker the interior only (d >= 3): a cell vanishing at an edge reads as a glitch
           if (d >= 3 && Math.random() < FLICKER) d += Math.random() < 0.5 ? -1 : 1
           line += RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(d)))]
         }
@@ -277,7 +224,6 @@ export default function Swimmer({
         started = true
       }
       y += dir * speed * dt
-      // off one end, back in from the other — no turn
       if (dir < 0 && y < -h) y = laneH
       if (dir > 0 && y > laneH) y = -h
       place(y)
@@ -294,7 +240,6 @@ export default function Swimmer({
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-    // rows is derived from art + headDown
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [art, headDown, speed, phase])
 
@@ -304,11 +249,7 @@ export default function Swimmer({
       aria-hidden
       className={`pointer-events-none select-none overflow-hidden ${className}`}
       style={{
-        // Never let the browser pick the swimmer as its scroll anchor. On a
-        // reload Chrome restores scroll by putting its saved anchor back where
-        // it was; a moving shark is never where it was, so the page chased it
-        // to the bottom. (Reproduced in Chrome at 2000px: reload from the top
-        // landed at max scroll ~250ms later.)
+        // no scroll anchoring: on reload Chrome chases a moving anchor to the bottom of the page
         overflowAnchor: 'none',
         // fade in and out at the ends of the lane instead of a hard clip
         maskImage: `linear-gradient(to bottom, transparent, #000 ${FADE}px, #000 calc(100% - ${FADE}px), transparent)`,
