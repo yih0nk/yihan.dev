@@ -8,22 +8,6 @@ import { useReducedMotion } from '@/components/home/live'
 import type { Project } from '@/lib/projects'
 import { COLORS, FONTS, MOTION } from '@/styles/tokens'
 
-/** One line per project, written for this size; `tagline` is too long for it. */
-const LINES: Record<string, string> = {
-  'halo-scrubber': 'A small model that takes the private details out of a document before you share it.',
-  'fast-mafft': 'A DNA and protein alignment tool, 10.1–43.9× faster with the same output.',
-  rewardsmith: 'Type a robot behavior in plain English, get a trained policy.',
-  universe: 'A benchmark where models get a sky of unlabeled lights and have to find the planets.',
-  trove: 'Stock tracking, ordering and demand forecasts for 5+ cafes.',
-  'claude-code-wrapped': 'Your year in Claude Code, as an animated story and three cards to post.',
-  holobench: 'Build LEGO in 3D with your bare hands and a camera.',
-  'robotaxi-simulation': 'Two ride-hailing fleets learn pricing across 70 Manhattan taxi zones.',
-  'rocket-robot': 'A balancing robot built from scratch, with policies trained in simulation.',
-  // shelved in projects.ts; kept so they can come straight back
-  hivemind: 'A Prometheus alert becomes a root-caused pull request.',
-  'job-hunt-agent': 'Watches job sources, scores each role, tailors it, and stops at the submit button.',
-}
-
 /** What came out of it, under the leads on /work. */
 const RESULTS: Record<string, { value: string; note: string }> = {
   'halo-scrubber': { value: '16.6% → 4.1%', note: 'details missed, before and after training' },
@@ -79,7 +63,7 @@ export function ProjectRow({ project, className = '' }: { project: Project; clas
           {project.title}
         </h3>
         <p className={`${LINE} md:text-[15px]`} style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
-          {LINES[project.slug]}
+          {project.line}
         </p>
       </span>
     </Link>
@@ -101,7 +85,7 @@ export function ProjectLead({ project, showResult = false, className = '' }: { p
           {project.title}
         </h3>
         <p className={`${LINE} text-[var(--color-muted)] md:mt-[10px] md:text-[16px] md:leading-[1.55] md:text-[var(--color-ink-soft)]`} style={{ fontFamily: FONTS.body }}>
-          {LINES[project.slug]}
+          {project.line}
         </p>
         {result ? (
           <div className="hidden pt-5 md:mt-auto md:block">

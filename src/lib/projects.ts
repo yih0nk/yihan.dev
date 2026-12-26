@@ -6,6 +6,7 @@ export interface ProjectLink {
 export interface Project {
   slug: string;
   title: string;
+  line: string;         // one line for cards and rows; `tagline` is too long for them
   tagline: string;
   description: string[];
   tags: string[];
@@ -18,6 +19,7 @@ export const projects: Project[] = [
   {
     slug: "halo-scrubber",
     title: "Halo Scrubber",
+    line: "A small model that takes the private details out of a document before you share it.",
     tagline:
       "A small model that takes the private details out of a document before it goes to a colleague or a cloud AI, and leaves the rest readable. Trained with Melody Yin for the White Circle Halo Competition.",
     description: [
@@ -39,6 +41,7 @@ export const projects: Project[] = [
   {
     slug: "fast-mafft",
     title: "fast-mafft",
+    line: "A DNA and protein alignment tool, 10.1–43.9× faster with the same output.",
     tagline:
       "A drop-in replacement for MAFFT, the standard multiple sequence aligner, that runs 10.1–43.9× faster on 32 cores with byte-identical output.",
     description: [
@@ -62,6 +65,7 @@ export const projects: Project[] = [
   {
     slug: "universe",
     title: "Universe",
+    line: "A benchmark where models get a sky of unlabeled lights and have to find the planets.",
     tagline:
       "A benchmark for scientific discovery by AI agents. The agent sees only unlabeled points of light and has to work out the planetary system behind them, then predict its future sky. Research in progress at USC's FORTIS Lab.",
     description: [
@@ -83,6 +87,7 @@ export const projects: Project[] = [
   {
     slug: "rewardsmith",
     title: "Rewardsmith",
+    line: "Type a robot behavior in plain English, get a trained policy.",
     tagline:
       "Describe a robot behavior in plain English and get a trained policy: Claude writes the scene, the test, and the reward, and a GPU trains it in minutes. Built at Cal Hacks 13.0.",
     description: [
@@ -106,6 +111,7 @@ export const projects: Project[] = [
   {
     slug: "trove",
     title: "Trove",
+    line: "Stock tracking, ordering and demand forecasts for 5+ cafes.",
     tagline:
       "An all-in-one cafe operations platform that pulls in POS sales, forecasts demand, and fills in vendor orders for a person to approve. Used by 5+ cafes, and winner of the LavaLab Best Traction Award.",
     description: [
@@ -133,6 +139,7 @@ export const projects: Project[] = [
   {
     slug: "claude-code-wrapped",
     title: "Claude Code Wrapped",
+    line: "Your year in Claude Code, as an animated story and three cards to post.",
     tagline:
       "Your year in Claude Code, as an animated story and three cards you can post. One command, and nothing leaves your machine.",
     description: [
@@ -151,6 +158,7 @@ export const projects: Project[] = [
   {
     slug: "holobench",
     title: "HoloBench",
+    line: "Build LEGO in 3D with your bare hands and a camera.",
     tagline: "Build LEGO in 3D with your bare hands and a camera. A USC Makers team project.",
     description: [
       "A camera tracks both hands. Either hand can pick up and place bricks or turn the view, and there is nothing to wear or hold.",
@@ -164,6 +172,7 @@ export const projects: Project[] = [
   {
     slug: "robotaxi-simulation",
     title: "Multi Agent RL Simulation",
+    line: "Two ride-hailing fleets learn pricing across 70 Manhattan taxi zones.",
     tagline:
       "Simulating competitive ride-hailing across Manhattan's taxi zones, where two companies learn to set prices through multi-agent RL.",
     description: [
@@ -188,6 +197,7 @@ export const projects: Project[] = [
   {
     slug: "rocket-robot",
     title: "Rocket the Robot",
+    line: "A balancing robot built from scratch, with policies trained in simulation.",
     tagline:
       "A 6-DOF balancing robot built from scratch with USC Makers, with PPO balancing policies trained across up to 1,024 parallel simulations.",
     description: [
@@ -220,6 +230,7 @@ const shelvedProjects: Project[] = [
   {
     slug: "hivemind",
     title: "Hivemind",
+    line: "A Prometheus alert becomes a root-caused pull request.",
     tagline:
       "A Kubernetes operator that turns a Prometheus alert into a GitHub PR with an LLM-generated root-cause report.",
     description: [
@@ -243,6 +254,7 @@ const shelvedProjects: Project[] = [
   {
     slug: "job-hunt-agent",
     title: "Job Hunt Agent",
+    line: "Watches job sources, scores each role, tailors it, and stops at the submit button.",
     tagline:
       "A multi-agent recruiting pipeline for Claude Code that watches job sources, scores each role against your profile, tailors the application, and fills the form to the submit button for you to review.",
     description: [
