@@ -334,6 +334,12 @@ const SPEC: Record<WinKind, Rect & { title: string }> = {
   control: { title: 'control panel', x: 90, y: 88, ...around(CONTROL_SIZE) },
   machine: { title: 'about this desktop', x: 96, y: 34, w: 300, h: 206 },
 }
+/** A project's window is as tall as its text needs: most projects have one link, some have four. */
+const projectHeight = (p: (typeof projects)[number]) => {
+  const inner = SPEC.project.w - 2
+  const lines = wrapPx(p.tagline, inner - 26).length + wrapPx(p.tags.slice(0, 6).join(' · '), inner - 70).length
+  return Math.max(SPEC.project.h, TB + 2 + 46 + lines * 12 + (p.links?.length ?? 0) * 14)
+}
 const ICONS: { id: IconId; label: string; x: number; y: number }[] = [
   { id: 'about', label: 'about', x: 464, y: 28 },
   { id: 'projects', label: 'projects', x: 464, y: 74 },
@@ -1312,14 +1318,15 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(uInk, uInkAcc, vLeg.y), ink * onTop
       if (!ex) winsOpened++
       const s = SPEC[kind]
       const n = slug ? wins.filter((q) => q.kind === 'project').length : 0
+      const project = slug ? projects.find((p) => p.slug === slug) : undefined
       const w: Win = ex ?? {
         id,
         kind,
-        title: slug ? (projects.find((p) => p.slug === slug)?.title ?? '') : s.title,
+        title: slug ? (project?.title ?? '') : s.title,
         x: s.x + n * 12,
         y: s.y + n * 12,
         w: s.w,
-        h: s.h,
+        h: project ? projectHeight(project) : s.h,
         z: 0,
         slug,
       }
