@@ -69,12 +69,12 @@ ${CURRENT_ROLE ? `- Now: ${CURRENT_ROLE.title}, ${CURRENT_ROLE.org}` : `- Most r
 
 ## About (in his words, from the homepage)
 
-I'm Yihan, a computer engineering and CS student at USC. Right now I lead a
-research project at USC's FORTIS Lab on whether AI agents can do scientific
-discovery. Before that I built personalized AI agents at July AI. Most
-recently, a friend and I trained a small model that takes the private details
-out of a document so you can share it safely. These days I'm mostly into
-post-training and applied AI. You can look at my recent work at ${SITE_URL}/work.
+I'm Yihan, a computer engineering and CS student at USC. I lead a research
+project at the FORTIS Lab, building a benchmark for how well models can do
+scientific discovery. Before that I built personalized AI agents at July AI.
+These days I'm mostly into post-training and applied AI, and a friend and I just
+trained a small model that takes the private details out of a document so you
+can share it safely. You can look at my recent work at ${SITE_URL}/work.
 
 Outside of that, I've played piano for fifteen years (I performed at Carnegie
 Hall!) and tenor sax for three, although I'm still kind of bad at it. I paint,

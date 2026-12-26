@@ -78,7 +78,7 @@ function body(): string {
   return `# Yihan Hong
 
 > Computer engineering and CS student at USC. Leads a research project at
-> USC's FORTIS Lab on scientific discovery by AI agents. Before that, a
+> USC's FORTIS Lab, a benchmark for how well models can do scientific discovery. Before that, a
 > software engineering intern at July AI, building personalized AI agents,
 > with research on LLMs for clinical trial eligibility. Currently
 > most interested in post-training and applied AI. Looking for Spring 2027 software engineering and AI internships. Also plays piano,

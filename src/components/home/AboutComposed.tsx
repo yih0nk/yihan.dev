@@ -236,12 +236,12 @@ export default function AboutComposed({
                 <NavTerm href="https://www.usc.edu">
                   USC
                 </NavTerm>
-                . Right now I lead a research project at USC&rsquo;s{' '}
-                <NavTerm href="https://viterbi-web.usc.edu/~yzhao010/lab.html">FORTIS Lab</NavTerm> on whether AI
-                agents can do scientific discovery. Before that I built personalized AI agents at{' '}
-                <NavTerm href="https://www.gojuly.ai">July AI</NavTerm>.{' '}
-                Most recently, a friend and I trained a small model that takes the private details out of a document
-                so you can share it safely. These days I&rsquo;m mostly into post-training and applied AI. You can
+                . I lead a research project at the{' '}
+                <NavTerm href="https://viterbi-web.usc.edu/~yzhao010/lab.html">FORTIS Lab</NavTerm>, building a
+                benchmark for how well models can do scientific discovery. Before that I built personalized AI agents
+                at <NavTerm href="https://www.gojuly.ai">July AI</NavTerm>. These days I&rsquo;m mostly into
+                post-training and applied AI, and a friend and I just trained a small model that takes the private
+                details out of a document so you can share it safely. You can
                 look at my recent work{' '}
                 <Link
                   href="/work"
