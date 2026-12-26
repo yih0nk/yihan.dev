@@ -3,10 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/webp"],
-    // Spotify artist portraits on /play: i.scdn.co sends no CORS header, so they go through next/image
-    remotePatterns: [
-      { protocol: "https", hostname: "i.scdn.co", pathname: "/image/**" },
-    ],
   },
   experimental: {
     optimizePackageImports: ["framer-motion"],
