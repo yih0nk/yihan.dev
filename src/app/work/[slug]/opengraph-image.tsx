@@ -1,36 +1,32 @@
 import { ImageResponse } from "next/og";
 
 import { OG_FONT, ogFonts } from "@/lib/og/fonts";
+import { ogPicture } from "@/lib/og/picture";
 import { getProject, projects } from "@/lib/projects";
 import { SITE_NAME } from "@/lib/site";
-import { COLORS_LIGHT } from "@/styles/tokens";
 
-/**
- * The share card for one project, at /work/<slug>/opengraph-image.
- *
- * Set like the blog's cards (src/app/writing/[slug]/opengraph-image.tsx): the
- * mono rule on top, the name in Instrument Serif, the tagline under it, and
- * the stack along the foot. The tagline is the point: a link to a project
- * that shows the generic site card says nothing the URL did not.
- */
+/** The share card for one project: its opening colour, its name and line, and a still of its opening. */
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Project";
 
-/** Static at build time, one card per project (see the blog card for why). */
-/** Only the slugs built above exist; anything else is a 404, not a fresh render. */
+/** Only the slugs below exist; anything else is a 404, not a fresh render. */
 export const dynamicParams = false;
 
+/** The page's own list does not carry over to an image route, so the cards are listed here to be built as static files. */
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-/** Satori cannot measure text, so long taglines step down by character count. */
-function taglineSize(t: string): number {
-  if (t.length > 120) return 30;
-  if (t.length > 80) return 34;
-  return 40;
+/** "September to October 2026" as "sep–oct 2026". */
+function when(made = ""): string {
+  return made
+    .split("\n")[0]
+    .replace(/,$/, "")
+    .replace(/\b([A-Z][a-z]{2})[a-z]+/g, "$1")
+    .replace(" to ", "–")
+    .toLowerCase();
 }
 
 export default async function Image({
@@ -42,11 +38,9 @@ export default async function Image({
   const project = getProject(slug);
   const fonts = await ogFonts();
 
-  const n = project ? projects.indexOf(project) + 1 : 0;
-  const pad = (v: number) => String(v).padStart(2, "0");
   const title = project?.title ?? SITE_NAME;
-  const tagline = project?.tagline ?? "";
-  const stack = project?.tags.slice(0, 5).join(" · ") ?? "";
+  const still = project ? await ogPicture(project.wide ?? project.still) : null;
+  const small = { display: "flex", fontFamily: OG_FONT.mono, letterSpacing: "0.16em", opacity: 0.72 } as const;
 
   return new ImageResponse(
     (
@@ -55,71 +49,31 @@ export default async function Image({
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          backgroundColor: COLORS_LIGHT.bg,
-          padding: "64px 72px",
+          alignItems: "center",
+          gap: 44,
+          backgroundColor: project?.color ?? "#111315",
+          color: "#ffffff",
+          padding: "64px 64px 64px 72px",
           fontFamily: OG_FONT.body,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "baseline",
-            borderBottom: `1px solid ${COLORS_LIGHT.hairline}`,
-            paddingBottom: 18,
-            fontFamily: OG_FONT.mono,
-            fontSize: 19,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            color: COLORS_LIGHT.muted,
-          }}
-        >
-          <div style={{ display: "flex" }}>yihan.dev/work</div>
-          <div style={{ display: "flex" }}>{n ? `${pad(n)} / ${pad(projects.length)}` : ""}</div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-          <div
-            style={{
-              display: "flex",
-              fontFamily: OG_FONT.display,
-              fontSize: 124,
-              lineHeight: 1,
-              letterSpacing: "-0.02em",
-              color: COLORS_LIGHT.ink,
-            }}
-          >
-            {title}
+        <div style={{ display: "flex", flex: 1, height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ ...small, fontSize: 19, textTransform: "uppercase" }}>yihan.dev/work</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {/* Satori cannot measure text, so a long name steps down by character count */}
+            <div style={{ display: "flex", fontFamily: OG_FONT.display, fontSize: title.length > 20 ? 92 : 104, lineHeight: 1.02, letterSpacing: "-0.02em" }}>
+              {title}
+            </div>
+            {/* one box a word, so Satori cannot break a line inside "10.1–43.9×" */}
+            <div style={{ display: "flex", flexWrap: "wrap", columnGap: "0.21em", marginTop: 18, fontSize: 24, lineHeight: 1.4, color: "rgba(255,255,255,0.76)" }}>
+              {(project?.line ?? "").split(" ").map((word, i) => (
+                <span key={i}>{word}</span>
+              ))}
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              maxWidth: 960,
-              fontSize: taglineSize(tagline),
-              lineHeight: 1.3,
-              color: COLORS_LIGHT.muted,
-            }}
-          >
-            {tagline}
-          </div>
+          <div style={{ ...small, fontSize: 21 }}>{when(project?.made)}</div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontFamily: OG_FONT.mono,
-            fontSize: 19,
-            letterSpacing: "0.12em",
-            color: COLORS_LIGHT.muted,
-          }}
-        >
-          <div style={{ display: "flex" }}>{stack}</div>
-          <div style={{ display: "flex" }}>{SITE_NAME.toLowerCase()}</div>
-        </div>
+        {still && <img src={still.url} alt="" width={still.width} height={still.height} style={{ borderRadius: 10 }} />}
       </div>
     ),
     { ...size, fonts },
