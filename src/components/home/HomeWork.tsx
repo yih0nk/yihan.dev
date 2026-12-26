@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { ProjectCard } from '@/components/projects/ProjectsIndex'
-import { projects } from '@/lib/projects'
+import { ProjectLead } from '@/components/projects/cards'
+import { LEAD_COUNT, projects } from '@/lib/projects'
 import { COLORS, FONTS } from '@/styles/tokens'
 
 import { RAMP, type Day, useContributions, useReducedMotion } from './live'
@@ -28,9 +28,6 @@ const { ink: INK, muted: MUTED, hairline: HAIRLINE, accent: ACCENT } = COLORS
 const MONO = FONTS.mono
 const LABEL = 'text-[12px] uppercase leading-none tracking-[0.2em]'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** The projects the homepage leads with, by slug, in this order. */
-const FLAGSHIP = ['universe', 'rewardsmith', 'fast-mafft']
 
 /** Enough days to cover the rolling year out of the route's answer. */
 const FETCH_SPAN = 400
@@ -231,12 +228,6 @@ function YearGraph() {
 }
 
 export default function HomeWork() {
-  // each keeps its /work number, so a card reads the same on both pages
-  const flagship = FLAGSHIP.flatMap((slug) => {
-    const i = projects.findIndex((p) => p.slug === slug)
-    return i < 0 ? [] : [{ project: projects[i], n: i + 1 }]
-  })
-
   return (
     <section className="w-full pb-12 md:pb-14" aria-label="what I've been building">
       <div className="mx-auto max-w-[1100px] px-6">
@@ -247,11 +238,11 @@ export default function HomeWork() {
           <span className={`${LABEL} block`} style={{ fontFamily: MONO, color: MUTED }}>
             some cool stuff i built:
           </span>
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {flagship.map(({ project, n }, i) => (
-              // a wrapper takes the reveal: the card's own transform is its tilt
+          <div className="mt-6 md:grid md:grid-cols-3 md:gap-6">
+            {projects.slice(0, LEAD_COUNT).map((project, i) => (
+              // a wrapper takes the reveal: the picture's own transform is its tilt
               <div key={project.slug} data-reveal style={{ '--reveal-delay': `${i * 90}ms` } as React.CSSProperties}>
-                <ProjectCard project={project} n={n} />
+                <ProjectLead project={project} className="border-t py-[15px] md:border-t-0 md:py-0" />
               </div>
             ))}
           </div>

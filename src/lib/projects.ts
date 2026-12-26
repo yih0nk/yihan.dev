@@ -16,6 +16,49 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "halo-scrubber",
+    title: "Halo Scrubber",
+    tagline:
+      "A small model that takes the private details out of a document before it goes to a colleague or a cloud AI, and leaves the rest readable. Trained with Melody Yin for the White Circle Halo Competition.",
+    description: [
+      "Support tickets, case files and email threads are full of things you shouldn't pass along. The scrubber rewrites a document so names, contacts, addresses and account numbers become numbered placeholders. The same person gets the same placeholder all the way through, so the text still makes sense.",
+      "Tools that only tag names miss descriptions. \"The only farrier in a village of 400\" names nobody and still points at one person, so the model rewrites that as \"someone\" and keeps the amounts and deadlines a reader needs.",
+      "We fine-tuned Qwen3-4B with LoRA on documents we generated with planted details, plus passages from a public benchmark of court cases. One run takes about 20 minutes on a single H100. Leaks are found by exact matching, with no AI judge.",
+      "On the 592 test texts least like the training data, private details left behind dropped from 16.6% to 4.1%, and the score rose from 0.708 to 0.895. It is English only, and about a third of descriptions can still be matched to the right person.",
+    ],
+    tags: ["Python", "Post-Training", "Fine-Tuning", "LoRA", "Qwen3", "Modal", "Evaluation"],
+    image: "/images/projects/halo-launch.jpg",
+    video: "/videos/halo-scrubber.mp4",
+    links: [
+      { label: "Writeup", href: "https://yihanhon-halo-scrubber.static.hf.space" },
+      { label: "Model", href: "https://huggingface.co/yihanhon/halo-scrubber-4b" },
+      { label: "Data", href: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data" },
+    ],
+  },
+  {
+    slug: "fast-mafft",
+    title: "fast-mafft",
+    tagline:
+      "A drop-in replacement for MAFFT, the standard multiple sequence aligner, that runs 10.1–43.9× faster on 32 cores with byte-identical output.",
+    description: [
+      "MAFFT is one of the standard tools for multiple sequence alignment: give it thousands of DNA, RNA, or protein sequences and it lines them up so related positions share a column. fast-mafft is a faster drop-in replacement for MAFFT v7.526 in its default mode (FFT-NS-2), built for the USC CSCI 270 bonus project. The constraint was that none of the speed could change the answer: for the same compiler and flags, its output is byte-identical to MAFFT's.",
+      "Every stage was rewritten in C. The 6-mer distance step uses a SIMD sum-of-absolute-differences identity, inverted indexes, and bit masks. The guide tree keeps MAFFT's greedy clustering but uses candidate lists to certify most nearest-neighbour rescans. The progressive passes run branch-free, AVX2-vectorized Gotoh DP rows, schedule merges along the critical path, let idle threads tile large DPs, and stay threaded above 20,000 sequences, where MAFFT goes serial. Floating-point values come from the same operations in the same order, and each new kernel has a bitwise self-check against the original code.",
+      "On USC's CARC cluster (32-core AMD EPYC, 64 GB), against MAFFT built with -O3 -march=native -flto, fast-mafft ran 10.1× to 43.9× faster on average across 12 datasets of up to 93,681 sequences, and its slowest single run was still 9.98× faster. The largest RNA set went from 42 minutes to 72 seconds. Output was byte-identical in all 36 timed runs and on all 386 BAliBASE cases.",
+    ],
+    tags: [
+      "C",
+      "AVX2 SIMD",
+      "pthreads",
+      "Dynamic Programming",
+      "Performance Engineering",
+      "Bioinformatics",
+      "HPC",
+      "Slurm",
+    ],
+    image: "/images/projects/fast-mafft.jpg",
+    links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
+  },
+  {
     slug: "universe",
     title: "Universe",
     tagline:
@@ -60,47 +103,31 @@ export const projects: Project[] = [
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/rewardsmith" }],
   },
   {
-    slug: "fast-mafft",
-    title: "fast-mafft",
+    slug: "trove",
+    title: "Trove",
     tagline:
-      "A drop-in replacement for MAFFT, the standard multiple sequence aligner, that runs 10.1–43.9× faster on 32 cores with byte-identical output.",
+      "An all-in-one cafe operations platform that syncs POS sales live, orders from vendors on its own, and forecasts demand. 5+ paying cafes, and winner of the LavaLab Best Traction Award.",
     description: [
-      "MAFFT is one of the standard tools for multiple sequence alignment: give it thousands of DNA, RNA, or protein sequences and it lines them up so related positions share a column. fast-mafft is a faster drop-in replacement for MAFFT v7.526 in its default mode (FFT-NS-2), built for the USC CSCI 270 bonus project. The constraint was that none of the speed could change the answer: for the same compiler and flags, its output is byte-identical to MAFFT's.",
-      "Every stage was rewritten in C. The 6-mer distance step uses a SIMD sum-of-absolute-differences identity, inverted indexes, and bit masks. The guide tree keeps MAFFT's greedy clustering but uses candidate lists to certify most nearest-neighbour rescans. The progressive passes run branch-free, AVX2-vectorized Gotoh DP rows, schedule merges along the critical path, let idle threads tile large DPs, and stay threaded above 20,000 sequences, where MAFFT goes serial. Floating-point values come from the same operations in the same order, and each new kernel has a bitwise self-check against the original code.",
-      "On USC's CARC cluster (32-core AMD EPYC, 64 GB), against MAFFT built with -O3 -march=native -flto, fast-mafft ran 10.1× to 43.9× faster on average across 12 datasets of up to 93,681 sequences, and its slowest single run was still 9.98× faster. The largest RNA set went from 42 minutes to 72 seconds. Output was byte-identical in all 36 timed runs and on all 386 BAliBASE cases.",
+      "Built in LavaLab, USC's premier startup incubator, Trove gives independent cafes a unified back-office: staff manage live inventory, communicate with vendors, and trigger purchase orders from a single React/Next.js/TypeScript interface backed by Supabase and PostgreSQL. A browser tooling agent handles the ordering flow autonomously end-to-end, removing the manual steps between a low-stock alert and a submitted order.",
+      "Sales sync live from Clover POS, and each sale deducts its ingredients by recipe, so stock levels stay current without anyone counting. That cut over-ordering by 70%. The ordering agent is built on Playwright and Azure OpenAI, and an XGBoost model forecasts the next 7 days of demand from sales history, so reorder quantities come from data rather than guesswork.",
+      "Trove won the Best Traction Award ($500) at the USC LavaLab Demo Day.",
     ],
     tags: [
-      "C",
-      "AVX2 SIMD",
-      "pthreads",
-      "Dynamic Programming",
-      "Performance Engineering",
-      "Bioinformatics",
-      "HPC",
-      "Slurm",
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Supabase",
+      "PostgreSQL",
+      "Python",
+      "XGBoost",
+      "Playwright",
+      "Azure OpenAI",
+      "Clover POS",
+      "Browser Agent",
+      "Demand Forecasting",
     ],
-    image: "/images/projects/fast-mafft.jpg",
-    links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
-  },
-  {
-    slug: "halo-scrubber",
-    title: "Halo Scrubber",
-    tagline:
-      "A small model that takes the private details out of a document before it goes to a colleague or a cloud AI, and leaves the rest readable. Trained with Melody Yin for the White Circle Halo Competition.",
-    description: [
-      "Support tickets, case files and email threads are full of things you shouldn't pass along. The scrubber rewrites a document so names, contacts, addresses and account numbers become numbered placeholders. The same person gets the same placeholder all the way through, so the text still makes sense.",
-      "Tools that only tag names miss descriptions. \"The only farrier in a village of 400\" names nobody and still points at one person, so the model rewrites that as \"someone\" and keeps the amounts and deadlines a reader needs.",
-      "We fine-tuned Qwen3-4B with LoRA on documents we generated with planted details, plus passages from a public benchmark of court cases. One run takes about 20 minutes on a single H100. Leaks are found by exact matching, with no AI judge.",
-      "On the 592 test texts least like the training data, private details left behind dropped from 16.6% to 4.1%, and the score rose from 0.708 to 0.895. It is English only, and about a third of descriptions can still be matched to the right person.",
-    ],
-    tags: ["Python", "Post-Training", "Fine-Tuning", "LoRA", "Qwen3", "Modal", "Evaluation"],
-    image: "/images/projects/halo-launch.jpg",
-    video: "/videos/halo-scrubber.mp4",
-    links: [
-      { label: "Writeup", href: "https://yihanhon-halo-scrubber.static.hf.space" },
-      { label: "Model", href: "https://huggingface.co/yihanhon/halo-scrubber-4b" },
-      { label: "Data", href: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data" },
-    ],
+    image: "/images/projects/trove.jpg",
+    links: [{ label: "Live Site", href: "https://usetrove.org" }],
   },
   {
     slug: "claude-code-wrapped",
@@ -132,33 +159,6 @@ export const projects: Project[] = [
     tags: ["TypeScript", "Three.js", "MediaPipe", "Computer Vision", "ESP32"],
     image: "/images/projects/holobench.jpg",
     links: [{ label: "GitHub", href: "https://github.com/uscmakers/HoloBench" }],
-  },
-  {
-    slug: "trove",
-    title: "Trove",
-    tagline:
-      "An all-in-one cafe operations platform that syncs POS sales live, orders from vendors on its own, and forecasts demand. 5+ paying cafes, and winner of the LavaLab Best Traction Award.",
-    description: [
-      "Built in LavaLab, USC's premier startup incubator, Trove gives independent cafes a unified back-office: staff manage live inventory, communicate with vendors, and trigger purchase orders from a single React/Next.js/TypeScript interface backed by Supabase and PostgreSQL. A browser tooling agent handles the ordering flow autonomously end-to-end, removing the manual steps between a low-stock alert and a submitted order.",
-      "Sales sync live from Clover POS, and each sale deducts its ingredients by recipe, so stock levels stay current without anyone counting. That cut over-ordering by 70%. The ordering agent is built on Playwright and Azure OpenAI, and an XGBoost model forecasts the next 7 days of demand from sales history, so reorder quantities come from data rather than guesswork.",
-      "Trove won the Best Traction Award ($500) at the USC LavaLab Demo Day.",
-    ],
-    tags: [
-      "Next.js",
-      "TypeScript",
-      "React",
-      "Supabase",
-      "PostgreSQL",
-      "Python",
-      "XGBoost",
-      "Playwright",
-      "Azure OpenAI",
-      "Clover POS",
-      "Browser Agent",
-      "Demand Forecasting",
-    ],
-    image: "/images/projects/trove.jpg",
-    links: [{ label: "Live Site", href: "https://usetrove.org" }],
   },
   {
     slug: "robotaxi-simulation",
@@ -266,6 +266,9 @@ const shelvedProjects: Project[] = [
   },
 ];
 void shelvedProjects;
+
+/** How many of the first projects lead: larger on /work, and the homepage's three. */
+export const LEAD_COUNT = 3;
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
