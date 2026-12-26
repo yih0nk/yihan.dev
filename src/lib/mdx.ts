@@ -21,6 +21,17 @@ export interface PostMeta {
   excerpt: string;
   category: PostCategory | "welcome";
   image?: string;
+  opener?: PostOpener;
+}
+
+/** How a post's opening band looks, from an optional `opener:` map in its frontmatter. */
+export interface PostOpener {
+  color?: string;   // the band
+  ink?: string;     // the title on it
+  art?: string;     // the picture in the band, when it is not `image`
+  alt?: string;     // what the picture shows
+  cut?: boolean;    // the picture is a cut-out that leans in from the right
+  accent?: string;  // link colour on this post in dark mode
 }
 
 /** The date a post sorts by: `updated` when set, otherwise `date`. */
@@ -59,6 +70,24 @@ function isoDate(value: unknown): string {
     return value.toISOString().slice(0, 10);
   }
   return value ? String(value) : "";
+}
+
+/** Optional `opener:` frontmatter; only the keys PostOpener knows, only when well-formed. */
+function openerField(value: unknown): { opener?: PostOpener } {
+  if (!value || typeof value !== "object") return {};
+  const raw = value as Record<string, unknown>;
+  const text = (key: "color" | "ink" | "art" | "alt" | "accent") =>
+    typeof raw[key] === "string" ? { [key]: raw[key] } : {};
+  return {
+    opener: {
+      ...text("color"),
+      ...text("ink"),
+      ...text("art"),
+      ...text("alt"),
+      ...text("accent"),
+      ...(raw.cut === true ? { cut: true } : {}),
+    },
+  };
 }
 
 /** Optional `updated:` frontmatter, normalised like `date`; absent stays absent. */
@@ -112,6 +141,7 @@ export function getPostsByCategory(category: PostCategory): PostMeta[] {
         excerpt: data.excerpt ?? "",
         category,
         image: data.image,
+        ...openerField(data.opener),
         draft: data.draft === true,
       };
     })
@@ -136,6 +166,7 @@ export function getPost(category: PostCategory, slug: string): Post | null {
     excerpt: data.excerpt ?? "",
     category,
     image: data.image,
+    ...openerField(data.opener),
     content,
   };
 }
@@ -198,6 +229,7 @@ export function getWelcomePost(): Post | null {
     excerpt: data.excerpt ?? "",
     category: "welcome",
     image: data.image,
+    ...openerField(data.opener),
     content,
   };
 }
