@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 
 import AlignDemo from './AlignDemo'
+import CafeDemo from './CafeDemo'
 import DogsDemo from './DogsDemo'
 import ScrubDemo from './ScrubDemo'
 import SkyDemo from './SkyDemo'
@@ -12,4 +13,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'fast-mafft': AlignDemo,
   universe: SkyDemo,
   rewardsmith: DogsDemo,
+  trove: CafeDemo,
 }
