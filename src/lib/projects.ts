@@ -189,11 +189,11 @@ export const projects: Project[] = [
     slug: "rocket-robot",
     title: "Rocket the Robot",
     tagline:
-      "A 6-DOF balancing robot built from scratch with USC Makers, with PPO balancing policies trained across 4,096 parallel simulations.",
+      "A 6-DOF balancing robot built from scratch with USC Makers, with PPO balancing policies trained across up to 1,024 parallel simulations.",
     description: [
       "Rocket is a custom-built 6-DOF balancing robot developed with USC Makers. The hardware runs on an ATmega microcontroller and a Jetson for compute, with stepper motors and an IMU.",
-      "I wired the Jetson, ATmega, IMU, and stepper electronics, and wrote the Jetson-side IMU and I2C drivers that connect the two boards.",
-      "On the learning side, I co-trained PPO balancing policies in Isaac Lab, running 4,096 parallel simulations on USC's CARC cluster, and shaped the rewards with sim-to-real transfer in mind.",
+      "On the learning side, I added the IMU to the simulated robot and fed its readings to the policy; they are 10 of the 18 numbers it sees. I wrote the upright measure that began as the first balance reward and now ends an attempt when the robot tips too far, and co-trained the PPO policies with two teammates in Isaac Lab, with 512 and then 1,024 parallel simulations.",
+      "On the hardware, I wired the Jetson, ATmega, IMU, and stepper electronics, and wrote the Jetson-side IMU driver and the first I2C link between the two boards.",
     ],
     tags: [
       "Python",
