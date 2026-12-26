@@ -146,7 +146,8 @@ export default function PlayPage() {
           </div>
           <p className="ig">
             <a href="https://www.instagram.com/yih0nk/" target="_blank" rel="noopener">
-              the rest are on instagram →
+              the rest are on instagram
+              <span aria-hidden className="lk-arrow">→</span>
             </a>
           </p>
         </section>

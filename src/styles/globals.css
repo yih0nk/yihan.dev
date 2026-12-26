@@ -178,6 +178,28 @@ html.js-reveal [data-reveal]:not([data-revealed]) {
   }
 }
 
+/* Every link in text is drawn one way, in the page's accent: blue on the home and list pages, a page's own colour on that page. */
+.lk,
+.pg .tx :is(p, li) a,
+.pg .rail .ln,
+.pg .ig a {
+  color: var(--ac, var(--color-accent));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.lk:hover,
+.pg .tx :is(p, li) a:hover,
+.pg .rail .ln:hover,
+.pg .ig a:hover {
+  text-decoration-thickness: 2px;
+}
+/* the arrow after a link stands apart, so the underline stops at the last word */
+.lk-arrow {
+  display: inline-block;
+  margin-left: 0.45em;
+}
+
 @layer utilities {
   /* sketch-hover, hover-wobble, btn-grain, content-width and font-mono-display
      were deleted: all from the old hand-drawn look, none with a consumer left,

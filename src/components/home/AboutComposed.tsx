@@ -245,7 +245,7 @@ export default function AboutComposed({
                 look at my recent work{' '}
                 <Link
                   href="/work"
-                  className="border-b [border-color:var(--color-accent)] transition-colors duration-200 hover:[color:var(--color-accent)]"
+                  className="lk"
                 >
                   here
                 </Link>
@@ -262,7 +262,7 @@ export default function AboutComposed({
                 Spring 2027 is still unclaimed. If you&rsquo;re building something interesting,{' '}
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="border-b [border-color:var(--color-accent)] [color:var(--color-accent)]"
+                  className="lk"
                 >
                   say hi
                 </a>
@@ -459,7 +459,7 @@ function NavTerm({ href, children }: { href: string; children: React.ReactNode }
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="whitespace-nowrap border-b [border-color:var(--color-accent)] transition-colors duration-200 hover:[color:var(--color-accent)]"
+      className="lk whitespace-nowrap"
     >
       {children}
     </a>

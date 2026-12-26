@@ -58,7 +58,7 @@ export default function NotFound() {
           </Link>
           <div className="mt-4 flex gap-2 text-[13px]" style={{ fontFamily: FONTS.mono }}>
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="px-2 py-2 underline underline-offset-4" style={{ color: COLORS.inkSoft }}>
+              <Link key={l.href} href={l.href} className="lk px-2 py-2">
                 {l.label}
               </Link>
             ))}

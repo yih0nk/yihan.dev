@@ -65,9 +65,9 @@ export default function ProjectsIndex() {
           <p className="text-base leading-relaxed" style={{ fontFamily: FONTS.body, color: COLORS.muted }}>
             Smaller experiments and the things that never made it this far are all on GitHub.
           </p>
-          <a href={GITHUB} target="_blank" rel="noreferrer" className="flex items-baseline gap-2 text-[12px] tracking-[0.08em] underline-offset-4 hover:underline" style={{ fontFamily: FONTS.mono, color: COLORS.accent }}>
+          <a href={GITHUB} target="_blank" rel="noreferrer" className="lk text-[12px] tracking-[0.08em]" style={{ fontFamily: FONTS.mono }}>
             github.com/yih0nk
-            <span aria-hidden>→</span>
+            <span aria-hidden className="lk-arrow">→</span>
           </a>
         </div>
       </section>

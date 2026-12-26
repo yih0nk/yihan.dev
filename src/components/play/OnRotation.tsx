@@ -30,7 +30,7 @@ export default async function OnRotation() {
       {artists.map((artist, i) => (
         <span key={artist.url}>
           {i > 0 && (i === artists.length - 1 ? ' and ' : ', ')}
-          <a href={artist.url} target="_blank" rel="noreferrer" className="plain">
+          <a href={artist.url} target="_blank" rel="noreferrer">
             {artist.name}
           </a>
         </span>

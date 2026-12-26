@@ -118,7 +118,8 @@ export default async function ProjectDetailPage({
         <Fact label="open it">
           {project.links.map((link) => (
             <a key={link.href} className="ln" href={link.href} target="_blank" rel="noopener noreferrer">
-              {link.label.toLowerCase()} →
+              {link.label.toLowerCase()}
+              <span aria-hidden className="lk-arrow">→</span>
             </a>
           ))}
         </Fact>

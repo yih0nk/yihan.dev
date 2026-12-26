@@ -24,7 +24,7 @@ import { RAMP, type Day, useContributions, useReducedMotion } from './live'
  * grey, so it works in the dark theme too.
  */
 
-const { ink: INK, muted: MUTED, hairline: HAIRLINE, accent: ACCENT } = COLORS
+const { ink: INK, muted: MUTED, hairline: HAIRLINE } = COLORS
 const MONO = FONTS.mono
 const LABEL = 'text-[12px] uppercase leading-none tracking-[0.2em]'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -248,10 +248,11 @@ export default function HomeWork() {
           </div>
           <Link
             href="/work"
-            className="mt-8 inline-block text-[12px] tracking-[0.1em] underline-offset-[3px] hover:underline"
-            style={{ fontFamily: MONO, color: ACCENT }}
+            className="lk mt-8 inline-block text-[12px] tracking-[0.1em]"
+            style={{ fontFamily: MONO }}
           >
-            see every project →
+            see every project
+            <span aria-hidden className="lk-arrow">→</span>
           </Link>
         </div>
 

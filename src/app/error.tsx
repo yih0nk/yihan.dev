@@ -19,10 +19,10 @@ export default function PageError({ reset }: { error: Error & { digest?: string 
         Something on it failed to load. Trying again usually fixes it.
       </p>
       <div className="mt-8 flex items-center gap-6 text-[13px] tracking-[0.06em]" style={{ fontFamily: FONTS.mono }}>
-        <button type="button" onClick={reset} className="underline underline-offset-4" style={{ color: COLORS.accent }}>
+        <button type="button" onClick={reset} className="lk">
           try again
         </button>
-        <Link href="/" className="underline underline-offset-4" style={{ color: COLORS.inkSoft }}>
+        <Link href="/" className="lk">
           go home
         </Link>
       </div>
