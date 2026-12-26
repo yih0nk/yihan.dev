@@ -112,7 +112,9 @@ export default function Nav() {
   }, [pathname]);
 
   // until the page is measured, go by the address so the first frame is already right
-  const onDark = band?.path === pathname ? band.over : DARK_TOP.test(pathname);
+  const onDark = !menuOpen && (band?.path === pathname ? band.over : DARK_TOP.test(pathname));
+  // the open menu covers the page, so the bar gives way to it and the close button stays visible
+  const bar = scrolled && !menuOpen;
 
   useEffect(() => {
     const onSettled = () => setResolved(true);
@@ -139,12 +141,12 @@ export default function Nav() {
           "fixed top-0 right-0 left-0 z-50 transition-[opacity,transform,background-color] duration-300",
           // no backdrop blur: behind a 95% bar it is all but invisible, and it is
           // recomputed on every frame of a scroll
-          !scrolled && "bg-transparent",
+          !bar && "bg-transparent",
           hidden && "pointer-events-none -translate-y-2 opacity-0",
         )}
         style={{
           ...(onDark ? ON_DARK : null),
-          ...(scrolled
+          ...(bar
             ? {
                 backgroundColor: onDark ? "rgba(13,14,16,0.86)" : `color-mix(in srgb, ${COLORS.bg} 95%, transparent)`,
                 borderBottom: `1px solid ${COLORS.hairline}`,
