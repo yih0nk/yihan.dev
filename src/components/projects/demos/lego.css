@@ -1,8 +1,5 @@
 /* the HoloBench opening: a LEGO set you can build step by step */
 
-.pg.wk-holobench {
-  --st: #14191f;
-}
 .pg.wk-holobench #cs {
   cursor: grab;
 }

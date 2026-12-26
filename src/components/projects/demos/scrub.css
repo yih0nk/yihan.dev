@@ -1,8 +1,5 @@
 /* the Halo Scrubber opening: an email you scrub by dragging a line down it */
 
-.pg.wk-halo-scrubber {
-  --st: #000;
-}
 .pg.wk-halo-scrubber #doc {
   position: relative;
   background: #fbfbfd;

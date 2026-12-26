@@ -14,6 +14,7 @@ export interface Project {
   description: string[];
   tags: string[];
   image?: string;       // path relative to /public, e.g. "/images/projects/trove.jpg"
+  color: string;        // the colour of its page's opening band
   video?: string;       // silent, shown on the project page in place of the image
   links?: ProjectLink[];
 }
@@ -35,6 +36,7 @@ export const projects: Project[] = [
     ],
     tags: ["Python", "Post-Training", "Fine-Tuning", "LoRA", "Qwen3", "Modal", "Evaluation"],
     image: "/images/projects/halo-launch.jpg",
+    color: "#000000",
     video: "/videos/halo-scrubber.mp4",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/halo" },
@@ -67,6 +69,7 @@ export const projects: Project[] = [
       "Slurm",
     ],
     image: "/images/projects/fast-mafft.jpg",
+    color: "#07090c",
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
   },
   {
@@ -92,6 +95,7 @@ export const projects: Project[] = [
       "Physics Simulation",
     ],
     image: "/images/projects/universe.jpg",
+    color: "#030409",
   },
   {
     slug: "rewardsmith",
@@ -117,6 +121,7 @@ export const projects: Project[] = [
       "React",
     ],
     image: "/images/projects/rewardsmith.jpg",
+    color: "#101411",
     links: [{ label: "GitHub", href: "https://github.com/yih0nk/rewardsmith" }],
   },
   {
@@ -147,6 +152,7 @@ export const projects: Project[] = [
       "Demand Forecasting",
     ],
     image: "/images/projects/trove.jpg",
+    color: "#1e270d",
     links: [{ label: "Website", href: "https://usetrove.org" }],
   },
   {
@@ -165,6 +171,7 @@ export const projects: Project[] = [
     ],
     tags: ["JavaScript", "Node.js", "npm", "CLI", "Claude Code Plugin"],
     image: "/images/projects/wrapped-cover.jpg",
+    color: "#351b12",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/claude-code-wrapped" },
       { label: "npm", href: "https://www.npmjs.com/package/wrapped-cc" },
@@ -185,6 +192,7 @@ export const projects: Project[] = [
     ],
     tags: ["TypeScript", "Three.js", "MediaPipe", "Computer Vision", "ESP32"],
     image: "/images/projects/holobench.jpg",
+    color: "#14191f",
     links: [{ label: "GitHub", href: "https://github.com/uscmakers/HoloBench" }],
   },
   {
@@ -210,6 +218,7 @@ export const projects: Project[] = [
       "Traffic Simulation",
     ],
     image: "/images/projects/robotaxi-simulation.jpg",
+    color: "#07090f",
     links: [
       { label: "GitHub", href: "https://github.com/yih0nk/sias-project" },
     ],
@@ -238,6 +247,7 @@ export const projects: Project[] = [
       "Reinforcement Learning",
     ],
     image: "/images/projects/rocket.png",
+    color: "#16181b",
     links: [
       { label: "GitHub", href: "https://github.com/uscmakers/Rocket" },
     ],
@@ -248,7 +258,7 @@ export const projects: Project[] = [
  * Off the site for now: not listed, no page, not in the sitemap or llms.txt.
  * Move an entry back into `projects` to restore it.
  */
-const shelvedProjects: Project[] = [
+const shelvedProjects: Omit<Project, "color">[] = [
   {
     slug: "hivemind",
     title: "Hivemind",

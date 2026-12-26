@@ -1,8 +1,5 @@
 /* the fast-mafft opening: two aligners racing on the same sequences */
 
-.pg.wk-fast-mafft {
-  --st: #07090c;
-}
 .pg.wk-fast-mafft .demo {
   width: 640px;
 }

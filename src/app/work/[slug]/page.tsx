@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import Cols, { Fact } from "@/components/pages/Cols";
 import NextRow from "@/components/pages/NextRow";
@@ -131,7 +132,7 @@ export default async function ProjectDetailPage({
   );
 
   return (
-    <div className={`pg wk-${slug}`}>
+    <div className={`pg wk-${slug}`} style={{ "--st": project.color } as CSSProperties}>
       <JsonLd data={projectLd(project)} />
       <Demo title={project.title} line={pageLine(project)} />
       <div className="wrap read">

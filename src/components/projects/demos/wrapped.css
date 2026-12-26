@@ -1,7 +1,6 @@
 /* the Claude Code Wrapped opening: a terminal that runs it */
 
 .pg.wk-claude-code-wrapped {
-  --st: #351b12;
   --ac: light-dark(#8d4226, #f8a78a);
 }
 .pg.wk-claude-code-wrapped #term {

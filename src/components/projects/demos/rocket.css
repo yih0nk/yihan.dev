@@ -1,8 +1,5 @@
 /* the Rocket opening: the robot replaying its training */
 
-.pg.wk-rocket-robot {
-  --st: #16181b;
-}
 .pg.wk-rocket-robot .ttl {
   width: 600px;
   bottom: 204px;

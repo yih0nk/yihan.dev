@@ -1,7 +1,6 @@
 /* the Trove opening: a small cafe that reorders its own stock */
 
 .pg.wk-trove {
-  --st: #1e270d;
   --ac: light-dark(#4d6510, #aeca7e);
 }
 .pg.wk-trove .stage.cafe > .wrap {

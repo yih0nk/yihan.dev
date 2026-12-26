@@ -1,8 +1,5 @@
 /* the Rewardsmith opening: a robot acting out three requests */
 
-.pg.wk-rewardsmith {
-  --st: #101411;
-}
 .pg.wk-rewardsmith .stage.reel {
   --ac: #8fb0ff;
   height: auto;

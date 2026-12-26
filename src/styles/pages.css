@@ -7,7 +7,7 @@
   --soft: var(--color-ink-soft);
   --mut: var(--color-muted);
   --hl: var(--color-hairline);
-  /* links and marks: the site's blue, unless the page has a colour of its own and sets this beside --st */
+  /* links and marks: the site's blue, unless the page sets a colour of its own */
   --ac: var(--color-accent);
   --red: light-dark(#d9483b, #ff6b5e);
   --grn: light-dark(#13803f, #3fd07a);
