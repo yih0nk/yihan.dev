@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 
 import AlignDemo from './AlignDemo'
+import DogsDemo from './DogsDemo'
 import ScrubDemo from './ScrubDemo'
 import SkyDemo from './SkyDemo'
 import type { DemoProps } from './stage'
@@ -10,4 +11,5 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   'halo-scrubber': ScrubDemo,
   'fast-mafft': AlignDemo,
   universe: SkyDemo,
+  rewardsmith: DogsDemo,
 }
