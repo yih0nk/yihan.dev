@@ -1,6 +1,6 @@
 import { generateAgentDoc } from "@/lib/agentContent";
 import { CATEGORIES, type PostCategory } from "@/lib/blogMeta";
-import { getPostsByCategory } from "@/lib/mdx";
+import { getPostsByCategory, sortDate } from "@/lib/mdx";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -54,7 +54,8 @@ function postLines(): string {
   // still named after the colon, which was always the useful part of it.
   const rows = ORDERED.flatMap((category) =>
     getPostsByCategory(category).map((post) => ({
-      day: isoDay(post.date),
+      day: isoDay(sortDate(post)),
+      mark: post.updated ? "updated " : "",
       line: `- [${post.title}](${BASE}/writing/${post.slug}): ${category}`,
     })),
   );
@@ -62,7 +63,7 @@ function postLines(): string {
   rows.sort((a, b) => b.day.localeCompare(a.day));
   return rows
     .slice(0, 20)
-    .map((r) => (r.day ? `${r.line} · ${r.day}` : r.line))
+    .map((r) => (r.day ? `${r.line} · ${r.mark}${r.day}` : r.line))
     .join("\n");
 }
 
