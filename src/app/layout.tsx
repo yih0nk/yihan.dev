@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import "@/styles/globals.css";
 import { body, display, mono } from "./fonts";
 import Nav from "@/components/layout/Nav";
@@ -72,7 +73,10 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col min-h-screen">
         <Nav />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main className="flex flex-1 flex-col">
+          {/* keyed so a page still loading is retried on the Fragment: a retry on <main> fails hydration */}
+          <Fragment key="page">{children}</Fragment>
+        </main>
         <Footer />
         <RouteTransitions />
         <ScrollReveal />
