@@ -1,10 +1,10 @@
 MAFFT is one of the standard tools for multiple sequence alignment. Give it thousands of DNA, RNA or protein sequences and it lines them up so related positions share a column. fast-mafft is MAFFT v7.526 with its default mode, FFT-NS-2, made 10.1 to 43.9 times faster on 32 cores. Only that mode is optimized. It is a modified copy of MAFFT, and you run it the same way.
 
-I built it for the bonus project in CSCI 270, USC's algorithms class.
+I built it for the bonus project in CSCI 270, USC's algorithms class. It is now [NuMAFFT](https://github.com/BioCode-Commons/NuMAFFT), part of [BioCode Commons](https://biocode-commons.github.io/), a project my professor started to improve widely used bioinformatics software. I maintain NuMAFFT.
 
-## The assignment | The assignment
+## The target | The target
 
-The assignment was to make MAFFT at least 6 times faster on a 32-core machine with 64 GB of memory, on large datasets that weren't announced in advance, against MAFFT compiled with aggressive optimization flags. And the output had to be byte-identical.
+The bonus was open: pick a widely used program and beat it on a standard benchmark. I picked MAFFT. The target was to make it at least 6 times faster on a 32-core machine with 64 GB of memory, on large datasets that weren't announced in advance, against MAFFT compiled with aggressive optimization flags. And the output had to be byte-identical.
 
 That last rule decided how every change was made. Alignment code does a lot of floating-point arithmetic, and a floating-point sum can change in its last digit if you add the terms in a different order. One changed digit can flip a tie, and one flipped tie changes the alignment. So every floating-point value had to come from the same operations in the same order as the original. Integer sums could be reordered freely. Each new kernel also has a self-check that compares its result bit for bit against the original code.
 

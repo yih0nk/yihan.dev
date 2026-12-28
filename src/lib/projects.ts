@@ -44,10 +44,10 @@ export const projects: Project[] = [
     slug: "fast-mafft",
     title: "fast-mafft",
     line: "A DNA and protein alignment tool, 10.1–43.9× faster with the same output.",
-    made: "September to October 2026",
+    made: "Since September 2026",
     madeFor: "CSCI 270 bonus project, USC",
     tagline:
-      "A drop-in replacement for MAFFT, the standard multiple sequence aligner, that runs 10.1–43.9× faster on 32 cores with byte-identical output.",
+      "A drop-in replacement for MAFFT, the standard multiple sequence aligner, that runs 10.1–43.9× faster on 32 cores with byte-identical output. Now maintained as NuMAFFT.",
     tags: [
       "C",
       "AVX2 SIMD",
@@ -61,7 +61,10 @@ export const projects: Project[] = [
     image: "/images/projects/fast-mafft.jpg",
     color: "#07090c",
     still: "/images/projects/stills/fast-mafft.jpg",
-    links: [{ label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" }],
+    links: [
+      { label: "GitHub", href: "https://github.com/yih0nk/fast-mafft" },
+      { label: "NuMAFFT", href: "https://github.com/BioCode-Commons/NuMAFFT" },
+    ],
   },
   {
     slug: "universe",
