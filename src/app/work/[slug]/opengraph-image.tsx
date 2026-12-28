@@ -21,7 +21,7 @@ function when(made = ""): string {
   return made
     .split("\n")[0]
     .replace(/,$/, "")
-    .replace(/\b([A-Z][a-z]{2})[a-z]+/g, "$1")
+    .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/g, "$1")
     .replace(" to ", "–")
     .toLowerCase();
 }
