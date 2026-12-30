@@ -28,7 +28,7 @@ export const ROLES: Role[] = [
     location: "San Francisco, CA",
     from: [2026, 5],
     to: [2026, 11],
-    line: "Owned AI-quality evaluation for a $2M ARR AI product, and built the agents that turn designs and live sites into editable code.",
+    line: "Built internal AI-quality tooling for a $2M ARR contract with frontier AI labs, and the agents that turn designs and live sites into editable code.",
   },
   {
     org: "AI for Health & Biomedicine Lab, USC",
