@@ -76,6 +76,26 @@ function resolveMemory(): Memory {
 // ── experience formatting ─────────────────────────────────────────────────────
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+// beside the name on narrow windows, out in the left margin on wide ones so no name loses room
+const MARK_SLOT = 'pt-[3px] min-[1160px]:absolute min-[1160px]:inset-y-0 min-[1160px]:-left-8 min-[1160px]:w-8 min-[1160px]:pt-[17px]'
+const MARK = 'block size-5 rounded-[5px]'
+
+/** the org's own mark, or its initials when it has none */
+function OrgMark({ role }: { role: Role }) {
+  const initials = role.org.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
+  return (
+    <span aria-hidden className={MARK_SLOT}>
+      {role.logo ? (
+        <Image src={role.logo} alt="" width={20} height={20} className={`${MARK} object-contain`} />
+      ) : (
+        <span className={`${MARK} grid place-items-center border text-[9px] leading-none`} style={{ fontFamily: MONO, color: MUTED, borderColor: HAIRLINE }}>
+          {initials}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /** "May 2026 – now" · "Jan – Jun 2026" · "Jun – Aug 2025". En dash, never em. */
 function span(r: Role): string {
   const [fy, fm] = r.from
@@ -260,7 +280,7 @@ export default function AboutComposed({
               {ROLES.map((r) => (
                 <div
                   key={`${r.org}-${r.title}`}
-                  className="group cursor-help border-b border-dotted py-3.5"
+                  className="group relative grid cursor-help grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 border-b border-dotted py-3.5 min-[1160px]:block"
                   style={{ borderColor: HAIRLINE }}
                   onMouseEnter={(e) => openBadge(e, r.org, r.line)}
                   onMouseLeave={closeBadge}
@@ -268,19 +288,22 @@ export default function AboutComposed({
                   onBlur={closeBadge}
                   tabIndex={0}
                 >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span
-                      className="text-[22px] leading-tight transition-colors group-hover:[color:var(--color-accent)] group-focus:[color:var(--color-accent)]"
-                      style={{ fontFamily: font }}
-                    >
-                      {r.org}
-                    </span>
-                    <span className="shrink-0 text-[12px] tracking-[0.06em] whitespace-nowrap" style={{ fontFamily: MONO, color: MUTED }}>
-                      {span(r)}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[13px]" style={{ fontFamily: BODY, color: MUTED }}>
-                    {r.title} · {cityOf(r.location)}
+                  <OrgMark role={r} />
+                  <div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span
+                        className="text-[22px] leading-tight transition-colors group-hover:[color:var(--color-accent)] group-focus:[color:var(--color-accent)]"
+                        style={{ fontFamily: font }}
+                      >
+                        {r.org}
+                      </span>
+                      <span className="shrink-0 text-[12px] tracking-[0.06em] whitespace-nowrap" style={{ fontFamily: MONO, color: MUTED }}>
+                        {span(r)}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[13px]" style={{ fontFamily: BODY, color: MUTED }}>
+                      {r.title} · {cityOf(r.location)}
+                    </div>
                   </div>
                 </div>
               ))}

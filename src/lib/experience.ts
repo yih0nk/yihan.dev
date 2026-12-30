@@ -9,6 +9,8 @@ export interface Role {
   /** Inclusive end, or null for ongoing. */
   to: [number, number] | null;
   line: string;
+  /** a small square mark for the org, shown beside its name */
+  logo?: string;
   honours?: string[];
   courses?: string[];
 }
@@ -16,6 +18,7 @@ export interface Role {
 export const ROLES: Role[] = [
   {
     org: "FORTIS Lab, USC",
+    logo: "/images/orgs/fortis-lab.svg",
     title: "Research Project Lead",
     location: "Los Angeles, CA",
     from: [2026, 11],
@@ -24,6 +27,7 @@ export const ROLES: Role[] = [
   },
   {
     org: "July AI",
+    logo: "/images/orgs/july-ai.svg",
     title: "Software Engineering Intern",
     location: "San Francisco, CA",
     from: [2026, 5],
@@ -32,6 +36,7 @@ export const ROLES: Role[] = [
   },
   {
     org: "AI for Health & Biomedicine Lab, USC",
+    logo: "/images/orgs/usc.png",
     title: "Research Assistant",
     location: "Los Angeles, CA",
     from: [2026, 4],
@@ -40,6 +45,7 @@ export const ROLES: Role[] = [
   },
   {
     org: "SIAS Lab, USC",
+    logo: "/images/orgs/usc.png",
     title: "Research Assistant",
     location: "Los Angeles, CA",
     from: [2026, 1],
