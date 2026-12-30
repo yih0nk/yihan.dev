@@ -35,3 +35,11 @@ export async function getPostViews(slug: string): Promise<number> {
 export async function incrementPostViews(slug: string, visitor: string): Promise<number> {
   return countOnce(`views:blog:${slug}`, visitor);
 }
+
+export async function getWorkViews(slug: string): Promise<number> {
+  return (await redis.get<number>(`views:work:${slug}`)) ?? 0;
+}
+
+export async function incrementWorkViews(slug: string, visitor: string): Promise<number> {
+  return countOnce(`views:work:${slug}`, visitor);
+}

@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type { CSSProperties } from "react";
 
-import PostViewCounter from "@/components/blog/PostViewCounter";
 import Cols, { Fact, type PageSection } from "@/components/pages/Cols";
 import NextRow from "@/components/pages/NextRow";
 import JsonLd from "@/components/seo/JsonLd";
+import ReadCounter from "@/components/ui/ReadCounter";
 import { formatShortDate } from "@/lib/blogMeta";
 import { publicImageSize } from "@/lib/imageSize";
 import { duplicateSlugs, getAllPosts, getPostBySlug, getWelcomePost, type Post, type PostMeta } from "@/lib/mdx";
@@ -173,7 +173,7 @@ export default async function PostPage({
         </Fact>
       )}
       <Fact label="reads">
-        <PostViewCounter slug={slug} />
+        <ReadCounter of={`blog/${slug}`} />
       </Fact>
     </>
   );

@@ -7,6 +7,7 @@ import { DEMOS } from "@/components/projects/demos";
 import { FIGURES } from "@/components/projects/figures";
 import { writeupSections } from "@/components/projects/Writeup";
 import JsonLd from "@/components/seo/JsonLd";
+import ReadCounter from "@/components/ui/ReadCounter";
 import { getProject, projects, type Project } from "@/lib/projects";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getWriteup } from "@/lib/writeups";
@@ -108,6 +109,9 @@ export default async function ProjectDetailPage({
       )}
       <Fact label="tech">
         <p className="st">{project.tags.slice(0, 6).join(", ")}</p>
+      </Fact>
+      <Fact label="reads">
+        <ReadCounter of={`work/${slug}`} />
       </Fact>
     </>
   );

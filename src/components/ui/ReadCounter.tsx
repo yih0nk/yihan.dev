@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import { store, stored } from "@/lib/sessionFlag";
 
-export default function PostViewCounter({ slug }: { slug: string }) {
+/** `of` is the counter under /api/views: "blog/<slug>" or "work/<slug>" */
+export default function ReadCounter({ of }: { of: string }) {
   const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
-    const key = `post_visited:${slug}`;
+    const key = `read:${of}`;
     const alreadyCounted = stored(key);
     const method = alreadyCounted ? "GET" : "POST";
-    fetch(`/api/views/blog/${slug}`, { method })
+    fetch(`/api/views/${of}`, { method })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (typeof d?.views !== "number") return;
@@ -18,7 +19,7 @@ export default function PostViewCounter({ slug }: { slug: string }) {
         if (!alreadyCounted) store(key);
       })
       .catch(() => {});
-  }, [slug]);
+  }, [of]);
 
   return <p className="tabular-nums">{views === null ? "—" : views.toLocaleString()}</p>;
 }
