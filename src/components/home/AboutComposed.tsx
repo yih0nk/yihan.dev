@@ -87,6 +87,9 @@ function span(r: Role): string {
 
 const cityOf = (loc: string) => loc.split(',')[0].trim()
 
+// no-break spaces keep a short range like "0 to 1" on one line of a note
+const tie = (s: string) => s.replace(/(\d) to (\d)/g, '$1\u00a0to\u00a0$2')
+
 const LATELY = [
   { src: '/images/lately/market.jpg', alt: 'Yihan in a stone market hung with lanterns' },
   { src: '/images/lately/selfie.jpg', alt: 'A selfie outside at sunset' },
@@ -411,7 +414,7 @@ export default function AboutComposed({
         <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] [color:var(--color-accent)]" style={{ fontFamily: MONO }}>
           {badge?.label ?? ''}
         </span>
-        {badge?.text ?? ''}
+        {tie(badge?.text ?? '')}
       </div>
     </section>
   )
